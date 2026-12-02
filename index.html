@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Перекуп Машин</title>
+<link rel="manifest" id="appManifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
@@ -23,46 +24,90 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
   html,body{margin:0; padding:0; height:100%; overflow:hidden; background:var(--bg);}
-  body{ color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  body{
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
 
-  .status-bar { position:fixed; top:0; left:0; right:0; height:calc(44px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 24px 0; display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:600; color:#fff; z-index:100; pointer-events:none; }
+  .status-bar {
+    position:fixed; top:0; left:0; right:0; height:calc(44px + env(safe-area-inset-top));
+    padding:env(safe-area-inset-top) 24px 0;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:15px; font-weight:600; color:#fff; z-index:100;
+    pointer-events:none;
+  }
   .status-bar .right { display:flex; gap:6px; align-items:center; font-size:12px;}
   .status-bar .battery { width:22px; height:11px; border:1px solid #fff; border-radius:3px; position:relative; }
   .status-bar .battery::after { content:""; position:absolute; right:-3px; top:3px; width:2px; height:5px; background:#fff; border-radius:0 1px 1px 0; }
   .status-bar .battery-level { width:70%; height:100%; background:#fff; border-radius:1px; }
 
-  .desktop { height:100%; width:100%; padding: calc(60px + env(safe-area-inset-top)) 24px 100px; display:grid; grid-template-columns:repeat(2, 1fr); gap:24px; align-content:start; overflow-y:auto; background: linear-gradient(180deg, #111 0%, #000 100%); background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .desktop {
+    height:100%; width:100%;
+    padding: calc(60px + env(safe-area-inset-top)) 24px 100px;
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:24px;
+    align-content:start; overflow-y:auto;
+    background: linear-gradient(180deg, #111 0%, #000 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
 
-  .widget { grid-column: span 2; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: var(--radius); padding: 20px; display:flex; flex-direction:column; gap:4px; border: 1px solid rgba(255,255,255,0.1); position:relative; }
-  .widget-id { position:absolute; top: 20px; right: 20px; background: rgba(10, 132, 255, 0.2); border: 1px solid rgba(10, 132, 255, 0.4); color: var(--blue); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  .widget {
+    grid-column: span 2;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+    padding: 20px; display:flex; flex-direction:column; gap:4px;
+    border: 1px solid rgba(255,255,255,0.1);
+    position:relative;
+  }
+  .widget-id {
+    position:absolute; top: 20px; right: 20px;
+    background: rgba(10, 132, 255, 0.2); border: 1px solid rgba(10, 132, 255, 0.4);
+    color: var(--blue); padding: 4px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  }
   .widget-time { font-size:48px; font-weight:700; line-height:1; letter-spacing:-1px; }
   .widget-date { font-size:14px; color:rgba(255,255,255,0.6); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px;}
 
-  .app-icon { display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; transition:transform 0.1s; position:relative; }
+  .app-icon {
+    display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer;
+    transition:transform 0.1s;
+  }
   .app-icon:active { transform:scale(0.92); }
-  .icon-box { width:70px; height:70px; border-radius:18px; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(0,0,0,0.5); position:relative; overflow:hidden; border:1px solid rgba(255,255,255,0.08); font-size:32px;}
-  
+  .icon-box {
+    width:70px; height:70px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:32px; background:#2c2c2e; box-shadow:0 4px 12px rgba(0,0,0,0.4);
+    position:relative; overflow:hidden; border:1px solid rgba(255,255,255,0.05);
+  }
   .icon-box.bank { background: linear-gradient(135deg, #444, #222); }
   .icon-box.cars { background: linear-gradient(135deg, #333, #111); }
   .icon-box.garage { background: linear-gradient(135deg, #2a2a2a, #151515); }
   .icon-box.settings { background: linear-gradient(135deg, #555, #333); }
-  .icon-box.messages { background: linear-gradient(135deg, #32d74b, #1b8a2e); }
-  .icon-box.admin { background: linear-gradient(135deg, #8e8e93, #3a3a3c); }
-  
-  .icon-label { font-size:12px; font-weight:500; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.8); }
+  .icon-label { font-size:12px; font-weight:500; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.8); }
 
-  .badge { position:absolute; top:-6px; right:-6px; background:var(--red); color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; border:2px solid var(--bg); display:none; }
-
-  .screen { position:fixed; inset:0; background:var(--bg); z-index:200; display:flex; flex-direction:column; transform:translateY(100%); transition:transform 0.3s var(--ease); }
+  .screen {
+    position:fixed; inset:0; background:var(--bg); z-index:200;
+    display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform 0.3s var(--ease);
+  }
   .screen.active { transform:translateY(0); }
   
-  .nav-bar { padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #333; background:rgba(28,28,30,0.9); backdrop-filter:blur(10px); }
+  .nav-bar {
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid #333; background:rgba(28,28,30,0.9); backdrop-filter:blur(10px);
+  }
   .nav-title { font-size:17px; font-weight:600; }
   .nav-btn { color:var(--blue); font-size:17px; font-weight:400; background:none; border:none; padding:0; cursor:pointer; }
 
   .content { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:16px; }
 
-  .bank-card { background:linear-gradient(135deg, #2c2c2e, #1c1c1e); border-radius:20px; padding:24px; border:1px solid #333; text-align:center; }
+  .bank-card {
+    background:linear-gradient(135deg, #2c2c2e, #1c1c1e); border-radius:20px; padding:24px;
+    border:1px solid #333; text-align:center;
+  }
   .bank-card h2 { margin:0 0 8px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
   .bank-balance { font-size:42px; font-weight:700; color:var(--green); font-variant-numeric:tabular-nums; }
 
@@ -72,71 +117,177 @@
   .stat-box .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; margin-top:4px;}
 
   .controls { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
-  .btn { padding:10px 16px; border-radius:12px; border:none; font-size:14px; font-weight:600; cursor:pointer; background:var(--blue); color:#fff; transition:opacity 0.2s; white-space:nowrap; }
+  .btn {
+    padding:10px 16px; border-radius:12px; border:none; font-size:14px; font-weight:600; cursor:pointer;
+    background:var(--blue); color:#fff; transition:opacity 0.2s; white-space:nowrap;
+  }
   .btn:active { opacity:0.7; }
   .btn.secondary { background:#333; color:var(--text); }
   .btn.active { background:var(--blue); color:#fff; }
   .btn.danger { background:var(--red); color:#fff; }
 
   .car-list { display:flex; flex-direction:column; gap:12px; padding-bottom:40px;}
-  .car-item { background:var(--card); border:1px solid #333; border-radius:16px; padding:12px; display:flex; gap:12px; align-items:center; cursor:pointer; transition:transform 0.1s; }
+  .car-item {
+    background:var(--card); border:1px solid #333; border-radius:16px; padding:12px;
+    display:flex; gap:12px; align-items:center; cursor:pointer;
+    transition:transform 0.1s;
+  }
   .car-item:active { transform:scale(0.98); }
-  .car-img { width:100px; height:70px; border-radius:12px; background:#000; object-fit:contain; flex-shrink:0; border:1px solid #333; }
+  .car-img {
+    width:100px; height:70px; border-radius:12px; background:#000; object-fit:contain; flex-shrink:0;
+    border:1px solid #333;
+  }
   .car-info { flex:1; }
   .car-info h3 { margin:0 0 4px; font-size:15px; }
   .car-info p { margin:0; font-size:12px; color:var(--muted); }
   .car-price { font-size:16px; font-weight:700; color:var(--text); margin-top:4px; }
 
-  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:300; display:none; align-items:center; justify-content:center; padding:20px; }
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:300;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
   .modal-overlay.show { display:flex; }
-  .modal-box { width:100%; max-width:400px; background:var(--bg); border-radius:20px; border:1px solid #333; display:flex; flex-direction:column; transform:scale(0.9); opacity:0; transition:all 0.3s var(--ease); max-height: 85vh; box-shadow:0 20px 40px rgba(0,0,0,0.8); overflow:hidden; }
+  
+  .modal-box {
+    width:100%; max-width:400px; background:var(--bg); border-radius:20px;
+    border:1px solid #333; display:flex; flex-direction:column;
+    transform:scale(0.9); opacity:0; transition:all 0.3s var(--ease);
+    max-height: 85vh; box-shadow:0 20px 40px rgba(0,0,0,0.8);
+    overflow:hidden;
+  }
   .modal-overlay.show .modal-box { transform:scale(1); opacity:1; }
 
-  .car-detail-img { width:100%; height:220px; object-fit:contain; border-bottom:1px solid #333; background:#151515; }
+  .car-detail-img {
+    width:100%; height:220px; object-fit:contain; border-bottom:1px solid #333; background:#151515;
+  }
   .car-detail-info { padding:20px; }
   .car-detail-info h2 { margin:0 0 8px; font-size:22px; }
   .car-detail-info .price { font-size:24px; font-weight:700; color:var(--blue); margin-bottom:16px; }
   .car-detail-info .specs { font-size:14px; color:var(--muted); margin-bottom:20px; line-height:1.5; }
 
-  .modal-input { width:100%; padding:14px; border-radius:12px; border:1px solid #444; background:#000; color:#fff; font-size:18px; outline:none; margin:16px 0; text-align:center; }
+  .modal-input {
+    width:100%; padding:14px; border-radius:12px; border:1px solid #444; background:#000; color:#fff; font-size:18px;
+    outline:none; margin:16px 0; text-align:center;
+  }
 
-  .chat-header { padding:16px; border-bottom:1px solid #333; display:flex; align-items:center; gap:12px; background:var(--card); }
+  .chat-header {
+    padding:16px; border-bottom:1px solid #333;
+    display:flex; align-items:center; gap:12px; background:var(--card);
+  }
   .chat-avatar { width:40px; height:40px; border-radius:50%; background:#333; display:flex; align-items:center; justify-content:center; font-size:20px; }
   .chat-title { font-size:16px; font-weight:600; flex:1; }
   .chat-close { color:var(--muted); cursor:pointer; font-size:20px; }
 
-  .chat-messages { flex:1; padding:16px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; min-height:200px; background:var(--bg); }
-  .msg { max-width:85%; padding:12px 16px; border-radius:16px; font-size:15px; line-height:1.4; animation:pop 0.3s var(--ease); display:flex; flex-direction:column;}
-  .msg-text { white-space:pre-wrap; }
-  .msg-time { font-size:10px; opacity:.5; align-self:flex-end; margin-top:4px; }
+  .chat-messages {
+    flex:1; padding:16px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; min-height:200px;
+    background:var(--bg);
+  }
+  .msg { max-width:85%; padding:12px 16px; border-radius:16px; font-size:15px; line-height:1.4; animation:pop 0.3s var(--ease); }
   @keyframes pop { from { transform:scale(0.8); opacity:0; } to { transform:scale(1); opacity:1; } }
   .msg.them { background:#2c2c2e; align-self:flex-start; border-bottom-left-radius:4px; }
   .msg.me { background:var(--blue); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
   .msg.sys { align-self:center; background:transparent; color:var(--muted); font-size:12px; text-align:center; margin:8px 0; animation:none; }
 
-  .chat-input-area { padding:16px; border-top:1px solid #333; background:var(--card); display:flex; flex-direction:column; gap:8px; }
+  .chat-input-area {
+    padding:16px; border-top:1px solid #333; background:var(--card);
+    display:flex; flex-direction:column; gap:8px;
+  }
   .action-row { display:flex; gap:8px; }
   .action-row button { flex:1; padding:12px; border-radius:12px; border:none; font-weight:600; font-size:14px; cursor:pointer; }
+  
   .custom-input-row { display:none; gap:8px; }
   .custom-input-row.show { display:flex; }
 
-  .setting-row { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:16px; border-radius:12px; border:1px solid #333; }
-  .toggle { width:50px; height:30px; background:#333; border-radius:15px; position:relative; cursor:pointer; transition:0.2s; }
+  .setting-row {
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--card); padding:16px; border-radius:12px; border:1px solid #333;
+  }
+  .toggle {
+    width:50px; height:30px; background:#333; border-radius:15px; position:relative; cursor:pointer; transition:0.2s;
+  }
   .toggle.on { background:var(--green); }
-  .toggle::after { content:""; position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%; background:#fff; transition:0.2s; box-shadow:0 2px 4px rgba(0,0,0,0.3); }
+  .toggle::after {
+    content:""; position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%;
+    background:#fff; transition:0.2s; box-shadow:0 2px 4px rgba(0,0,0,0.3);
+  }
   .toggle.on::after { left:22px; }
 
-  .toast { position:fixed; top:calc(20px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); color:#fff; padding:12px 20px; border-radius:20px; font-size:14px; font-weight:600; z-index:400; animation:fadeInOut 3s forwards; white-space:nowrap; }
+  .toast {
+    position:fixed; top:calc(20px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); color:#fff; padding:12px 20px; border-radius:20px;
+    font-size:14px; font-weight:600; z-index:400; animation:fadeInOut 3s forwards; white-space:nowrap;
+  }
   @keyframes fadeInOut { 0%, 100% { opacity:0; transform:translate(-50%, -10px); } 10%, 90% { opacity:1; transform:translate(-50%, 0); } }
-
+  .section-title { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-top:8px; }
+  .code-box { width:100%; min-height:70px; background:#000; color:#fff; border:1px solid #444; border-radius:12px; padding:10px; font-size:12px; font-family:monospace; resize:vertical; user-select:text; }
   .admin-section { background:var(--card); padding:16px; border-radius:16px; border:1px solid #333; display:flex; flex-direction:column; gap:10px; }
   .admin-section h3 { margin:0; font-size:15px; }
   .admin-section .btn { width:100%; }
   .admin-section .action-row .btn { width:auto; flex:1; }
+  :root { --bg:#000; --card:#17171a; --text:#f5f5f7; --muted:#9a9aa3; --green:#30d158; }
+  .widget { background: linear-gradient(135deg, rgba(10,132,255,.35), rgba(255,255,255,.05)); border-radius:24px; }
+  .icon-box { border-radius:18px; box-shadow:0 8px 20px rgba(0,0,0,.5); }
+  .icon-box.bank { background:linear-gradient(135deg,#2d6a4f,#1b4332); }
+  .icon-box.cars { background:linear-gradient(135deg,#7b2cbf,#3c096c); }
+  .icon-box.garage { background:linear-gradient(135deg,#f4a261,#e76f51); }
+  .icon-box.settings { background:linear-gradient(135deg,#475569,#1e293b); }
+  .nav-bar { background:rgba(20,20,24,.9); border-bottom:1px solid rgba(255,255,255,.08); }
+  .car-item { border:none; border-radius:18px; background:linear-gradient(180deg,#1c1c20,#141417); box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  .car-img { border:none; background:#0e0e10; border-radius:14px; }
+  .car-price { color:var(--green); }
+  .btn { border-radius:14px; box-shadow:0 4px 12px rgba(10,132,255,.25); }
+  .btn.secondary { background:#2c2c31; box-shadow:none; }
+  .btn.danger { box-shadow:0 4px 12px rgba(255,69,58,.25); }
+  .bank-card { border:none; border-radius:20px; background:linear-gradient(135deg,#1e3a5f,#0f172a); }
+  .stat-box, .admin-section { border:none; border-radius:18px; }
+  .setting-row { border:none; border-radius:16px; }
+  .modal-box { border-radius:24px; background:#151518; border:1px solid rgba(255,255,255,.08); }
+  .car-detail-info .specs { background:#101013; border-radius:14px; padding:12px; }
+  .toast { border-radius:999px; background:rgba(30,30,35,.92); }
   .hist-row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #2a2a2f; font-size:13px; }
   .hist-row small { color:var(--muted); white-space:nowrap; }
 
-  .dialog-item { display:flex; gap:12px; align-items:center; padding:12px; background:var(--card); border-radius:16px; cursor:pointer; margin-bottom:10px; border:1px solid #333;}
+  .chat-box { max-width:420px; height:min(640px,85vh); display:flex; flex-direction:column; }
+  .chat-header { background:#1c1c21; border-bottom:1px solid rgba(255,255,255,.06); padding:14px 16px; }
+  .chat-avatar { width:44px; height:44px; border-radius:50%; font-size:24px; background:linear-gradient(135deg,#3a3a42,#222); }
+  .chat-id { flex:1; display:flex; flex-direction:column; }
+  .chat-title { font-size:16px; }
+  .chat-sub { font-size:12px; color:var(--green); }
+  .chat-close { width:32px; height:32px; border-radius:50%; background:#2c2c31; display:flex; align-items:center; justify-content:center; color:#ccc; }
+  .chat-car { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#101013; border-bottom:1px solid rgba(255,255,255,.06); }
+  .chat-car img { width:64px; height:44px; border-radius:10px; object-fit:contain; background:#000; }
+  .chat-car-info { flex:1; display:flex; flex-direction:column; font-size:13px; }
+  .chat-car-info span { color:var(--muted); font-size:12px; }
+  .chat-car-price { font-weight:700; color:var(--green); font-size:14px; }
+  .chat-messages { background:#0e0e11; padding:14px; gap:10px; }
+  .msg { max-width:80%; padding:10px 14px; border-radius:18px; display:flex; flex-direction:column; gap:4px; }
+  .msg-text { white-space:pre-wrap; }
+  .msg-time { font-size:10px; opacity:.5; align-self:flex-end; }
+  .msg.them { background:#25252b; border-bottom-left-radius:6px; }
+  .msg.me { background:linear-gradient(135deg,#0a84ff,#0066d6); border-bottom-right-radius:6px; }
+  .msg.sys { background:rgba(255,255,255,.06); color:var(--muted); font-size:12px; align-self:center; border-radius:12px; padding:6px 12px; }
+  .msg.sys .msg-time { display:none; }
+  .msg.typing { flex-direction:row; gap:4px; padding:12px 14px; }
+  .msg.typing span { width:7px; height:7px; border-radius:50%; background:#888; animation:blink 1s infinite; }
+  .msg.typing span:nth-child(2) { animation-delay:.2s; }
+  .msg.typing span:nth-child(3) { animation-delay:.4s; }
+  @keyframes blink { 0%,80%,100% { opacity:.2; } 40% { opacity:1; } }
+  .chat-input-area { background:#1c1c21; border-top:1px solid rgba(255,255,255,.06); padding:12px; gap:10px; }
+  .chip-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip-row:empty { display:none; }
+  .chip { padding:6px 12px; border-radius:999px; background:#2c2c31; color:#fff; border:none; font-size:13px; font-weight:600; cursor:pointer; }
+  .chat-input { flex:1; padding:12px; border-radius:12px; border:1px solid #444; background:#000; color:#fff; font-size:16px; outline:none; }
+  .custom-input-row { gap:8px; }
+  .icon-box.messages { background:linear-gradient(135deg,#34c759,#0a84ff); }
+  .app-icon { position:relative; }
+  .badge { position:absolute; top:-4px; left:calc(50% + 12px); min-width:22px; height:22px; border-radius:11px; background:var(--red); color:#fff; font-size:12px; font-weight:700; align-items:center; justify-content:center; padding:0 6px; border:2px solid #000; box-sizing:content-box; }
+  .notif-banner { position:fixed; top:calc(12px + env(safe-area-inset-top)); left:12px; right:12px; background:rgba(40,40,46,.96); backdrop-filter:blur(12px); border-radius:18px; padding:12px 14px; display:flex; gap:12px; align-items:center; z-index:500; box-shadow:0 10px 30px rgba(0,0,0,.5); animation:slideDown .3s var(--ease); transition:opacity .5s; cursor:pointer; }
+  .notif-banner.hide { opacity:0; }
+  @keyframes slideDown { from { transform:translateY(-120%); } to { transform:translateY(0); } }
+  .notif-icon { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#34c759,#0a84ff); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .notif-text { display:flex; flex-direction:column; min-width:0; }
+  .notif-text span { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dialog-item { display:flex; gap:12px; align-items:center; padding:12px; background:linear-gradient(180deg,#1c1c20,#141417); border-radius:18px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); }
   .dialog-avatar { width:48px; height:48px; border-radius:50%; background:#2c2c31; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
   .dialog-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .dialog-name { font-weight:600; }
@@ -144,34 +295,27 @@
   .dialog-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
   .dialog-meta small { color:var(--muted); font-size:11px; }
   .unread { background:var(--blue); color:#fff; border-radius:999px; font-size:11px; font-weight:700; padding:2px 7px; }
-
-  .tabs { display:flex; background:#1c1c21; border-radius:14px; padding:4px; gap:4px; margin-bottom:16px; }
+  #threadMessages { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:#0e0e11; }
+  .thread-input { display:flex; gap:8px; padding:12px; background:#1c1c21; border-top:1px solid rgba(255,255,255,.06); }
+  .thread-input .btn { padding:0 18px; }
+  .offer-card { display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:10px; background:rgba(255,255,255,.06); border-radius:12px; }
+  .offer-card span { color:var(--green); font-weight:700; }
+  .offer-btns { display:flex; gap:8px; }
+  .offer-btns .btn { flex:1; padding:8px; font-size:13px; }
+  .offer-status { font-size:12px; color:var(--muted); }
+  .icon-box.admin { background:linear-gradient(135deg,#8e8e93,#3a3a3c); }
+  .tabs { display:flex; background:#1c1c21; border-radius:14px; padding:4px; gap:4px; }
   .tab { flex:1; padding:10px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
   .tab.active { background:#2c2c31; color:#fff; }
   .tab-badge { background:var(--red); color:#fff; border-radius:999px; font-size:11px; padding:1px 6px; }
-  .support-thread { display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; background:#0e0e11; padding:10px; border-radius:14px; margin-bottom:10px; }
-  .code-box { width:100%; min-height:70px; background:#000; color:#fff; border:1px solid #444; border-radius:12px; padding:10px; font-size:14px; resize:vertical; user-select:text; }
+  .support-thread { display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; background:#0e0e11; padding:10px; border-radius:14px; }
+  .car-img { background:radial-gradient(circle at 50% 30%, #2b2f38 0%, #0b0b0d 75%); }
+  .car-detail-img { background:radial-gradient(circle at 50% 30%, #2b2f38 0%, #0b0b0d 75%); border-bottom:none; }
+  .car-info h3 { font-size:16px; font-weight:600; }
+  .car-info p { font-size:12px; color:#8e8e96; }
+  .car-item { padding:12px 14px; gap:14px; }
+  .car-item:active { background:linear-gradient(180deg,#202025,#17171b); }
 </style>
-<script>
-  // Генерация манифеста прямо в коде
-  const manifestData = {
-    "id": "/car-flipper/",
-    "name": "Перекуп Машин",
-    "short_name": "Перекуп",
-    "start_url": "./",
-    "display": "standalone",
-    "background_color": "#121212",
-    "theme_color": "#121212",
-    "icons": [{
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }]
-  };
-  const mBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-  document.write(`<link rel="manifest" href="${URL.createObjectURL(mBlob)}">`);
-</script>
 </head>
 <body>
 
@@ -245,9 +389,10 @@
       <div id="bankHistory"></div>
     </div>
 
-    <div class="admin-section">
-      <h3>Перевод по ID</h3>
-      <input type="text" id="transferTargetId" class="modal-input" placeholder="ID получателя (4 цифры)" style="margin-top:0; font-size:14px; padding:10px;">
+    <!-- Переводы -->
+    <div style="background:var(--card); padding:16px; border-radius:16px; border:1px solid #333; margin-top:10px;">
+      <h3 style="margin-top:0; font-size:15px; margin-bottom:12px;">Перевод по ID</h3>
+      <input type="text" id="transferTargetId" class="modal-input" placeholder="ID получателя (напр. 2222)" style="margin-top:0; font-size:14px; padding:10px;">
       <input type="number" id="transferAmount" class="modal-input" placeholder="Сумма в ₽" style="margin-top:10px; font-size:14px; padding:10px;">
       <button class="btn" style="width:100%; margin-top:10px;" onclick="transferMoney()">Отправить</button>
     </div>
@@ -260,7 +405,9 @@
     <div class="nav-title">Сообщения</div>
     <div style="width:50px"></div>
   </div>
-  <div class="content" id="dialogList"></div>
+  <div class="content">
+    <div id="dialogList" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
 </div>
 
 <div class="screen" id="screen-thread">
@@ -270,8 +417,8 @@
     <div style="width:50px"></div>
   </div>
   <div id="threadMessages"></div>
-  <div class="thread-input" style="padding:16px; border-top:1px solid #333; background:var(--card); display:flex; gap:8px;">
-    <input type="text" id="replyInput" class="modal-input" style="margin:0; text-align:left; padding:12px; font-size:14px;" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendReply()">
+  <div class="thread-input">
+    <input type="text" id="replyInput" class="chat-input" placeholder="Сообщение" onkeydown="if(event.key==='Enter') sendReply()">
     <button class="btn" onclick="sendReply()">➤</button>
   </div>
 </div>
@@ -323,19 +470,30 @@
         <button class="btn secondary" style="margin:0; padding:6px 12px; font-size:12px;" onclick="resetBg()">Сбросить</button>
       </div>
     </div>
+    <div class="setting-row">
+      <span>Системные уведомления</span>
+      <button class="btn secondary" style="margin:0; padding:6px 12px; font-size:12px;" onclick="requestNotifPerm()">Разрешить</button>
+    </div>
     <button class="btn" onclick="installPWA()">📲 Установить на рабочий стол</button>
 
     <div style="height:20px"></div>
     
-    <!-- ТУТ БЫЛА СМЕНА ID, ТЕПЕРЬ ПРОСТО ИНФО -->
+    <!-- Смена ID для тестирования переводов между игроками -->
     <div class="admin-section" style="margin-bottom:16px;">
       <h3 style="margin:0 0 10px;">Ваш ID: <span id="settingsMyId" style="color:var(--blue)">----</span></h3>
-      <p style="margin:0; font-size:13px; color:var(--muted);">ID присваивается навсегда при первом запуске. Сменить его нельзя.</p>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Чтобы проверить переводы, смените ID на другой (как будто другой игрок).</p>
+      <input type="text" id="newIdInput" class="modal-input" placeholder="Новый ID (4 цифры)" style="margin:0 0 10px; font-size:15px; padding:10px;" maxlength="4">
+      <div class="action-row">
+        <button class="btn" onclick="switchPlayerId()">Сменить ID</button>
+        <button class="btn secondary" onclick="generateNewId()">Случайный</button>
+      </div>
     </div>
 
     <button class="btn danger" onclick="resetGame()">🔄 Начать игру с нуля</button>
+
     <button class="btn secondary" style="margin-top:20px; font-size:12px; opacity:0.5;" onclick="openAdminLogin()">⚙️ Админ-панель</button>
-    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v15.1</div>
+
+    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v13.7.0</div>
   </div>
 </div>
 
@@ -347,7 +505,7 @@
   </div>
   <div class="content">
     <h2 style="text-align:center; margin-top:40px;">Введите код доступа</h2>
-    <input type="password" id="adminPassword" class="modal-input" placeholder="Пароль (АПФС)" autocomplete="off">
+    <input type="password" id="adminPassword" class="modal-input" placeholder="Пароль" autocomplete="off">
     <button class="btn" onclick="checkAdminPass()">Войти</button>
   </div>
 </div>
@@ -368,6 +526,12 @@
       <div class="bank-card">
         <h2>Ваш ID</h2>
         <div class="bank-balance" id="adminMyId" style="color:var(--blue); font-size:32px;">----</div>
+        <p style="color:var(--muted); font-size:12px;">Используйте этот ID для операций</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box"><div class="val" id="adminCarsCount">0</div><div class="lbl">Машин в гараже</div></div>
+        <div class="stat-box"><div class="val" id="adminAccountsCount">0</div><div class="lbl">Других ID</div></div>
       </div>
 
       <div class="admin-section">
@@ -397,16 +561,32 @@
       </div>
 
       <div class="admin-section">
+        <h3>Гараж</h3>
+        <div class="action-row">
+          <button class="btn" onclick="adminAddRandomCar()">+ Случайная машина</button>
+          <button class="btn danger" onclick="adminClearGarage()">Очистить</button>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h3>Статистика</h3>
+        <div id="adminStats" class="specs" style="margin:0;"></div>
+      </div>
+
+      <div class="admin-section">
         <h3>Логи игроков</h3>
-        <input type="text" id="adminLogFilter" class="modal-input" placeholder="Фильтр по ID" style="margin:0;" oninput="renderAdminLogs()">
+        <input type="text" id="adminLogFilter" class="modal-input" placeholder="Фильтр по ID (пусто — все)" style="margin:0;" oninput="renderAdminLogs()">
         <div id="adminLogList" style="max-height:320px; overflow-y:auto; font-size:12px;"></div>
         <button class="btn danger" onclick="adminClearLogs()">Очистить логи</button>
       </div>
 
       <div class="admin-section">
         <h3>Игра и доступ</h3>
+        <button class="btn secondary" onclick="adminResetAll()">🔄 Сбросить всё</button>
         <button class="btn danger" onclick="adminLogout()">🚪 Выйти из админ-панели</button>
       </div>
+
+      <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:10px;">Режим Бога активирован</div>
     </div>
 
     <div id="adminSupportTab" style="display:none; flex-direction:column; gap:16px;">
@@ -418,14 +598,14 @@
       <div class="admin-section" id="supportThreadBox" style="display:none;">
         <h3 id="supportThreadTitle">Обращение</h3>
         <div id="supportThread" class="support-thread"></div>
-        <div class="action-row" style="margin-bottom:10px;">
+        <div class="action-row">
           <button class="btn secondary" onclick="adminHelpGrant(100000)">💰 +100 000 ₽</button>
-          <button class="btn secondary" onclick="adminHelpCar()">🚗 Выдать авто</button>
+          <button class="btn secondary" onclick="adminHelpCar()">🚗 Выдать машину</button>
         </div>
         <textarea id="supportReply" class="code-box" placeholder="Ответ игроку"></textarea>
-        <div class="action-row" style="margin-top:10px;">
+        <div class="action-row">
           <button class="btn" onclick="adminSendSupportReply()">Отправить</button>
-          <button class="btn danger" onclick="adminCloseTicket()">Закрыть</button>
+          <button class="btn danger" onclick="adminCloseTicket()">Закрыть обращение</button>
         </div>
       </div>
     </div>
@@ -458,17 +638,22 @@
 </div>
 
 <div class="modal-overlay" id="chatOverlay">
-  <div class="modal-box" id="chatBox" style="max-width:400px; height:80vh;">
+  <div class="modal-box chat-box" id="chatBox">
     <div class="chat-header">
       <div class="chat-avatar" id="chatAvatar">👤</div>
-      <div class="chat-title" id="chatTitle">Продавец</div>
+      <div class="chat-id">
+        <div class="chat-title" id="chatTitle">Продавец</div>
+        <div class="chat-sub" id="chatSub">в сети</div>
+      </div>
       <div class="chat-close" onclick="closeChat()">✕</div>
     </div>
+    <div class="chat-car" id="chatCarBar"></div>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="chat-input-area" id="chatInputArea">
+      <div class="chip-row" id="chipRow"></div>
       <div class="action-row" id="actionRow"></div>
       <div class="custom-input-row" id="customInputRow">
-        <input type="number" id="customPriceInput" class="modal-input" style="margin:0; text-align:left;" placeholder="Ваша цена..." inputmode="numeric">
+        <input type="number" id="customPriceInput" class="chat-input" placeholder="Ваша цена..." inputmode="numeric">
         <button class="btn" onclick="submitCustomPrice()">Отправить</button>
       </div>
     </div>
@@ -476,32 +661,58 @@
 </div>
 
 <script>
-// ================= ГЕНЕРАТОР МАШИН =================
 const carBrands = ["Lada", "Kia", "Toyota", "BMW", "Ford", "Hyundai", "Renault", "Nissan", "Mazda", "Volkswagen", "Mercedes", "Audi", "Skoda", "Chery", "Haval", "Lexus", "Porsche", "Tesla", "Volvo", "Subaru"];
 const carModels = ["Granta", "Rio", "Camry", "5 series", "Focus", "Solaris", "Logan", "Qashqai", "3", "Polo", "E-class", "A4", "Octavia", "Tiggo", "Jolion", "RX", "911", "Model 3", "XC90", "Outback"];
 
 function generateCarSVG(id, brand, model = '') {
   const colors = [
-    { body: '#bdc3c7', dark: '#95a5a6', glass: '#2c3e50' }, { body: '#2c3e50', dark: '#1a252f', glass: '#111' },
-    { body: '#c0392b', dark: '#922b21', glass: '#222' }, { body: '#f5f6fa', dark: '#dcdde1', glass: '#222' },
-    { body: '#27ae60', dark: '#1e8449', glass: '#111' }, { body: '#f39c12', dark: '#d68910', glass: '#222' },
-    { body: '#8e44ad', dark: '#732d91', glass: '#111' }, { body: '#2d3436', dark: '#000000', glass: '#111' }
+    { body: '#bdc3c7', dark: '#95a5a6', glass: '#2c3e50' },
+    { body: '#2c3e50', dark: '#1a252f', glass: '#111' },
+    { body: '#c0392b', dark: '#922b21', glass: '#222' },
+    { body: '#f5f6fa', dark: '#dcdde1', glass: '#222' },
+    { body: '#27ae60', dark: '#1e8449', glass: '#111' },
+    { body: '#f39c12', dark: '#d68910', glass: '#222' },
+    { body: '#8e44ad', dark: '#732d91', glass: '#111' },
+    { body: '#2d3436', dark: '#000000', glass: '#111' }
   ];
   const c = colors[id % colors.length];
-  
+
   let type = 'sedan';
   if (/RX|XC|Qashqai|Tiggo|Jolion|Outback/.test(model)) type = 'suv';
   else if (model === '911' || model === 'Model 3') type = 'coupe';
 
   const shapes = {
-    sedan: { body: "M 14 92 L 22 74 C 30 62, 48 58, 62 54 C 76 40, 96 38, 120 38 C 140 40, 150 52, 160 58 C 176 62, 184 68, 186 80 L 188 92 C 190 100, 186 106, 178 106 L 22 106 C 14 106, 10 100, 14 92 Z", cabin: "M 62 54 C 76 42, 96 40, 120 40 C 138 42, 148 52, 156 58 Z", pillar: 102 },
-    suv: { body: "M 16 94 L 18 60 C 20 46, 30 36, 48 34 L 142 34 C 160 36, 170 48, 176 60 L 184 92 C 186 100, 182 108, 174 108 L 26 108 C 18 108, 14 102, 16 94 Z", cabin: "M 44 58 C 48 42, 58 36, 76 36 L 136 36 C 150 37, 160 46, 166 58 Z", pillar: 104 },
-    coupe: { body: "M 12 92 L 24 78 C 36 64, 56 58, 76 56 C 92 42, 110 36, 130 38 C 146 42, 156 54, 168 62 C 180 68, 186 76, 188 84 L 190 92 C 192 100, 188 106, 180 106 L 20 106 C 12 106, 10 100, 12 92 Z", cabin: "M 66 56 C 80 42, 100 38, 124 38 C 140 40, 150 50, 160 60 Z", pillar: 110 }
+    sedan: {
+      body: "M 14 92 L 22 74 C 30 62, 48 58, 62 54 C 76 40, 96 38, 120 38 C 140 40, 150 52, 160 58 C 176 62, 184 68, 186 80 L 188 92 C 190 100, 186 106, 178 106 L 22 106 C 14 106, 10 100, 14 92 Z",
+      cabin: "M 62 54 C 76 42, 96 40, 120 40 C 138 42, 148 52, 156 58 Z",
+      pillar: 102
+    },
+    suv: {
+      body: "M 16 94 L 18 60 C 20 46, 30 36, 48 34 L 142 34 C 160 36, 170 48, 176 60 L 184 92 C 186 100, 182 108, 174 108 L 26 108 C 18 108, 14 102, 16 94 Z",
+      cabin: "M 44 58 C 48 42, 58 36, 76 36 L 136 36 C 150 37, 160 46, 166 58 Z",
+      pillar: 104
+    },
+    coupe: {
+      body: "M 12 92 L 24 78 C 36 64, 56 58, 76 56 C 92 42, 110 36, 130 38 C 146 42, 156 54, 168 62 C 180 68, 186 76, 188 84 L 190 92 C 192 100, 188 106, 180 106 L 20 106 C 12 106, 10 100, 12 92 Z",
+      cabin: "M 66 56 C 80 42, 100 38, 124 38 C 140 40, 150 50, 160 60 Z",
+      pillar: 110
+    }
   };
   const s = shapes[type];
 
-  let logo = brand === 'BMW' ? `<circle cx="100" cy="92" r="4" fill="#fff"/><path d="M100 88 A4 4 0 0 1 104 92 L100 92 Z" fill="#0a84ff"/>` : brand === 'Mercedes' ? `<path d="M100 88 L100 96 M96 92 L104 92" stroke="#fff" stroke-width="2"/>` : brand === 'Audi' ? `<circle cx="96" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="100" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="104" cy="92" r="3" stroke="#fff" fill="none"/>` : brand === 'Toyota' ? `<ellipse cx="100" cy="92" rx="6" ry="3.5" stroke="#fff" fill="none"/><ellipse cx="100" cy="92" rx="2" ry="1.5" stroke="#fff" fill="none"/>` : `<rect x="97" y="90" width="6" height="4" fill="#fff" rx="1"/>`;
-  const wheel = (cx) => `<circle cx="${cx}" cy="106" r="19" fill="#000" opacity="0.5"/><circle cx="${cx}" cy="106" r="16" fill="#151515"/><circle cx="${cx}" cy="106" r="11" fill="url(#rim)"/><path d="M ${cx} 96 L ${cx} 116 M ${cx - 10} 101 L ${cx + 10} 111 M ${cx + 10} 101 L ${cx - 10} 111" stroke="#4b5057" stroke-width="2"/><circle cx="${cx}" cy="106" r="3" fill="#333"/>`;
+  let logo = '';
+  if (brand === 'BMW') logo = `<circle cx="100" cy="92" r="4" fill="#fff"/><path d="M100 88 A4 4 0 0 1 104 92 L100 92 Z" fill="#0a84ff"/>`;
+  else if (brand === 'Mercedes') logo = `<path d="M100 88 L100 96 M96 92 L104 92" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  else if (brand === 'Audi') logo = `<circle cx="96" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="100" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="104" cy="92" r="3" stroke="#fff" fill="none"/>`;
+  else if (brand === 'Toyota') logo = `<ellipse cx="100" cy="92" rx="6" ry="3.5" stroke="#fff" fill="none"/><ellipse cx="100" cy="92" rx="2" ry="1.5" stroke="#fff" fill="none"/>`;
+  else logo = `<rect x="97" y="90" width="6" height="4" fill="#fff" rx="1"/>`;
+
+  const wheel = (cx) => `
+    <circle cx="${cx}" cy="106" r="19" fill="#000" opacity="0.5"/>
+    <circle cx="${cx}" cy="106" r="16" fill="#151515"/>
+    <circle cx="${cx}" cy="106" r="11" fill="url(#rim)"/>
+    <path d="M ${cx} 96 L ${cx} 116 M ${cx - 10} 101 L ${cx + 10} 111 M ${cx + 10} 101 L ${cx - 10} 111" stroke="#4b5057" stroke-width="2"/>
+    <circle cx="${cx}" cy="106" r="3" fill="#333"/>`;
 
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="100%" height="100%">
@@ -509,7 +720,7 @@ function generateCarSVG(id, brand, model = '') {
         <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
         <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.body}"/><stop offset="1" stop-color="${c.dark}"/></linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7a88"/><stop offset="1" stop-color="${c.glass}"/></linearGradient>
-        <radialGradient id="glowW" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowW" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff5a4d" stop-opacity="0.8"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
         <radialGradient id="rim" cx="0.4" cy="0.4" r="0.7"><stop offset="0" stop-color="#e5e7ea"/><stop offset="1" stop-color="#6b7077"/></radialGradient>
       </defs>
@@ -519,8 +730,11 @@ function generateCarSVG(id, brand, model = '') {
       <path d="${s.cabin}" fill="url(#glass)" stroke="#000" stroke-width="1"/>
       <line x1="${s.pillar}" y1="40" x2="${s.pillar}" y2="58" stroke="${c.dark}" stroke-width="2"/>
       <path d="M 26 80 L 176 80" stroke="${c.dark}" stroke-width="1.2" opacity="0.8"/>
+      <path d="M 30 72 C 60 64, 130 62, 176 68" stroke="#fff" stroke-width="3" fill="none" opacity="0.18"/>
       <ellipse cx="186" cy="75" rx="12" ry="9" fill="url(#glowW)"/>
       <ellipse cx="14" cy="77" rx="10" ry="8" fill="url(#glowR)"/>
+      <path d="M 40 98 L 160 98" stroke="#ffffff" stroke-width="1" opacity="0.15"/>
+      <path d="M 24 104 L 176 104" stroke="#000" stroke-width="4" opacity="0.5"/>
       <rect x="168" y="72" width="16" height="6" rx="2" fill="#fff8d6"/>
       <rect x="16" y="74" width="12" height="6" rx="2" fill="#e74c3c"/>
       ${logo}
@@ -534,87 +748,251 @@ const carsData = Array.from({ length: 100000 }, (_, i) => {
   const brand = carBrands[Math.floor(Math.random() * carBrands.length)];
   const model = carModels[Math.floor(Math.random() * carModels.length)];
   const year = 2000 + Math.floor(Math.random() * 24);
-  let basePrice = Math.random() < 0.2 ? 10000 + Math.random()*190000 : Math.random() < 0.7 ? 200000 + Math.random()*2800000 : 3000000 + Math.random()*27000000;
+  
+  let basePrice;
+  const tier = Math.random();
+  if (tier < 0.2) basePrice = 10000 + Math.floor(Math.random() * 190000);
+  else if (tier < 0.7) basePrice = 200000 + Math.floor(Math.random() * 2800000);
+  else basePrice = 3000000 + Math.floor(Math.random() * 27000000);
   basePrice = Math.floor(basePrice / 1000) * 1000;
+
   return { id: i, name: `${brand} ${model}`, year, price: basePrice, img: generateCarSVG(i, brand, model) };
 });
 
-// ================= БАЗА ДАННЫХ =================
-const DEFAULT_PLAYER = { balance: 50000, inventory: [], earned: 0, spent: 0, soundOn: true, customBg: null };
+// ========== БАЗА ДАННЫХ (IndexedDB + localStorage) ==========
+const DEFAULT_PLAYER = {
+  balance: 50000,
+  inventory: [],
+  earned: 0,
+  spent: 0,
+  soundOn: true,
+  sortOrder: 'none',
+  displayedCars: 20,
+  customBg: null
+};
+
+const DB_NAME = 'CarFlipperDB';
+const DB_VERSION = 1;
+const STORE_PLAYERS = 'players';
+
+let db = null;
 let allPlayers = {};
-let MY_ID = localStorage.getItem('carFlipperMyId');
-if (!MY_ID) {
-  MY_ID = String(1000 + Math.floor(Math.random() * 9000));
-  localStorage.setItem('carFlipperMyId', MY_ID);
-}
+let MY_ID = null;
 let state = null;
+let dbReady = false;
 
-function saveAllPlayers() {
-  if (MY_ID && state) { state.balance = Number(state.balance) || 0; allPlayers[MY_ID] = state; }
-  try { localStorage.setItem("carFlipperPlayers", JSON.stringify(allPlayers)); } catch(e) {}
-}
-function saveState() {
-  if (!MY_ID || !state) return;
-  state.balance = Number(state.balance) || 0;
-  allPlayers[MY_ID] = state;
-  saveAllPlayers();
-}
-function ensurePlayer(id) {
-  id = String(id);
-  if (!allPlayers[id]) allPlayers[id] = { id, ...JSON.parse(JSON.stringify(DEFAULT_PLAYER)) };
-  const p = allPlayers[id];
-  p.id = id; p.balance = Number(p.balance) || 0;
-  if (!Array.isArray(p.inventory)) p.inventory = [];
-  return p;
-}
-function loadState() {
-  try {
-    const saved = localStorage.getItem("carFlipperPlayers");
-    if (saved) allPlayers = JSON.parse(saved);
-  } catch(e) {}
-  state = ensurePlayer(MY_ID);
-  if (state.customBg) document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
+// Определяем ID сразу
+try {
+  MY_ID = localStorage.getItem('carFlipperMyId');
+  if (!MY_ID) {
+    const hadOld = !!(localStorage.getItem('carFlipperState') || localStorage.getItem('carFlipperPlayers'));
+    MY_ID = hadOld ? '1111' : String(1000 + Math.floor(Math.random() * 9000));
+    localStorage.setItem('carFlipperMyId', MY_ID);
+  }
+} catch(e) {
+  MY_ID = String(1000 + Math.floor(Math.random() * 9000));
 }
 
-// ================= ЛОГИ =================
 let gameLog = [];
-try { const l = localStorage.getItem("carFlipperLog"); if (l) gameLog = JSON.parse(l); } catch(e) {}
+try {
+  const savedLog = localStorage.getItem("carFlipperLog");
+  if (savedLog) gameLog = JSON.parse(savedLog);
+} catch(e) {}
+
 function addLog(playerId, text) {
   gameLog.unshift({ t: Date.now(), id: String(playerId), text: String(text) });
   if (gameLog.length > 500) gameLog.length = 500;
   try { localStorage.setItem("carFlipperLog", JSON.stringify(gameLog)); } catch(e) {}
 }
-function renderBankHistory() {
-  const rows = gameLog.filter(e => e.id === MY_ID).slice(0, 20);
-  const box = document.getElementById('bankHistory');
-  box.innerHTML = rows.length === 0 ? '<div style="color:var(--muted); font-size:13px;">Операций пока нет</div>' : rows.map(e => `<div class="hist-row"><span>${escHtml(e.text)}</span><small>${new Date(e.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('');
-}
-function escHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-// ================= ПЕРЕВОДЫ =================
-function transferMoney() {
-  const targetId = (document.getElementById('transferTargetId').value || '').trim().replace(/\D/g, '');
-  const amount = parseInt(document.getElementById('transferAmount').value, 10);
-  
-  if (!targetId || targetId.length < 3) return showToast("Введите ID получателя (минимум 3 цифры)");
-  if (isNaN(amount) || amount <= 0) return showToast("Введите корректную сумму");
-  if (amount > state.balance) return showToast("Недостаточно средств");
-  if (targetId === String(MY_ID)) return showToast("Нельзя перевести самому себе");
-
-  state.balance -= amount; saveState();
-  const target = ensurePlayer(targetId);
-  target.balance += amount; saveAllPlayers();
-
-  addLog(MY_ID, `Перевод ${amount.toLocaleString('ru-RU')} ₽ на ID ${targetId}`);
-  addLog(targetId, `Получено ${amount.toLocaleString('ru-RU')} ₽ от ID ${MY_ID}`);
-  
-  updateBankUI();
-  showToast(`✓ Переведено ${amount.toLocaleString('ru-RU')} ₽ → ID ${targetId}`);
-  document.getElementById('transferTargetId').value = '';
-  document.getElementById('transferAmount').value = '';
+function openDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_PLAYERS)) {
+        database.createObjectStore(STORE_PLAYERS, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = () => resolve(null);
+  });
 }
 
-// ================= НАВИГАЦИЯ =================
+function idbGetAllPlayers() {
+  return new Promise((resolve) => {
+    if (!db) { resolve({}); return; }
+    try {
+      const tx = db.transaction(STORE_PLAYERS, 'readonly');
+      const store = tx.objectStore(STORE_PLAYERS);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const map = {};
+        (req.result || []).forEach(p => { if (p && p.id) map[p.id] = p; });
+        resolve(map);
+      };
+      req.onerror = () => resolve({});
+    } catch(e) { resolve({}); }
+  });
+}
+
+function idbPutPlayer(player) {
+  return new Promise((resolve) => {
+    if (!db || !player) { resolve(false); return; }
+    try {
+      const tx = db.transaction(STORE_PLAYERS, 'readwrite');
+      tx.objectStore(STORE_PLAYERS).put(player);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch(e) { resolve(false); }
+  });
+}
+
+function idbDeletePlayer(id) {
+  return new Promise((resolve) => {
+    if (!db) { resolve(false); return; }
+    try {
+      const tx = db.transaction(STORE_PLAYERS, 'readwrite');
+      tx.objectStore(STORE_PLAYERS).delete(String(id));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch(e) { resolve(false); }
+  });
+}
+
+function ensurePlayer(id) {
+  id = String(id);
+  if (!allPlayers[id]) {
+    allPlayers[id] = { id, ...JSON.parse(JSON.stringify(DEFAULT_PLAYER)) };
+  }
+  const p = allPlayers[id];
+  p.id = id;
+  p.balance = Number(p.balance) || 0;
+  if (!Array.isArray(p.inventory)) p.inventory = [];
+  return p;
+}
+
+async function saveAllPlayers() {
+  if (MY_ID && state) {
+    state.id = MY_ID;
+    state.balance = Number(state.balance) || 0;
+    allPlayers[MY_ID] = state;
+  }
+  // IndexedDB
+  if (db) {
+    for (const id of Object.keys(allPlayers)) {
+      await idbPutPlayer(allPlayers[id]);
+    }
+  }
+  // localStorage как страховка
+  try {
+    localStorage.setItem("carFlipperPlayers", JSON.stringify(allPlayers));
+  } catch(e) {}
+}
+
+function saveState() {
+  if (!MY_ID || !state) return;
+  state.balance = Number(state.balance) || 0;
+  allPlayers[MY_ID] = state;
+  saveAllPlayers().catch(() => {});
+}
+
+async function loadState() {
+  try {
+    db = await openDB();
+    if (db) {
+      const fromDB = await idbGetAllPlayers();
+      if (Object.keys(fromDB).length > 0) allPlayers = fromDB;
+    }
+    // fallback localStorage
+    if (Object.keys(allPlayers).length === 0) {
+      const saved = localStorage.getItem("carFlipperPlayers");
+      if (saved) {
+        try { allPlayers = JSON.parse(saved); } catch(e) {}
+      }
+    }
+    // миграция совсем старых версий
+    if (Object.keys(allPlayers).length === 0) {
+      const oldState = localStorage.getItem("carFlipperState");
+      if (oldState) {
+        try {
+          const parsed = JSON.parse(oldState);
+          allPlayers[MY_ID] = { id: MY_ID, ...DEFAULT_PLAYER, ...parsed };
+          allPlayers[MY_ID].balance = Number(allPlayers[MY_ID].balance) || 50000;
+        } catch(e) {}
+      }
+      const oldAccounts = localStorage.getItem("carFlipperAccounts");
+      if (oldAccounts) {
+        try {
+          const accs = JSON.parse(oldAccounts);
+          for (const [id, bal] of Object.entries(accs)) {
+            if (!allPlayers[id]) allPlayers[id] = { id, ...DEFAULT_PLAYER, balance: Number(bal) || 0 };
+            else allPlayers[id].balance = (Number(allPlayers[id].balance) || 0) + (Number(bal) || 0);
+          }
+        } catch(e) {}
+      }
+      try {
+        localStorage.removeItem("carFlipperState");
+        localStorage.removeItem("carFlipperAccounts");
+      } catch(e) {}
+    }
+
+    state = ensurePlayer(MY_ID);
+    dbReady = true;
+
+    if (state.customBg) {
+      try { document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; } catch(e) {}
+    }
+  } catch(e) {
+    state = ensurePlayer(MY_ID);
+    dbReady = true;
+  }
+}
+
+function changeBg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result;
+    state.customBg = base64;
+    saveState();
+    document.getElementById('desktopBg').style.backgroundImage = `url(${base64})`;
+    showToast("Обои установлены");
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetGame() {
+  if (confirm("Вы уверены, что хотите начать игру с нуля? Весь прогресс будет удален.")) {
+    state.balance = 50000;
+    state.inventory = [];
+    state.earned = 0;
+    state.spent = 0;
+    state.customBg = null;
+    saveState();
+    document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
+    updateBankUI();
+    showToast("Игра начата с нуля!");
+    closeScreen();
+  }
+}
+
+function updateTime() {
+  const d = new Date();
+  const utc6 = new Date(d.getTime() + (6*3600 + d.getTimezoneOffset()*60) * 1000);
+  const hh = String(utc6.getUTCHours()).padStart(2, '0');
+  const mm = String(utc6.getUTCMinutes()).padStart(2, '0');
+  document.getElementById('statusTime').textContent = `${hh}:${mm}`;
+  document.getElementById('widgetTime').textContent = `${hh}:${mm}`;
+  const days = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+  const months = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+  document.getElementById('widgetDate').textContent = `${days[utc6.getUTCDay()]}, ${utc6.getUTCDate()} ${months[utc6.getUTCMonth()]}`;
+}
+setInterval(updateTime, 1000);
+updateTime();
+
 function openScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(`screen-${id}`).classList.add('active');
@@ -625,139 +1003,301 @@ function openScreen(id) {
   if (id === 'messages') renderDialogs();
   if (id === 'settings') showMyId();
 }
-function closeScreen() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
+function closeScreen() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+}
 
-// ================= UI =================
 function updateBankUI() {
   document.getElementById('bankBalance').textContent = state.balance.toLocaleString('ru-RU') + ' ₽';
   document.getElementById('statEarned').textContent = state.earned.toLocaleString('ru-RU') + ' ₽';
   document.getElementById('statSpent').textContent = state.spent.toLocaleString('ru-RU') + ' ₽';
   renderBankHistory();
 }
-function showMyId() {
-  document.getElementById('widgetId').textContent = 'ID: ' + MY_ID;
-  document.getElementById('adminMyId').textContent = MY_ID;
-  document.getElementById('settingsMyId').textContent = MY_ID;
-}
-function updateTime() {
-  const d = new Date();
-  const utc6 = new Date(d.getTime() + (6*3600 + d.getTimezoneOffset()*60) * 1000);
-  const hh = String(utc6.getUTCHours()).padStart(2, '0');
-  const mm = String(utc6.getUTCMinutes()).padStart(2, '0');
-  document.getElementById('statusTime').textContent = `${hh}:${mm}`;
-  document.getElementById('widgetTime').textContent = `${hh}:${mm}`;
-  const days = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"], months = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
-  document.getElementById('widgetDate').textContent = `${days[utc6.getUTCDay()]}, ${utc6.getUTCDate()} ${months[utc6.getUTCMonth()]}`;
-}
-setInterval(updateTime, 1000);
 
-// ================= МАШИНЫ =================
-let sortOrder = 'none', displayedCars = 20;
+function renderBankHistory() {
+  const rows = gameLog.filter(e => e.id === MY_ID).slice(0, 20);
+  const box = document.getElementById('bankHistory');
+  if (rows.length === 0) { box.innerHTML = '<div style="color:var(--muted); font-size:13px;">Операций пока нет</div>'; return; }
+  box.innerHTML = rows.map(e => `<div class="hist-row"><span>${escHtml(e.text)}</span><small>${new Date(e.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('');
+}
+
+// ФУНКЦИЯ ПЕРЕВОДА
+function transferMoney() {
+  const targetId = (document.getElementById('transferTargetId').value || '').trim().replace(/\D/g, '');
+  const amount = parseInt(document.getElementById('transferAmount').value, 10);
+  
+  if (!targetId || targetId.length < 3) { showToast("Введите ID получателя (минимум 3 цифры)"); return; }
+  if (isNaN(amount) || amount <= 0) { showToast("Введите корректную сумму"); return; }
+  
+  // Принудительно число
+  state.balance = Number(state.balance) || 0;
+  
+  if (amount > state.balance) { showToast("Недостаточно средств"); return; }
+  if (targetId === String(MY_ID)) { showToast("Нельзя перевести самому себе"); return; }
+
+  // Списываем у себя
+  state.balance -= amount;
+  saveState();
+
+  // Начисляем получателю (создаём аккаунт, если его ещё нет)
+  const target = ensurePlayer(targetId);
+  target.balance = (Number(target.balance) || 0) + amount;
+  saveAllPlayers();
+
+  addLog(MY_ID, `Перевод ${amount.toLocaleString('ru-RU')} ₽ на ID ${targetId}`);
+  addLog(targetId, `Получено ${amount.toLocaleString('ru-RU')} ₽ от ID ${MY_ID}`);
+  
+  updateBankUI();
+  showToast(`✓ Переведено ${amount.toLocaleString('ru-RU')} ₽ → ID ${targetId}`);
+  document.getElementById('transferTargetId').value = '';
+  document.getElementById('transferAmount').value = '';
+}
+
 function setSort(order) {
-  sortOrder = order; displayedCars = 20;
+  state.sortOrder = order;
+  state.displayedCars = 20;
   document.getElementById('sortAsc').className = order === 'asc' ? 'btn active' : 'btn secondary';
   document.getElementById('sortDesc').className = order === 'desc' ? 'btn active' : 'btn secondary';
   renderCars(true);
 }
-let sortedCarsCache = [...carsData];
+
+let sortedCarsCache = null;
+
 function renderCars(reset = false) {
   const list = document.getElementById('carList');
   if (reset) list.innerHTML = '';
-  if (sortOrder === 'asc') sortedCarsCache.sort((a, b) => a.price - b.price);
-  else if (sortOrder === 'desc') sortedCarsCache.sort((a, b) => b.price - a.price);
 
-  const start = reset ? 0 : displayedCars, end = displayedCars;
-  sortedCarsCache.slice(start, end).forEach(car => {
+  if (!sortedCarsCache || sortedCarsCache.length !== carsData.length) sortedCarsCache = [...carsData];
+  if (state.sortOrder === 'asc') sortedCarsCache.sort((a, b) => a.price - b.price);
+  else if (state.sortOrder === 'desc') sortedCarsCache.sort((a, b) => b.price - a.price);
+
+  const start = reset ? 0 : state.displayedCars;
+  const end = state.displayedCars;
+  const pageCars = sortedCarsCache.slice(start, end);
+
+  pageCars.forEach(car => {
     const el = document.createElement('div');
-    el.className = 'car-item'; el.onclick = () => showCarDetails(car, 'buy');
-    el.innerHTML = `<img src="${car.img}" class="car-img" loading="lazy"><div class="car-info"><h3>${car.name}</h3><p>${car.year} г.</p><div class="car-price">${car.price.toLocaleString('ru-RU')} ₽</div></div>`;
+    el.className = 'car-item';
+    el.onclick = () => showCarDetails(car, 'buy');
+    el.innerHTML = `
+      <img src="${car.img}" class="car-img" alt="car" loading="lazy">
+      <div class="car-info">
+        <h3>${car.name}</h3>
+        <p>${car.year} г.</p>
+        <div class="car-price">${car.price.toLocaleString('ru-RU')} ₽</div>
+      </div>
+    `;
     list.appendChild(el);
   });
-  if (displayedCars < sortedCarsCache.length) {
-    displayedCars += 20;
-    const trigger = document.createElement('div'); trigger.style.height = '20px'; list.appendChild(trigger);
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); renderCars(false); } }, { root: document.querySelector('.content'), rootMargin: '100px' }).observe(trigger);
+
+  if (state.displayedCars < sortedCarsCache.length) {
+    state.displayedCars += 20;
+    const trigger = document.createElement('div');
+    trigger.style.height = '20px';
+    list.appendChild(trigger);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        observer.disconnect();
+        renderCars(false);
+      }
+    }, { root: document.querySelector('.content'), rootMargin: '100px' });
+    observer.observe(trigger);
   }
 }
+
 function renderGarage() {
   const list = document.getElementById('garageList');
   list.innerHTML = '';
-  if (state.inventory.length === 0) return list.innerHTML = '<div style="text-align:center; color:var(--muted); margin-top:20px;">В гараже пусто. Купите машину в салоне.</div>';
+  if (state.inventory.length === 0) {
+    list.innerHTML = '<div style="text-align:center; color:var(--muted); margin-top:20px;">В гараже пусто. Купите машину в салоне.</div>';
+    return;
+  }
   state.inventory.forEach((car, index) => {
     const el = document.createElement('div');
-    el.className = 'car-item'; el.onclick = () => showCarDetails(car, 'sell', index);
-    el.innerHTML = `<img src="${car.img}" class="car-img" loading="lazy"><div class="car-info"><h3>${car.name}</h3><p>${car.year} г.</p><div class="car-price">Куплена за: ${car.price.toLocaleString('ru-RU')} ₽</div></div>`;
+    el.className = 'car-item';
+    el.onclick = () => showCarDetails(car, 'sell', index);
+    el.innerHTML = `
+      <img src="${car.img}" class="car-img" alt="car" loading="lazy">
+      <div class="car-info">
+        <h3>${car.name}</h3>
+        <p>${car.year} г.</p>
+        <div class="car-price">Куплена за: ${car.price.toLocaleString('ru-RU')} ₽</div>
+      </div>
+    `;
     list.appendChild(el);
   });
 }
 
-let currentDetailCar = null, currentDetailMode = '', currentDetailIndex = -1;
+let currentDetailCar = null;
+let currentDetailMode = '';
+let currentDetailIndex = -1;
+
 function showCarDetails(car, mode, index = -1) {
-  currentDetailCar = car; currentDetailMode = mode; currentDetailIndex = index;
+  currentDetailCar = car;
+  currentDetailMode = mode;
+  currentDetailIndex = index;
+
   document.getElementById('detailImg').src = car.img;
   document.getElementById('detailName').textContent = `${car.name}, ${car.year}`;
   document.getElementById('detailPrice').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
-  document.getElementById('detailSpecs').innerHTML = `<b>Год:</b> ${car.year}<br><b>Двигатель:</b> 1.6 л / 120 л.с.<br><b>КПП:</b> Автомат<br><b>Пробег:</b> ${(Math.random()*200).toFixed(0)} 000 км<br><b>Состояние:</b> ${Math.random() > 0.5 ? 'Хорошее' : 'Требует ремонта'}`;
-  document.getElementById('detailActions').innerHTML = mode === 'buy' 
-    ? `<button class="btn" style="width:100%" onclick="startBuyChat()">Связаться с продавцом</button>`
-    : `<button class="btn" style="width:100%" onclick="openPriceModal()">Продать</button>`;
+  
+  document.getElementById('detailSpecs').innerHTML = `
+    <b>Год выпуска:</b> ${car.year}<br>
+    <b>Двигатель:</b> 1.6 л / 120 л.с.<br>
+    <b>Коробка:</b> Автомат<br>
+    <b>Пробег:</b> ${(Math.random()*200).toFixed(0)} 000 км<br>
+    <b>Состояние:</b> ${Math.random() > 0.5 ? 'Хорошее' : 'Требует ремонта'}
+  `;
+
+  const actions = document.getElementById('detailActions');
+  if (mode === 'buy') {
+    actions.innerHTML = `<button class="btn" style="width:100%" onclick="startBuyChat()">Связаться с продавцом</button>`;
+  } else if (mode === 'sell') {
+    actions.innerHTML = `<button class="btn" style="width:100%" onclick="openPriceModal()">Продать</button>`;
+  }
+
   document.getElementById('carDetailOverlay').classList.add('show');
 }
-function closeDetailModal() { document.getElementById('carDetailOverlay').classList.remove('show'); }
+
+function closeDetailModal() {
+  document.getElementById('carDetailOverlay').classList.remove('show');
+}
+
 function openPriceModal() {
   closeDetailModal();
-  document.getElementById('priceInputDesc').textContent = `За сколько продать ${currentDetailCar.name}? (Куплена за ${currentDetailCar.price.toLocaleString('ru-RU')} ₽)`;
+  document.getElementById('priceInputDesc').textContent = `За сколько хотите продать ${currentDetailCar.name}? (Куплена за ${currentDetailCar.price.toLocaleString('ru-RU')} ₽)`;
   document.getElementById('priceInputField').value = '';
   document.getElementById('priceInputOverlay').classList.add('show');
 }
-function closePriceModal() { document.getElementById('priceInputOverlay').classList.remove('show'); }
-function confirmPriceAndSell() {
-  const price = parseInt(document.getElementById('priceInputField').value.replace(/\D/g, ''));
-  if (isNaN(price) || price <= 0) return showToast("Введите цену");
-  closePriceModal(); startSellChat(price);
+
+function closePriceModal() {
+  document.getElementById('priceInputOverlay').classList.remove('show');
 }
 
-// ================= ЧАТ =================
-let chatState = { car: null, sellerPrice: 0, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: null, busy: false, session: 0 };
-const SELLERS = [
-  { name: 'Игорь', avatar: '👨‍💼', intro: c => `${c.name}, ${c.year} г. Отдам за ${fmtRub(c.price)}. Торг?`, refuse: () => 'Нет. Ниже моей цены не отдам.', counter: p => `Уступлю до ${p}. Предел.`, accept: p => `Договорились за ${p}.` },
-  { name: 'Ольга', avatar: '👩‍💼', intro: c => `Здравствуйте! ${c.name}, ${c.year} г. Прошу ${fmtRub(c.price)}.`, refuse: () => 'Извините, так дорого не получится.', counter: p => `Могу пойти навстречу: ${p}.`, accept: p => `Хорошо, ${p}.` }
-];
-const BUYERS = [
-  { name: 'Алексей', avatar: '🧑', greet: n => `Здравствуйте! Вы продаёте ${n}?`, take: p => `Беру за ${p} без торга.`, haggle: p => `Готов забрать за ${p} сейчас.`, refuse: m => `Слишком дорого. Рынок ${m}.` },
-  { name: 'Дмитрий', avatar: '👨', greet: n => `Добрый день. ${n} в продаже?`, take: p => `Устраивает, беру за ${p}.`, haggle: p => `Могу дать ${p} сразу.`, refuse: m => `Дорого. Рынок ${m}.` }
-];
-function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function fmtRub(n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; }
+function confirmPriceAndSell() {
+  const price = parseInt(document.getElementById('priceInputField').value.replace(/\D/g, ''));
+  if (isNaN(price) || price <= 0) { showToast("Введите цену"); return; }
+  closePriceModal();
+  startSellChat(price);
+}
 
-function openChatWindow(title, avatar) {
+let chatState = { car: null, sellerPrice: 0, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: null, busy: false, session: 0 };
+
+const SELLERS = [
+  { name: 'Игорь', avatar: '👨‍💼', tone: 'строгий',
+    intro: c => `${c.name}, ${c.year} г. Отдам за ${fmtRub(c.price)}. Торг?`,
+    refuse: () => 'Нет. Ниже моей цены не отдам. Всего доброго.',
+    counter: p => `Уступлю до ${p}. Это предел.`,
+    accept: p => `Договорились за ${p}. Оплата и ключи.` },
+  { name: 'Ольга', avatar: '👩‍💼', tone: 'вежливая',
+    intro: c => `Здравствуйте! ${c.name}, ${c.year} г. Прошу ${fmtRub(c.price)}. Готова обсудить цену.`,
+    refuse: () => 'Извините, так дорого не получится. Попробуйте ещё раз?',
+    counter: p => `Могу пойти навстречу: ${p}. Подойдёт?`,
+    accept: p => `Хорошо, ${p}. Спасибо, что выбрали меня.` },
+  { name: 'Виталий', avatar: '🧔', tone: 'торгуется',
+    intro: c => `${c.name}. Машина огонь, ${c.year} года. Просто так, за ${fmtRub(c.price)}.`,
+    refuse: () => 'Смеётесь? У меня очередь из покупателей.',
+    counter: p => `Ну ладно, для вас ${p}. Последнее слово.`,
+    accept: p => `Забирайте за ${p}, пока не передумал.` }
+];
+
+const BUYERS = [
+  { name: 'Алексей', avatar: '🧑', tone: 'спокойный',
+    greet: n => `Здравствуйте! Вы продаёте ${n}?`,
+    take: p => `Беру за ${p} без торга.`,
+    haggle: p => `Готов забрать за ${p} прямо сейчас.`,
+    refuse: m => `Слишком дорого. За эту машину рынок около ${m}. Не возьму.` },
+  { name: 'Дмитрий', avatar: '👨', tone: 'деловой',
+    greet: n => `Добрый день. ${n} ещё в продаже?`,
+    take: p => `Устраивает, беру за ${p}.`,
+    haggle: p => `Могу дать ${p} сразу, наличными.`,
+    refuse: m => `Дорого. Рынок примерно ${m}. Пас.` },
+  { name: 'Сергей', avatar: '🧑‍🦱', tone: 'торопится',
+    greet: n => `Привет! Продаёте ${n}? Смотрю варианты.`,
+    take: p => `Ок, беру за ${p}, договорились.`,
+    haggle: p => `Давайте за ${p}, и сразу перевожу.`,
+    refuse: m => `Не, дороговато. Нормальная цена около ${m}.` },
+  { name: 'Максим', avatar: '👨‍🦰', tone: 'придирчивый',
+    greet: n => `Здрасьте. ${n} ещё актуально?`,
+    take: p => `Беру, за ${p} без вопросов.`,
+    haggle: p => `Могу за ${p}. Больше не дам.`,
+    refuse: m => `Нет. Рыночная цена ${m}, я смотрел.` }
+];
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function setChatCar(car) {
+  document.getElementById('chatCarBar').innerHTML = `
+    <img src="${car.img}" alt="">
+    <div class="chat-car-info"><b>${car.name}</b><span>${car.year} г.</span></div>
+    <div class="chat-car-price">${fmtRub(car.price)}</div>`;
+}
+
+function openChatWindow(title, avatar, subtitle) {
   chatState.session = Date.now();
   document.getElementById('chatTitle').textContent = title;
+  document.getElementById('chatSub').textContent = subtitle;
   document.getElementById('chatAvatar').textContent = avatar;
   document.getElementById('chatMessages').innerHTML = '';
   document.getElementById('chatOverlay').classList.add('show');
   document.getElementById('customInputRow').classList.remove('show');
   document.getElementById('customPriceInput').value = '';
+  setChips('');
   setActions('');
 }
+
 function setActions(html) {
   const row = document.getElementById('actionRow');
-  row.style.display = html ? 'flex' : 'none'; row.innerHTML = html;
+  row.style.display = html ? 'flex' : 'none';
+  row.innerHTML = html;
 }
-function closeChat() { chatState.session = 0; document.getElementById('chatOverlay').classList.remove('show'); }
-function nowTime() { return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+
+function setChips(html) {
+  document.getElementById('chipRow').innerHTML = html;
+}
+
+function closeChat() {
+  chatState.session = 0;
+  showTyping(false);
+  document.getElementById('chatOverlay').classList.remove('show');
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
 function addMessage(text, type) {
   const msgs = document.getElementById('chatMessages');
   const el = document.createElement('div');
   el.className = `msg ${type}`;
   el.innerHTML = `<div class="msg-text"></div><div class="msg-time">${type === 'sys' ? '' : nowTime()}</div>`;
   el.querySelector('.msg-text').textContent = text;
-  msgs.appendChild(el); msgs.scrollTop = msgs.scrollHeight;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
 }
+
+function showTyping(on) {
+  const msgs = document.getElementById('chatMessages');
+  let t = document.getElementById('typingDots');
+  if (on && !t) {
+    t = document.createElement('div');
+    t.id = 'typingDots';
+    t.className = 'msg them typing';
+    t.innerHTML = '<span></span><span></span><span></span>';
+    msgs.appendChild(t);
+  } else if (!on && t) {
+    t.remove();
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// Отвечает с задержкой и печатью; если чат закрыли, ответ не появляется
 function replyAfter(delay, text, then) {
   const session = chatState.session;
+  showTyping(true);
   setTimeout(() => {
     if (session !== chatState.session) return;
+    showTyping(false);
     addMessage(text, 'them');
     if (then) then();
   }, delay);
@@ -766,189 +1306,338 @@ function replyAfter(delay, text, then) {
 function startBuyChat() {
   closeDetailModal();
   const car = currentDetailCar;
-  if (state.balance < car.price * 0.5) return showToast("Мало денег для торга");
+  if (state.balance < car.price * 0.5) { showToast("Мало денег для торга"); return; }
   const seller = pickRandom(SELLERS);
   chatState = { car, sellerPrice: car.price, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: seller, busy: false, session: 0 };
-  openChatWindow(seller.name, seller.avatar);
+  openChatWindow(seller.name, seller.avatar, seller.tone + ' продавец');
+  setChatCar(car);
   addMessage(seller.intro(car), 'them');
-  setActions(`<button class="btn" onclick="chatAccept()">Согласиться</button><button class="btn secondary" onclick="toggleCustomInput()">Торг</button><button class="btn danger" onclick="closeChat()">Отклонить</button>`);
+  showBuyActions();
 }
-function chatAccept() { if (chatState.currentMode === 'buy') finishBuy(chatState.sellerPrice); else finishSell(chatState.sellIndex, chatState.askingPrice); }
+
+function showBuyActions() {
+  setActions(`
+    <button class="btn" onclick="chatAccept()">Согласиться</button>
+    <button class="btn secondary" onclick="toggleCustomInput()">Торг</button>
+    <button class="btn danger" onclick="closeChat()">Отклонить</button>`);
+  setChips(`
+    <button class="chip" onclick="makeOfferPct(0.05)">−5%</button>
+    <button class="chip" onclick="makeOfferPct(0.1)">−10%</button>
+    <button class="chip" onclick="makeOfferPct(0.2)">−20%</button>`);
+}
+
+function chatAccept() {
+  if (chatState.currentMode === 'buy') finishBuy(chatState.sellerPrice);
+  else finishSell(chatState.sellIndex, chatState.askingPrice);
+}
+
 function toggleCustomInput() {
   const row = document.getElementById('customInputRow');
   row.classList.toggle('show');
   if (row.classList.contains('show')) document.getElementById('customPriceInput').focus();
 }
+
+function makeOfferPct(pct) {
+  makeOffer(Math.floor(chatState.sellerPrice * (1 - pct)));
+}
+
 function submitCustomPrice() {
   const input = document.getElementById('customPriceInput');
   const price = parseInt(input.value.replace(/\D/g, ''));
-  input.value = ''; toggleCustomInput();
+  input.value = '';
+  toggleCustomInput();
   if (!isNaN(price) && price > 0) makeOffer(price);
 }
+
 function makeOffer(price) {
   if (chatState.busy || chatState.currentMode !== 'buy') return;
-  if (price > state.balance) return addMessage("У вас нет столько денег!", 'sys');
-  if (price > chatState.sellerPrice) return addMessage("Вы предлагаете больше, чем просят?", 'sys');
+  if (price > state.balance) { addMessage("У вас нет столько денег!", 'sys'); return; }
+  if (price > chatState.sellerPrice) { addMessage("Вы предлагаете больше, чем просят?", 'sys'); return; }
 
   addMessage(`Предлагаю ${fmtRub(price)}`, 'me');
-  chatState.busy = true; setActions('');
-  const persona = chatState.persona, diff = chatState.sellerPrice - price, percent = diff / chatState.sellerPrice;
+  chatState.busy = true;
+  setActions('');
+  setChips('');
+  const persona = chatState.persona;
+  const diff = chatState.sellerPrice - price;
+  const percent = diff / chatState.sellerPrice;
 
   if (percent > 0.35) {
-    replyAfter(900, persona.refuse(), () => { chatState.busy = false; setActions(`<button class="btn secondary" onclick="closeChat()">Закрыть</button>`); });
+    replyAfter(900, persona.refuse(), () => {
+      chatState.busy = false;
+      setActions(`<button class="btn secondary" onclick="closeChat()">Закрыть</button>`);
+    });
   } else if (percent > 0.15) {
     const counterPrice = Math.floor(chatState.sellerPrice - diff * 0.5);
     replyAfter(900, persona.counter(fmtRub(counterPrice)), () => {
-      chatState.sellerPrice = counterPrice; chatState.busy = false;
-      setActions(`<button class="btn" onclick="chatAccept()">Согласиться</button><button class="btn secondary" onclick="toggleCustomInput()">Торг</button><button class="btn danger" onclick="closeChat()">Отклонить</button>`);
+      chatState.sellerPrice = counterPrice;
+      chatState.busy = false;
+      showBuyActions();
     });
   } else {
     replyAfter(900, persona.accept(fmtRub(price)), () => {
-      chatState.sellerPrice = price; chatState.busy = false;
+      chatState.sellerPrice = price;
+      chatState.busy = false;
       setActions(`<button class="btn" onclick="chatAccept()">Оплатить</button>`);
     });
   }
 }
+
 function finishBuy(price) {
-  if (state.balance < price) return showToast("Не хватает денег!");
-  state.balance -= price; state.spent += price;
-  state.inventory.push({ ...chatState.car, price });
-  saveState(); updateBankUI(); closeChat(); addLog(MY_ID, `Куплена ${chatState.car.name} за ${price.toLocaleString('ru-RU')} ₽`);
+  if (state.balance < price) { showToast("Не хватает денег!"); return; }
+  state.balance -= price;
+  state.spent += price;
+  state.inventory.push({ ...chatState.car, price: price });
+  saveState();
+  updateBankUI();
+  closeChat();
+  addLog(MY_ID, `Куплена ${chatState.car.name} за ${price.toLocaleString('ru-RU')} ₽`);
   showToast(`Куплена ${chatState.car.name}`);
 }
 
 function startSellChat(askPrice) {
-  const car = currentDetailCar, buyer = pickRandom(BUYERS);
+  const car = currentDetailCar;
+  const buyer = pickRandom(BUYERS);
   chatState = { car, sellerPrice: car.price, currentMode: 'sell', sellIndex: currentDetailIndex, askingPrice: askPrice, persona: buyer, busy: true, session: 0 };
-  openChatWindow(buyer.name, buyer.avatar);
+  openChatWindow(buyer.name, buyer.avatar, buyer.tone + ' покупатель');
+  setChatCar(car);
+
   replyAfter(700, buyer.greet(car.name), () => {
     addMessage(`Да, продаю. ${fmtRub(askPrice)}.`, 'me');
-    if (askPrice > car.price * 1.3) {
-      replyAfter(1000, buyer.refuse(fmtRub(car.price)), () => { chatState.busy = false; setActions(`<button class="btn secondary" onclick="closeChat()">Понятно</button>`); });
+    const market = car.price;
+
+    if (askPrice > market * 1.3) {
+      replyAfter(1000, buyer.refuse(fmtRub(market)), () => {
+        chatState.busy = false;
+        setActions(`<button class="btn secondary" onclick="closeChat()">Понятно</button>`);
+      });
     } else if (Math.random() > 0.5) {
-      replyAfter(1000, buyer.take(fmtRub(askPrice)), () => { chatState.busy = false; setActions(`<button class="btn" onclick="chatAccept()">Продать</button>`); });
+      replyAfter(1000, buyer.take(fmtRub(askPrice)), () => {
+        chatState.busy = false;
+        setActions(`<button class="btn" onclick="chatAccept()">Продать</button>`);
+      });
     } else {
       const offer = Math.floor(askPrice * 0.85);
       chatState.askingPrice = offer;
-      replyAfter(1000, buyer.haggle(fmtRub(offer)), () => { chatState.busy = false; setActions(`<button class="btn" onclick="chatAccept()">Согласиться</button><button class="btn danger" onclick="closeChat()">Отказать</button>`); });
+      replyAfter(1000, buyer.haggle(fmtRub(offer)), () => {
+        chatState.busy = false;
+        setActions(`
+          <button class="btn" onclick="chatAccept()">Согласиться</button>
+          <button class="btn danger" onclick="closeChat()">Отказать</button>`);
+      });
     }
   });
 }
+
 function finishSell(index, finalPrice) {
   const car = state.inventory[index];
-  state.balance += finalPrice; state.earned += finalPrice; state.inventory.splice(index, 1);
-  saveState(); updateBankUI(); closeChat(); addLog(MY_ID, `Продана ${car.name} за ${finalPrice.toLocaleString('ru-RU')} ₽`);
-  showToast(`Продана ${car.name} за ${finalPrice.toLocaleString('ru-RU')} ₽`); renderGarage();
+  state.balance += finalPrice;
+  state.earned += finalPrice;
+  state.inventory.splice(index, 1);
+  saveState();
+  updateBankUI();
+  closeChat();
+  addLog(MY_ID, `Продана ${car.name} за ${finalPrice.toLocaleString('ru-RU')} ₽`);
+  showToast(`Продана ${car.name} за ${finalPrice.toLocaleString('ru-RU')} ₽`);
+  renderGarage();
 }
 
-// ================= МЕССЕНДЖЕР И ПОДДЕРЖКА =================
-const DIALOGS_KEY = 'carFlipperDialogs';
-let dialogs = [];
-try { const d = localStorage.getItem(DIALOGS_KEY); if (d) dialogs = JSON.parse(d); } catch(e) {}
-let currentDialogId = null;
+/* ================= АДМИН-ПАНЕЛЬ ================= */
+const ADMIN_PASS = 'АПФС';
 
-function saveDialogs() { try { localStorage.setItem(DIALOGS_KEY, JSON.stringify(dialogs)); } catch(e) {} }
-function findDialog(id) { return dialogs.find(d => d.id === id); }
-function timeOf(t) { return new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function fmtRub(n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; }
 
-function updateBadge() {
-  let n = dialogs.reduce((sum, d) => sum + d.unread, 0);
-  const badge = document.getElementById('msgBadge');
-  badge.textContent = n > 99 ? '99+' : n; badge.style.display = n ? 'flex' : 'none';
-  const openT = supportTickets.filter(t => t.status === 'open').length;
-  const sBadge = document.getElementById('supportTabBadge');
-  if (sBadge) { sBadge.textContent = openT; sBadge.style.display = openT ? 'inline-block' : 'none'; }
-  const aBadge = document.getElementById('adminBadge');
-  if (aBadge) { aBadge.textContent = openT; aBadge.style.display = (isAdmin && openT) ? 'flex' : 'none'; }
+function openAdminLogin() {
+  document.getElementById('adminPassword').value = '';
+  openScreen('admin-login');
 }
 
-function addDialogMessage(dialogId, name, avatar, msg, notify = false) {
-  let d = findDialog(dialogId);
-  if (!d) { d = { id: dialogId, name, avatar, unread: 0, messages: [] }; dialogs.unshift(d); }
-  msg.t = Date.now(); d.messages.push(msg);
-  if (msg.from === 'them' && currentDialogId !== dialogId) d.unread++;
-  saveDialogs(); updateBadge();
-  if (document.getElementById('screen-messages').classList.contains('active')) renderDialogs();
-  if (currentDialogId === dialogId && document.getElementById('screen-thread').classList.contains('active')) renderThread();
-  if (notify && msg.from === 'them') showBanner(name, msg.text);
+function checkAdminPass() {
+  const pass = document.getElementById('adminPassword').value.trim();
+  if (pass === ADMIN_PASS) {
+    isAdmin = true;
+    try { localStorage.setItem('carFlipperAdmin', '1'); } catch(e) {}
+    updateAdminIcon();
+    showToast("Доступ разрешен");
+    openScreen('admin-panel');
+  } else {
+    showToast("Неверный пароль");
+    document.getElementById('adminPassword').value = '';
+  }
 }
 
-function renderDialogs() {
-  const box = document.getElementById('dialogList');
-  if (dialogs.length === 0) return box.innerHTML = '<div style="text-align:center; color:var(--muted); margin-top:30px;">Нет сообщений</div>';
-  box.innerHTML = dialogs.map(d => {
-    const last = d.messages[d.messages.length - 1];
-    return `<div class="dialog-item" onclick="openDialog('${d.id}')">
-      <div class="dialog-avatar">${d.avatar}</div>
-      <div class="dialog-info">
-        <div class="dialog-name">${escHtml(d.name)}</div>
-        <div class="dialog-preview">${last ? (last.from === 'me' ? 'Вы: ' : '') + escHtml(last.text) : ''}</div>
-      </div>
-      <div class="dialog-meta">
-        <small>${last ? timeOf(last.t) : ''}</small>
-        ${d.unread ? `<span class="unread">${d.unread}</span>` : ''}
-      </div>
-    </div>`;
-  }).join('');
+function renderAdmin() {
+  document.getElementById('adminCarsCount').textContent = state.inventory.length;
+  const ids = Object.keys(allPlayers).filter(id => id !== MY_ID);
+  document.getElementById('adminAccountsCount').textContent = ids.length;
+
+  const list = document.getElementById('adminAccountsList');
+  if (ids.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted); font-size:13px;">Пока нет других ID</div>';
+  } else {
+    list.innerHTML = ids.map(id => {
+      const p = allPlayers[id] || { balance: 0 };
+      return `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #333;">
+        <span>ID ${id}</span>
+        <span style="display:flex; gap:8px; align-items:center;">
+          <b>${fmtRub(p.balance || 0)}</b>
+          <button class="btn danger" style="padding:4px 8px; font-size:12px;" onclick="adminDeleteAccount('${id}')">✕</button>
+        </span>
+      </div>`;
+    }).join('');
+  }
+
+  renderAdminLogs();
+  const inventoryValue = state.inventory.reduce((sum, car) => sum + car.price, 0);
+  document.getElementById('adminStats').innerHTML = `
+    <b>Баланс:</b> ${fmtRub(state.balance)}<br>
+    <b>Заработано:</b> ${fmtRub(state.earned)}<br>
+    <b>Потрачено:</b> ${fmtRub(state.spent)}<br>
+    <b>Стоимость гаража:</b> ${fmtRub(inventoryValue)}`;
 }
 
-function openDialog(id) {
-  const d = findDialog(id); if (!d) return;
-  currentDialogId = id; d.unread = 0; saveDialogs(); updateBadge();
-  document.getElementById('threadTitle').textContent = d.name;
-  openScreen('thread'); renderThread();
+function escHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function renderThread() {
-  const d = findDialog(currentDialogId); if (!d) return;
-  document.getElementById('threadMessages').innerHTML = d.messages.map(m => `
-    <div class="msg ${m.from === 'me' ? 'me' : 'them'}">
-      <div class="msg-text">${escHtml(m.text)}</div>
-      <div class="msg-time">${timeOf(m.t)}</div>
-    </div>`).join('');
-  document.getElementById('threadMessages').scrollTop = document.getElementById('threadMessages').scrollHeight;
-}
-
-function sendReply() {
-  const input = document.getElementById('replyInput');
-  const text = input.value.trim(); if (!text || !currentDialogId) return;
-  input.value = '';
-  const d = findDialog(currentDialogId);
-  
-  if (d.id === 'support') {
-    playerSupportMessage(text);
+function renderAdminLogs() {
+  const filter = (document.getElementById('adminLogFilter').value || '').trim();
+  const rows = gameLog.filter(e => !filter || e.id.includes(filter)).slice(0, 100);
+  const box = document.getElementById('adminLogList');
+  if (rows.length === 0) {
+    box.innerHTML = '<div style="color:var(--muted);">Записей нет</div>';
     return;
   }
-  
-  addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text });
-  setTimeout(() => addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: pickRandom(['Понял', 'Ок', 'Спасибо']) }, true), 1500);
+  box.innerHTML = rows.map(e => `
+    <div style="padding:6px 0; border-bottom:1px solid #333;">
+      <span style="color:var(--muted);">${new Date(e.t).toLocaleString('ru-RU')}</span>
+      <b> ID ${escHtml(e.id)}</b><br>${escHtml(e.text)}
+    </div>`).join('');
 }
 
-function initMessenger() {
-  if (!findDialog('support')) {
-    addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text: 'Добро пожаловать! Здесь можно связаться с админом.' });
+function adminClearLogs() {
+  if (!confirm("Очистить все логи?")) return;
+  gameLog = [];
+  try { localStorage.setItem("carFlipperLog", "[]"); } catch(e) {}
+  renderAdminLogs();
+  showToast("Логи очищены");
+}
+
+/* ================= ID ИГРОКА ================= */
+function makeUniqueId() {
+  let id;
+  do { id = String(1000 + Math.floor(Math.random() * 9000)); }
+  while (id === '1111' || allPlayers[id] !== undefined);
+  return id;
+}
+
+function showMyId() {
+  const w = document.getElementById('widgetId');
+  if (w) w.textContent = 'ID: ' + MY_ID;
+  const a = document.getElementById('adminMyId');
+  if (a) a.textContent = MY_ID;
+  const s = document.getElementById('settingsMyId');
+  if (s) s.textContent = MY_ID;
+}
+
+function switchPlayerId() {
+  const input = document.getElementById('newIdInput');
+  let newId = (input.value || '').trim().replace(/\D/g, '');
+  if (newId.length < 3 || newId.length > 5) {
+    showToast('Введите ID из 3–5 цифр');
+    return;
   }
-  updateBadge();
+  if (newId === String(MY_ID)) {
+    showToast('Это уже ваш ID');
+    return;
+  }
+  if (!confirm(`Сменить ID с ${MY_ID} на ${newId}?\n\nБаланс и гараж останутся у старого ID.\nВы перейдёте на аккаунт ${newId}.`)) {
+    return;
+  }
+
+  // Сохраняем текущего игрока
+  saveState();
+
+  // Переключаемся
+  MY_ID = newId;
+  try { localStorage.setItem('carFlipperMyId', MY_ID); } catch(e) {}
+
+  // Загружаем (или создаём) аккаунт нового ID
+  state = ensurePlayer(MY_ID);
+
+  // Обновляем обои
+  try {
+    if (state.customBg) {
+      document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
+    } else {
+      document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
+    }
+  } catch(e) {}
+
+  showMyId();
+  updateBankUI();
+  updateSoundUI();
+  input.value = '';
+  
+  const bal = Number(state.balance) || 0;
+  showToast(`ID ${MY_ID} · Баланс: ${bal.toLocaleString('ru-RU')} ₽`);
+  closeScreen();
 }
 
-function showBanner(title, body) {
-  const el = document.createElement('div');
-  el.style.cssText = "position:fixed; top:20px; left:12px; right:12px; background:rgba(40,40,46,.96); border-radius:16px; padding:12px 14px; display:flex; gap:12px; z-index:500; box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:14px; align-items:center; color:#fff; transition:opacity 0.3s;";
-  el.innerHTML = `<span style="font-size:20px;">💬</span><div><b>${escHtml(title)}</b><br><span style="color:#aaa;font-size:12px;">${escHtml(body)}</span></div>`;
-  el.onclick = () => { el.remove(); openScreen('messages'); };
-  document.body.appendChild(el);
-  setTimeout(() => el.style.opacity = '0', 3500);
-  setTimeout(() => el.remove(), 4000);
+function generateNewId() {
+  const id = makeUniqueId();
+  document.getElementById('newIdInput').value = id;
 }
 
-// ================= ПОДДЕРЖКА =================
+/* ================= ПОДДЕРЖКА И ДОСТУП АДМИНА ================= */
 const SUPPORT_KEY = 'carFlipperSupport';
 let supportTickets = [];
 let currentTicketId = null;
-try { const s = localStorage.getItem(SUPPORT_KEY); if (s) supportTickets = JSON.parse(s); } catch(e) {}
+let isAdmin = false;
+try {
+  const rawSupport = localStorage.getItem(SUPPORT_KEY);
+  if (rawSupport) supportTickets = JSON.parse(rawSupport);
+  isAdmin = localStorage.getItem('carFlipperAdmin') === '1';
+} catch(e) {}
 
-function saveSupport() { try { localStorage.setItem(SUPPORT_KEY, JSON.stringify(supportTickets)); } catch(e) {} }
+function saveSupport() {
+  try { localStorage.setItem(SUPPORT_KEY, JSON.stringify(supportTickets)); } catch(e) {}
+}
 
+function openTicketCount() {
+  return supportTickets.filter(t => t.status === 'open').length;
+}
+
+function updateSupportBadges() {
+  const n = openTicketCount();
+  const tabBadge = document.getElementById('supportTabBadge');
+  if (tabBadge) {
+    tabBadge.textContent = n;
+    tabBadge.style.display = n ? 'inline-block' : 'none';
+  }
+  const iconBadge = document.getElementById('adminBadge');
+  if (iconBadge) {
+    iconBadge.textContent = n;
+    iconBadge.style.display = (isAdmin && n) ? 'flex' : 'none';
+  }
+}
+
+function updateAdminIcon() {
+  const icon = document.getElementById('adminAppIcon');
+  if (icon) icon.style.display = isAdmin ? '' : 'none';
+  updateSupportBadges();
+}
+
+function adminLogout() {
+  isAdmin = false;
+  try { localStorage.removeItem('carFlipperAdmin'); } catch(e) {}
+  updateAdminIcon();
+  closeScreen();
+  showToast("Вы вышли из админ-панели");
+}
+
+// Игрок пишет в поддержку
 function playerSupportMessage(text) {
   let t = supportTickets.find(x => x.playerId === MY_ID && x.status !== 'closed');
   if (!t) {
@@ -959,23 +1648,43 @@ function playerSupportMessage(text) {
   t.status = 'open';
   saveSupport();
   addDialogMessage('support', 'Поддержка', '🛎️', { from: 'me', text }, false);
-  updateBadge();
+  updateSupportBadges();
+  if (isAdmin) renderSupportList();
   if (isAdmin && currentTicketId === t.id) renderSupportThread();
+}
+
+// Админ отвечает игроку
+function sendToPlayer(text) {
+  const t = supportTickets.find(x => x.id === currentTicketId);
+  if (!t) return false;
+  t.messages.push({ from: 'admin', text, t: Date.now() });
+  t.status = 'answered';
+  saveSupport();
+  addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text }, true);
+  renderSupportList();
+  renderSupportThread();
+  updateSupportBadges();
+  return true;
 }
 
 function renderSupportList() {
   const box = document.getElementById('supportList');
-  if (supportTickets.length === 0) return box.innerHTML = '<div style="color:var(--muted);">Обращений нет</div>';
+  if (supportTickets.length === 0) {
+    box.innerHTML = '<div style="color:var(--muted);">Обращений нет</div>';
+    return;
+  }
+  const statusText = { open: 'ждёт ответа', answered: 'отвечено', closed: 'закрыто' };
   box.innerHTML = supportTickets.map(t => {
     const last = t.messages[t.messages.length - 1];
-    return `<div class="dialog-item" onclick="adminOpenTicket('${t.id}')">
-      <div class="dialog-avatar">🙋</div>
-      <div class="dialog-info">
-        <div class="dialog-name">ID ${escHtml(t.playerId)} (${t.status === 'open' ? 'ждёт' : 'отвечено'})</div>
-        <div class="dialog-preview">${last ? escHtml(last.text) : ''}</div>
-      </div>
-      ${t.status === 'open' ? '<span class="unread">!</span>' : ''}
-    </div>`;
+    return `
+      <div class="dialog-item" onclick="adminOpenTicket('${t.id}')">
+        <div class="dialog-avatar">🙋</div>
+        <div class="dialog-info">
+          <div class="dialog-name">ID ${escHtml(t.playerId)} · ${statusText[t.status] || ''}</div>
+          <div class="dialog-preview">${last ? escHtml(last.text) : ''}</div>
+        </div>
+        ${t.status === 'open' ? '<span class="unread">!</span>' : ''}
+      </div>`;
   }).join('');
 }
 
@@ -988,15 +1697,15 @@ function adminOpenTicket(id) {
 function renderSupportThread() {
   const box = document.getElementById('supportThreadBox');
   const t = supportTickets.find(x => x.id === currentTicketId);
-  if (!t) return box.style.display = 'none';
-  box.style.display = 'flex';
+  if (!t) { box.style.display = 'none'; return; }
+  box.style.display = '';
   document.getElementById('supportThreadTitle').textContent = `Обращение от ID ${t.playerId}`;
   const thread = document.getElementById('supportThread');
   thread.innerHTML = t.messages.map(m => `
     <div class="msg ${m.from === 'admin' ? 'me' : 'them'}">
       <div class="msg-text">${escHtml(m.text)}</div>
       <div class="msg-time">${timeOf(m.t)}</div>
-    </div>`).join('');
+    </div>`).join('') || '<div style="color:var(--muted);">Пока пусто</div>';
   thread.scrollTop = thread.scrollHeight;
 }
 
@@ -1011,150 +1720,537 @@ function adminSwitchTab(name) {
 
 function adminSendSupportReply() {
   const input = document.getElementById('supportReply');
-  const text = input.value.trim(); if (!text) return showToast("Введите ответ");
-  const t = supportTickets.find(x => x.id === currentTicketId);
-  if (!t) return showToast("Выберите обращение");
-  t.messages.push({ from: 'admin', text, t: Date.now() });
-  t.status = 'answered'; saveSupport();
-  addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text }, true);
-  renderSupportList(); renderSupportThread(); updateBadge();
-  input.value = ''; showToast("Ответ отправлен");
+  const text = input.value.trim();
+  if (!text) { showToast("Введите ответ"); return; }
+  if (!sendToPlayer(text)) { showToast("Выберите обращение"); return; }
+  input.value = '';
+  showToast("Ответ отправлен");
 }
 
 function adminHelpGrant(amount) {
+  if (!currentTicketId) { showToast("Выберите обращение"); return; }
   const t = supportTickets.find(x => x.id === currentTicketId);
-  if (!t) return showToast("Выберите обращение");
+  if (!t) { showToast("Обращение не найдено"); return; }
+  
   const target = ensurePlayer(t.playerId);
   target.balance += amount;
-  if (t.playerId === MY_ID) { state = target; updateBankUI(); }
-  saveAllPlayers(); addLog(t.playerId, `Поддержка: начислено ${fmtRub(amount)}`);
-  adminSendSupportReply(`Вам начислено ${fmtRub(amount)}. Удачной игры!`);
+  if (t.playerId === MY_ID) {
+    state = target; // обновляем ссылку
+    updateBankUI();
+  }
+  saveAllPlayers();
+  
+  addLog(t.playerId, `Поддержка: начислено ${fmtRub(amount)}`);
+  sendToPlayer(`Вам начислено ${fmtRub(amount)}. Удачной игры!`);
   showToast(`Начислено ${fmtRub(amount)} игроку ${t.playerId}`);
+  renderAdmin();
 }
 
 function adminHelpCar() {
+  if (!currentTicketId) { showToast("Выберите обращение"); return; }
   const t = supportTickets.find(x => x.id === currentTicketId);
-  if (!t) return showToast("Выберите обращение");
+  if (!t) { showToast("Обращение не найдено"); return; }
+  
   const car = carsData[Math.floor(Math.random() * carsData.length)];
   const target = ensurePlayer(t.playerId);
   target.inventory.push({ ...car });
-  if (t.playerId === MY_ID) state = target;
-  saveAllPlayers(); addLog(t.playerId, `Поддержка: выдана машина ${car.name}`);
-  adminSendSupportReply(`Вам выдана машина ${car.name}. Проверьте гараж.`);
+  
+  if (t.playerId === MY_ID) {
+    state = target;
+  }
+  saveAllPlayers();
+  
+  addLog(t.playerId, `Поддержка: выдана машина ${car.name}`);
+  sendToPlayer(`Вам выдана машина ${car.name}. Проверьте гараж.`);
   showToast(`Выдана ${car.name} игроку ${t.playerId}`);
+  renderAdmin();
 }
 
 function adminCloseTicket() {
   const t = supportTickets.find(x => x.id === currentTicketId);
-  if (!t) return showToast("Выберите обращение");
-  t.status = 'closed'; saveSupport();
-  renderSupportList(); renderSupportThread(); updateBadge();
+  if (!t) { showToast("Выберите обращение"); return; }
+  t.status = 'closed';
+  saveSupport();
+  renderSupportList();
+  renderSupportThread();
+  updateSupportBadges();
   showToast("Обращение закрыто");
 }
 
-// ================= АДМИНКА =================
-let isAdmin = localStorage.getItem('carFlipperAdmin') === '1';
-function updateAdminIcon() {
-  document.getElementById('adminAppIcon').style.display = isAdmin ? '' : 'none';
-  updateBadge();
-}
-function openAdminLogin() { document.getElementById('adminPassword').value = ''; openScreen('admin-login'); }
-function checkAdminPass() {
-  if (document.getElementById('adminPassword').value.trim() === 'АПФС') {
-    isAdmin = true; localStorage.setItem('carFlipperAdmin', '1');
-    updateAdminIcon(); showToast("Доступ разрешен"); openScreen('admin-panel');
-  } else {
-    showToast("Неверный пароль"); document.getElementById('adminPassword').value = '';
-  }
-}
-function adminLogout() { isAdmin = false; localStorage.removeItem('carFlipperAdmin'); updateAdminIcon(); closeScreen(); showToast("Вы вышли"); }
-
-function renderAdmin() {
-  document.getElementById('adminCarsCount').textContent = state.inventory.length;
-  document.getElementById('adminAccountsCount').textContent = Object.keys(allPlayers).filter(id => id !== MY_ID).length;
-
-  const ids = Object.keys(allPlayers).filter(id => id !== MY_ID);
-  document.getElementById('adminAccountsList').innerHTML = ids.length === 0 ? '<div style="color:var(--muted);">Нет других ID</div>' :
-    ids.map(id => `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #333; padding:8px 0;"><span>ID ${id}</span><span>${fmtRub(allPlayers[id].balance)} <button class="btn danger" style="padding:2px 6px; font-size:10px;" onclick="adminDeleteAccount('${id}')">✕</button></span></div>`).join('');
-
-  renderAdminLogs();
-  document.getElementById('adminStats').innerHTML = `<b>Баланс:</b> ${fmtRub(state.balance)}<br><b>Заработано:</b> ${fmtRub(state.earned)}<br><b>Потрачено:</b> ${fmtRub(state.spent)}<br><b>Гараж:</b> ${fmtRub(state.inventory.reduce((s, c) => s + c.price, 0))}`;
+function adminAddSelf(amount) {
+  state.balance += amount;
+  saveState();
+  updateBankUI();
+  renderAdmin();
+  addLog(MY_ID, `Админ: начислено ${fmtRub(amount)}`);
+  showToast(`Начислено ${fmtRub(amount)}`);
 }
 
-function renderAdminLogs() {
-  const filter = (document.getElementById('adminLogFilter').value || '').trim();
-  const rows = gameLog.filter(e => !filter || e.id.includes(filter)).slice(0, 100);
-  document.getElementById('adminLogList').innerHTML = rows.length === 0 ? '<div style="color:var(--muted);">Нет логов</div>' :
-    rows.map(e => `<div style="padding:6px 0; border-bottom:1px solid #333;"><span style="color:var(--muted);">${new Date(e.t).toLocaleString('ru-RU')}</span> <b>ID ${escHtml(e.id)}</b><br>${escHtml(e.text)}</div>`).join('');
+function adminAddSelfCustom() {
+  const v = parseInt(document.getElementById('adminSelfAmount').value);
+  if (isNaN(v) || v <= 0) { showToast("Введите сумму"); return; }
+  adminAddSelf(v);
+  document.getElementById('adminSelfAmount').value = '';
 }
-function adminClearLogs() { gameLog = []; localStorage.setItem("carFlipperLog", "[]"); renderAdminLogs(); showToast("Логи очищены"); }
 
-function adminAddSelf(amount) { state.balance += amount; saveState(); updateBankUI(); renderAdmin(); addLog(MY_ID, `Админ: +${fmtRub(amount)}`); showToast(`+${fmtRub(amount)}`); }
-function adminAddSelfCustom() { const v = parseInt(document.getElementById('adminSelfAmount').value); if (v > 0) { adminAddSelf(v); document.getElementById('adminSelfAmount').value = ''; } }
-function adminSetSelf() { const v = parseInt(document.getElementById('adminSelfAmount').value); if (v >= 0) { state.balance = v; saveState(); updateBankUI(); renderAdmin(); showToast(`Баланс: ${fmtRub(v)}`); document.getElementById('adminSelfAmount').value = ''; } }
-function adminTakeMoney() { state.balance = 0; saveState(); updateBankUI(); renderAdmin(); showToast("Баланс обнулен"); }
+function adminSetSelf() {
+  const v = parseInt(document.getElementById('adminSelfAmount').value);
+  if (isNaN(v) || v < 0) { showToast("Введите сумму"); return; }
+  state.balance = v;
+  saveState();
+  updateBankUI();
+  renderAdmin();
+  addLog(MY_ID, `Админ: баланс установлен ${fmtRub(v)}`);
+  showToast(`Баланс установлен: ${fmtRub(v)}`);
+  document.getElementById('adminSelfAmount').value = '';
+}
+
+function adminTakeMoney() {
+  state.balance = 0;
+  saveState();
+  updateBankUI();
+  renderAdmin();
+  addLog(MY_ID, 'Админ: баланс обнулен');
+  showToast("Баланс обнулен");
+}
 
 function adminGiveById() {
-  const id = document.getElementById('adminTargetId').value.trim().replace(/\D/g, '');
-  const amt = parseInt(document.getElementById('adminTargetAmount').value);
-  if (!id || isNaN(amt) || amt <= 0) return showToast("Введите ID и сумму");
-  const target = ensurePlayer(id); target.balance += amt;
-  if (id === MY_ID) { state = target; updateBankUI(); }
-  saveAllPlayers(); renderAdmin(); addLog(id, `Админ: +${fmtRub(amt)}`); showToast(`+${fmtRub(amt)} → ${id}`);
-}
-function adminTakeById() {
-  const id = document.getElementById('adminTargetId').value.trim().replace(/\D/g, '');
-  const amt = parseInt(document.getElementById('adminTargetAmount').value);
-  if (!id || isNaN(amt) || amt <= 0 || !allPlayers[id]) return showToast("Ошибка ввода");
-  allPlayers[id].balance = Math.max(0, allPlayers[id].balance - amt);
-  if (id === MY_ID) { state = allPlayers[id]; updateBankUI(); }
-  saveAllPlayers(); renderAdmin(); addLog(id, `Админ: -${fmtRub(amt)}`); showToast(`-${fmtRub(amt)} у ${id}`);
-}
-function adminDeleteAccount(id) { if (id === MY_ID) return; delete allPlayers[id]; saveAllPlayers(); renderAdmin(); showToast(`ID ${id} удален`); }
+  const targetId = document.getElementById('adminTargetId').value.trim().replace(/\D/g, '');
+  const amount = parseInt(document.getElementById('adminTargetAmount').value);
+  if (!targetId) { showToast("Введите ID получателя"); return; }
+  if (isNaN(amount) || amount <= 0) { showToast("Введите корректную сумму"); return; }
 
-// ================= НАСТРОЙКИ =================
-function showMyId() { document.getElementById('widgetId').textContent = 'ID: ' + MY_ID; document.getElementById('adminMyId').textContent = MY_ID; document.getElementById('settingsMyId').textContent = MY_ID; }
-function changeBg(input) {
-  const file = input.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    state.customBg = e.target.result; saveState();
-    document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; showToast("Обои установлены");
-  };
-  reader.readAsDataURL(file);
-}
-function resetBg() { state.customBg = null; saveState(); document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)'; showToast("Обои сброшены"); }
-function toggleSound() { state.soundOn = !state.soundOn; saveState(); updateSoundUI(); }
-function updateSoundUI() { document.getElementById('soundToggle').classList.toggle('on', state.soundOn); }
-
-function resetGame() {
-  if (confirm("Начать игру с нуля? Прогресс удалится.")) {
-    state.balance = 50000; state.inventory = []; state.earned = 0; state.spent = 0; state.customBg = null;
-    saveState(); document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
-    updateBankUI(); showToast("Игра начата с нуля!"); closeScreen();
+  const target = ensurePlayer(targetId);
+  target.balance += amount;
+  
+  if (targetId === MY_ID) {
+    state = target;
+    updateBankUI();
   }
+  saveAllPlayers();
+  renderAdmin();
+  addLog(targetId, `Админ: начислено ${fmtRub(amount)}`);
+  showToast(`Начислено ${fmtRub(amount)} игроку ${targetId}`);
 }
 
-function showToast(msg) {
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+function adminTakeById() {
+  const targetId = document.getElementById('adminTargetId').value.trim().replace(/\D/g, '');
+  const amount = parseInt(document.getElementById('adminTargetAmount').value);
+  if (!targetId) { showToast("Введите ID"); return; }
+  if (isNaN(amount) || amount <= 0) { showToast("Введите корректную сумму"); return; }
+
+  if (!allPlayers[targetId]) {
+    showToast("Такого ID нет");
+    return;
+  }
+  
+  const target = allPlayers[targetId];
+  target.balance = Math.max(0, (target.balance || 0) - amount);
+  
+  if (targetId === MY_ID) {
+    state = target;
+    updateBankUI();
+  }
+  saveAllPlayers();
+  renderAdmin();
+  addLog(targetId, `Админ: списано ${fmtRub(amount)}`);
+  showToast(`Списано ${fmtRub(amount)} у игрока ${targetId}`);
 }
+
+function adminDeleteAccount(id) {
+  if (id === MY_ID) {
+    showToast("Нельзя удалить текущий ID");
+    return;
+  }
+  delete allPlayers[id];
+  idbDeletePlayer(id);
+  saveAllPlayers();
+  renderAdmin();
+  addLog(id, 'Аккаунт удален админом');
+  showToast(`ID ${id} удален`);
+}
+
+function adminAddRandomCar() {
+  const car = carsData[Math.floor(Math.random() * carsData.length)];
+  state.inventory.push({ ...car });
+  saveState();
+  renderAdmin();
+  addLog(MY_ID, `Админ: добавлена машина ${car.name}`);
+  showToast(`Добавлена ${car.name}`);
+}
+
+function adminClearGarage() {
+  if (!confirm("Удалить все машины из гаража?")) return;
+  state.inventory = [];
+  saveState();
+  renderAdmin();
+  addLog(MY_ID, 'Админ: гараж очищен');
+  showToast("Гараж очищен");
+}
+
+function adminResetAll() {
+  resetGame();
+  renderAdmin();
+}
+
+/* ================= СОХРАНЕНИЕ И НАСТРОЙКИ ================= */
+function resetBg() {
+  state.customBg = null;
+  saveState();
+  document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
+  showToast("Обои сброшены");
+}
+
+/* ================= УТИЛИТЫ ================= */
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  saveState();
+  updateSoundUI();
+}
+function updateSoundUI() {
+  const toggle = document.getElementById('soundToggle');
+  if (state.soundOn) toggle.classList.add('on'); else toggle.classList.remove('on');
+}
+
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 function installPWA() {
-  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-  else showToast("Откройте в Chrome/Safari и добавьте на экран");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then((c) => { if (c.outcome === 'accepted') showToast("Установка начата"); deferredPrompt = null; });
+  } else showToast("Откройте в Chrome/Safari и добавьте на экран");
 }
 
-// ================= СТАРТ =================
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ================= СООБЩЕНИЯ И УВЕДОМЛЕНИЯ ================= */
+const DIALOGS_KEY = 'carFlipperDialogs';
+const REPLIES = ['Понял, спасибо!', 'Хорошо, подумаю.', 'Напишу, если что.', 'Договорились.'];
+let dialogs = [];
+let currentDialogId = null;
+try {
+  const rawDialogs = localStorage.getItem(DIALOGS_KEY);
+  if (rawDialogs) dialogs = JSON.parse(rawDialogs);
+} catch(e) {}
+
+function saveDialogs() {
+  try { localStorage.setItem(DIALOGS_KEY, JSON.stringify(dialogs)); } catch(e) {}
+}
+
+function findDialog(id) {
+  return dialogs.find(d => d.id === id);
+}
+
+function timeOf(t) {
+  return new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function totalUnread() {
+  return dialogs.reduce((sum, d) => sum + d.unread, 0);
+}
+
+function updateBadge() {
+  const n = totalUnread();
+  const badge = document.getElementById('msgBadge');
+  if (!badge) return;
+  badge.textContent = n > 99 ? '99+' : n;
+  badge.style.display = n ? 'flex' : 'none';
+}
+
+function addDialogMessage(dialogId, name, avatar, msg, notify) {
+  let d = findDialog(dialogId);
+  if (!d) {
+    d = { id: dialogId, name, avatar, unread: 0, messages: [] };
+    dialogs.unshift(d);
+  }
+  msg.t = Date.now();
+  d.messages.push(msg);
+  if (d.messages.length > 100) d.messages.splice(0, d.messages.length - 100);
+  if (msg.from === 'them' && currentDialogId !== dialogId) d.unread++;
+  saveDialogs();
+  updateBadge();
+
+  if (document.getElementById('screen-messages').classList.contains('active')) renderDialogs();
+  if (currentDialogId === dialogId && document.getElementById('screen-thread').classList.contains('active')) renderThread();
+  if (notify && msg.from === 'them') notifyUser(name, msg.text);
+}
+
+function renderDialogs() {
+  const box = document.getElementById('dialogList');
+  if (dialogs.length === 0) {
+    box.innerHTML = '<div style="text-align:center; color:var(--muted); margin-top:30px;">Сообщений пока нет</div>';
+    return;
+  }
+  box.innerHTML = dialogs.map(d => {
+    const last = d.messages[d.messages.length - 1];
+    const preview = last ? (last.from === 'me' ? 'Вы: ' : '') + last.text : '';
+    return `
+      <div class="dialog-item" onclick="openDialog('${d.id}')">
+        <div class="dialog-avatar">${d.avatar}</div>
+        <div class="dialog-info">
+          <div class="dialog-name">${escHtml(d.name)}</div>
+          <div class="dialog-preview">${escHtml(preview)}</div>
+        </div>
+        <div class="dialog-meta">
+          <small>${last ? timeOf(last.t) : ''}</small>
+          ${d.unread ? `<span class="unread">${d.unread}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openDialog(id) {
+  const d = findDialog(id);
+  if (!d) return;
+  currentDialogId = id;
+  d.unread = 0;
+  saveDialogs();
+  updateBadge();
+  document.getElementById('threadTitle').textContent = d.name;
+  openScreen('thread');
+  renderThread();
+}
+
+function renderThread() {
+  const d = findDialog(currentDialogId);
+  if (!d) return;
+  const box = document.getElementById('threadMessages');
+  const statusText = { accepted: 'Принято', declined: 'Отклонено', expired: 'Машины уже нет' };
+  box.innerHTML = d.messages.map((m, i) => {
+    let extra = '';
+    if (m.offer) {
+      const o = m.offer;
+      const body = o.status === 'open'
+        ? `<div class="offer-btns">
+             <button class="btn" onclick="acceptOffer('${d.id}', ${i})">Принять</button>
+             <button class="btn danger" onclick="declineOffer('${d.id}', ${i})">Отклонить</button>
+           </div>`
+        : `<div class="offer-status">${statusText[o.status] || ''}</div>`;
+      extra = `<div class="offer-card"><b>${escHtml(o.carName)}</b><span>${fmtRub(o.price)}</span>${body}</div>`;
+    }
+    return `<div class="msg ${m.from === 'me' ? 'me' : 'them'}">
+      <div class="msg-text">${escHtml(m.text)}</div>${extra}
+      <div class="msg-time">${timeOf(m.t)}</div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function maybeIncomingOffer() {
+  if (state.inventory.length === 0 || Math.random() > 0.3) return;
+  const car = state.inventory[Math.floor(Math.random() * state.inventory.length)];
+  const alreadyOffered = dialogs.some(d => d.messages.some(m => m.offer && m.offer.status === 'open' && m.offer.carId === car.id));
+  if (alreadyOffered) return;
+  const buyer = pickRandom(BUYERS);
+  const price = Math.floor(car.price * (0.95 + Math.random() * 0.25) / 1000) * 1000;
+  addDialogMessage('b-' + buyer.name, buyer.name, buyer.avatar, {
+    from: 'them',
+    text: `Здравствуйте! Предлагаю за ${car.name} ${fmtRub(price)}. Актуально?`,
+    offer: { carId: car.id, carName: car.name, price, status: 'open' }
+  }, true);
+}
+
+function acceptOffer(dialogId, i) {
+  const d = findDialog(dialogId);
+  const m = d && d.messages[i];
+  if (!m || !m.offer || m.offer.status !== 'open') return;
+  const idx = state.inventory.findIndex(c => c.id === m.offer.carId);
+  if (idx < 0) {
+    m.offer.status = 'expired';
+    saveDialogs();
+    renderThread();
+    showToast("Машины уже нет в гараже");
+    return;
+  }
+  m.offer.status = 'accepted';
+  saveDialogs();
+  finishSell(idx, m.offer.price);
+  addDialogMessage(dialogId, d.name, d.avatar, { from: 'me', text: `Продано за ${fmtRub(m.offer.price)}` }, false);
+}
+
+function declineOffer(dialogId, i) {
+  const d = findDialog(dialogId);
+  const m = d && d.messages[i];
+  if (!m || !m.offer || m.offer.status !== 'open') return;
+  m.offer.status = 'declined';
+  saveDialogs();
+  addDialogMessage(dialogId, d.name, d.avatar, { from: 'me', text: 'Не актуально' }, false);
+}
+
+function sendReply() {
+  const input = document.getElementById('replyInput');
+  const text = input.value.trim();
+  if (!text || !currentDialogId) return;
+  input.value = '';
+  const d = findDialog(currentDialogId);
+  if (d.id === 'support') {
+    playerSupportMessage(text);
+    return;
+  }
+  addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text }, false);
+  setTimeout(() => {
+    addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: pickRandom(REPLIES) }, true);
+  }, 1200 + Math.random() * 1200);
+}
+
+function notifyUser(title, body) {
+  try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch(e) {}
+  showBanner(title, body);
+  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+    try { new Notification(title, { body }); } catch(e) {}
+  }
+}
+
+function showBanner(title, body) {
+  const el = document.createElement('div');
+  el.className = 'notif-banner';
+  el.innerHTML = `<div class="notif-icon">💬</div>
+    <div class="notif-text"><b>${escHtml(title)}</b><span>${escHtml(body)}</span></div>`;
+  el.onclick = () => { el.remove(); openScreen('messages'); };
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('hide'), 3500);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function requestNotifPerm() {
+  if (!('Notification' in window)) { showToast("Уведомления не поддерживаются"); return; }
+  Notification.requestPermission().then(p => {
+    showToast(p === 'granted' ? "Уведомления включены" : "Уведомления не разрешены");
+  });
+}
+
+function initMessenger() {
+  if (!findDialog('support')) {
+    addDialogMessage('support', 'Поддержка', '🛎️', {
+      from: 'them',
+      text: 'Добро пожаловать в Перекуп Машин! Здесь будут приходить сообщения от покупателей.'
+    }, false);
+  }
+  updateBadge();
+  setInterval(maybeIncomingOffer, 60000);
+}
+
 (async function initGame() {
-  loadState();
+  await loadState();
   updateBankUI();
-  updateSoundUI();
   initMessenger();
   updateAdminIcon();
   showMyId();
+  updateSoundUI();
   updateTime();
+})();
+
+// === SINGLE-FILE PWA: inline manifest + service worker ===
+(function setupSingleFilePWA() {
+  // Manifest as blob
+  const manifestData = {
+    "id": "/car-flipper/",
+    "name": "Перекуп Машин",
+    "short_name": "Перекуп",
+    "description": "Симулятор перекупа авто. Офлайн.",
+    "lang": "ru",
+    "start_url": "./?src=pwa",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#121212",
+    "theme_color": "#121212",
+    "icons": [{
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }]
+  };
+  try {
+    const mBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const mUrl = URL.createObjectURL(mBlob);
+    const link = document.getElementById('appManifest');
+    if (link) link.href = mUrl;
+  } catch (e) {}
+
+  // Service Worker as blob (single-file mode)
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const VERSION = 'v13.7.0';
+const CACHE_APP = 'car-flipper-app-' + VERSION;
+const CACHE_RUNTIME = 'car-flipper-rt-' + VERSION;
+const APP_ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_APP);
+    await Promise.all(APP_ASSETS.map(async (url) => {
+      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (_) {}
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => (k === CACHE_APP || k === CACHE_RUNTIME) ? null : caches.delete(k)));
+    if (self.registration.navigationPreload) {
+      try { await self.registration.navigationPreload.enable(); } catch (_) {}
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_APP);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      const network = fetch(req).then(async (res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          cache.put('./index.html', copy).catch(() => {});
+        }
+        return res;
+      }).catch(() => null);
+      if (cached) { event.waitUntil(network); return cached; }
+      const fresh = await network;
+      return fresh || new Response('Офлайн', { status: 503 });
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cached = await caches.match(req);
+    if (cached) return cached;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && res.type === 'basic') {
+        const cache = await caches.open(CACHE_RUNTIME);
+        cache.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (_) {
+      return new Response('', { status: 504 });
+    }
+  })());
+});
+`;
+    window.addEventListener('load', () => {
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>
