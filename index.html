@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Перекуп Машин</title>
-<link rel="manifest" href="./manifest.json">
+<link rel="manifest" id="appManifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
@@ -477,11 +477,23 @@
     <button class="btn" onclick="installPWA()">📲 Установить на рабочий стол</button>
 
     <div style="height:20px"></div>
+    
+    <!-- Смена ID для тестирования переводов между игроками -->
+    <div class="admin-section" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;">Ваш ID: <span id="settingsMyId" style="color:var(--blue)">----</span></h3>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Чтобы проверить переводы, смените ID на другой (как будто другой игрок).</p>
+      <input type="text" id="newIdInput" class="modal-input" placeholder="Новый ID (4 цифры)" style="margin:0 0 10px; font-size:15px; padding:10px;" maxlength="4">
+      <div class="action-row">
+        <button class="btn" onclick="switchPlayerId()">Сменить ID</button>
+        <button class="btn secondary" onclick="generateNewId()">Случайный</button>
+      </div>
+    </div>
+
     <button class="btn danger" onclick="resetGame()">🔄 Начать игру с нуля</button>
 
     <button class="btn secondary" style="margin-top:20px; font-size:12px; opacity:0.5;" onclick="openAdminLogin()">⚙️ Админ-панель</button>
 
-    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v13.0</div>
+    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v13.5.2</div>
   </div>
 </div>
 
@@ -843,6 +855,7 @@ function openScreen(id) {
   if (id === 'garage') renderGarage();
   if (id === 'admin-panel') renderAdmin();
   if (id === 'messages') renderDialogs();
+  if (id === 'settings') showMyId();
 }
 function closeScreen() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1382,6 +1395,70 @@ function showMyId() {
   if (w) w.textContent = 'ID: ' + MY_ID;
   const a = document.getElementById('adminMyId');
   if (a) a.textContent = MY_ID;
+  const s = document.getElementById('settingsMyId');
+  if (s) s.textContent = MY_ID;
+}
+
+function switchPlayerId() {
+  const input = document.getElementById('newIdInput');
+  let newId = (input.value || '').trim().replace(/\D/g, '');
+  if (newId.length < 3 || newId.length > 5) {
+    showToast('Введите ID из 3–5 цифр');
+    return;
+  }
+  if (newId === MY_ID) {
+    showToast('Это уже ваш ID');
+    return;
+  }
+  if (!confirm(`Сменить ID с ${MY_ID} на ${newId}?\n\nТекущий баланс и гараж останутся привязаны к старому ID. Новый ID начнёт с чистого листа (или получит ожидающие переводы).`)) {
+    return;
+  }
+
+  // Сохраняем текущий аккаунт в otherAccounts (чтобы можно было вернуться)
+  otherAccounts[MY_ID] = state.balance;
+  // Можно было бы сохранять и инвентарь, но для простоты только баланс
+  saveAccounts();
+
+  // Переключаемся
+  MY_ID = newId;
+  try { localStorage.setItem('carFlipperMyId', MY_ID); } catch(e) {}
+
+  // Загружаем «новый» аккаунт: если у него уже был баланс в otherAccounts — заберём
+  const pending = otherAccounts[MY_ID] || 0;
+  state.balance = pending;
+  state.inventory = [];
+  state.earned = 0;
+  state.spent = 0;
+  delete otherAccounts[MY_ID];
+  saveAccounts();
+  saveState();
+
+  showMyId();
+  updateBankUI();
+  claimIncomingTransfers(); // на всякий случай
+  input.value = '';
+  showToast(`Теперь вы играете под ID ${MY_ID}`);
+  closeScreen();
+}
+
+function generateNewId() {
+  const id = makeUniqueId();
+  document.getElementById('newIdInput').value = id;
+}
+
+// Получение входящих переводов (деньги, которые вам перевели другие игроки)
+function claimIncomingTransfers() {
+  const pending = otherAccounts[MY_ID];
+  if (pending && pending > 0) {
+    const amount = pending;
+    state.balance += amount;
+    delete otherAccounts[MY_ID];
+    saveAccounts();
+    saveState();
+    addLog(MY_ID, `Получен перевод ${amount.toLocaleString('ru-RU')} ₽`);
+    updateBankUI();
+    showToast(`Вам перевели ${amount.toLocaleString('ru-RU')} ₽`);
+  }
 }
 
 /* ================= ПОДДЕРЖКА И ДОСТУП АДМИНА ================= */
@@ -1523,22 +1600,45 @@ function adminSendSupportReply() {
 
 function adminHelpGrant(amount) {
   if (!currentTicketId) { showToast("Выберите обращение"); return; }
-  state.balance += amount;
-  saveState();
-  updateBankUI();
-  addLog(MY_ID, `Поддержка: начислено ${fmtRub(amount)}`);
+  const t = supportTickets.find(x => x.id === currentTicketId);
+  if (!t) { showToast("Обращение не найдено"); return; }
+  if (t.playerId === MY_ID) {
+    state.balance += amount;
+    saveState();
+    updateBankUI();
+  } else {
+    otherAccounts[t.playerId] = (otherAccounts[t.playerId] || 0) + amount;
+    saveAccounts();
+  }
+  addLog(t.playerId, `Поддержка: начислено ${fmtRub(amount)}`);
   sendToPlayer(`Вам начислено ${fmtRub(amount)}. Удачной игры!`);
-  showToast(`Начислено ${fmtRub(amount)}`);
+  showToast(`Начислено ${fmtRub(amount)} игроку ${t.playerId}`);
+  renderAdmin();
 }
 
 function adminHelpCar() {
   if (!currentTicketId) { showToast("Выберите обращение"); return; }
+  const t = supportTickets.find(x => x.id === currentTicketId);
+  if (!t) { showToast("Обращение не найдено"); return; }
   const car = carsData[Math.floor(Math.random() * carsData.length)];
-  state.inventory.push({ ...car });
-  saveState();
-  addLog(MY_ID, `Поддержка: выдана машина ${car.name}`);
+  if (t.playerId === MY_ID) {
+    state.inventory.push({ ...car });
+    saveState();
+  } else {
+    // Для других ID машины пока не храним отдельно — только деньги.
+    // Можно расширить, но для простоты начисляем деньги по рыночной цене.
+    otherAccounts[t.playerId] = (otherAccounts[t.playerId] || 0) + car.price;
+    saveAccounts();
+    sendToPlayer(`Вам выдана компенсация за машину ${car.name} (${fmtRub(car.price)}).`);
+    showToast(`Начислена компенсация ${fmtRub(car.price)} игроку ${t.playerId}`);
+    addLog(t.playerId, `Поддержка: компенсация за ${car.name}`);
+    renderAdmin();
+    return;
+  }
+  addLog(t.playerId, `Поддержка: выдана машина ${car.name}`);
   sendToPlayer(`Вам выдана машина ${car.name}. Проверьте гараж.`);
   showToast(`Выдана ${car.name}`);
+  renderAdmin();
 }
 
 function adminCloseTicket() {
@@ -1907,12 +2007,117 @@ updateBankUI();
 initMessenger();
 updateAdminIcon();
 showMyId();
+claimIncomingTransfers();
 updateSoundUI();
 updateTime();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
+// === SINGLE-FILE PWA: inline manifest + service worker ===
+(function setupSingleFilePWA() {
+  // Manifest as blob
+  const manifestData = {
+    "id": "/car-flipper/",
+    "name": "Перекуп Машин",
+    "short_name": "Перекуп",
+    "description": "Симулятор перекупа авто. Офлайн.",
+    "lang": "ru",
+    "start_url": "./?src=pwa",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#121212",
+    "theme_color": "#121212",
+    "icons": [{
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }]
+  };
+  try {
+    const mBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const mUrl = URL.createObjectURL(mBlob);
+    const link = document.getElementById('appManifest');
+    if (link) link.href = mUrl;
+  } catch (e) {}
+
+  // Service Worker as blob (single-file mode)
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const VERSION = 'v13.5.2';
+const CACHE_APP = 'car-flipper-app-' + VERSION;
+const CACHE_RUNTIME = 'car-flipper-rt-' + VERSION;
+const APP_ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_APP);
+    await Promise.all(APP_ASSETS.map(async (url) => {
+      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (_) {}
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => (k === CACHE_APP || k === CACHE_RUNTIME) ? null : caches.delete(k)));
+    if (self.registration.navigationPreload) {
+      try { await self.registration.navigationPreload.enable(); } catch (_) {}
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_APP);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      const network = fetch(req).then(async (res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          cache.put('./index.html', copy).catch(() => {});
+        }
+        return res;
+      }).catch(() => null);
+      if (cached) { event.waitUntil(network); return cached; }
+      const fresh = await network;
+      return fresh || new Response('Офлайн', { status: 503 });
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cached = await caches.match(req);
+    if (cached) return cached;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && res.type === 'basic') {
+        const cache = await caches.open(CACHE_RUNTIME);
+        cache.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (_) {
+      return new Response('', { status: 504 });
+    }
+  })());
+});
+`;
+    window.addEventListener('load', () => {
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    });
+  }
+})();
 </script>
 </body>
 </html>
