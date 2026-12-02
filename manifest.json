@@ -1,0 +1,21 @@
+{
+  "id": "/car-flipper/",
+  "name": "Перекуп Машин",
+  "short_name": "Перекуп",
+  "description": "Симулятор перекупа авто. Офлайн.",
+  "lang": "ru",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
