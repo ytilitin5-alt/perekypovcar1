@@ -493,7 +493,7 @@
 
     <button class="btn secondary" style="margin-top:20px; font-size:12px; opacity:0.5;" onclick="openAdminLogin()">⚙️ Админ-панель</button>
 
-    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v13.7.0</div>
+    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v13.6.0</div>
   </div>
 </div>
 
@@ -759,7 +759,7 @@ const carsData = Array.from({ length: 100000 }, (_, i) => {
   return { id: i, name: `${brand} ${model}`, year, price: basePrice, img: generateCarSVG(i, brand, model) };
 });
 
-// ========== БАЗА ДАННЫХ (IndexedDB + localStorage) ==========
+// ========== МУЛЬТИАККАУНТ (все игроки в одном localStorage) ==========
 const DEFAULT_PLAYER = {
   balance: 50000,
   inventory: [],
@@ -771,27 +771,8 @@ const DEFAULT_PLAYER = {
   customBg: null
 };
 
-const DB_NAME = 'CarFlipperDB';
-const DB_VERSION = 1;
-const STORE_PLAYERS = 'players';
-
-let db = null;
-let allPlayers = {};
-let MY_ID = null;
-let state = null;
-let dbReady = false;
-
-// Определяем ID сразу
-try {
-  MY_ID = localStorage.getItem('carFlipperMyId');
-  if (!MY_ID) {
-    const hadOld = !!(localStorage.getItem('carFlipperState') || localStorage.getItem('carFlipperPlayers'));
-    MY_ID = hadOld ? '1111' : String(1000 + Math.floor(Math.random() * 9000));
-    localStorage.setItem('carFlipperMyId', MY_ID);
-  }
-} catch(e) {
-  MY_ID = String(1000 + Math.floor(Math.random() * 9000));
-}
+let allPlayers = {}; // { "1234": { balance, inventory, ... }, ... }
+let state = { ...DEFAULT_PLAYER }; // текущий активный игрок (ссылка на allPlayers[MY_ID])
 
 let gameLog = [];
 try {
@@ -805,149 +786,64 @@ function addLog(playerId, text) {
   try { localStorage.setItem("carFlipperLog", JSON.stringify(gameLog)); } catch(e) {}
 }
 
-function openDB() {
-  return new Promise((resolve) => {
-    if (!window.indexedDB) { resolve(null); return; }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = (e) => {
-      const database = e.target.result;
-      if (!database.objectStoreNames.contains(STORE_PLAYERS)) {
-        database.createObjectStore(STORE_PLAYERS, { keyPath: 'id' });
-      }
-    };
-    req.onsuccess = (e) => resolve(e.target.result);
-    req.onerror = () => resolve(null);
-  });
-}
-
-function idbGetAllPlayers() {
-  return new Promise((resolve) => {
-    if (!db) { resolve({}); return; }
-    try {
-      const tx = db.transaction(STORE_PLAYERS, 'readonly');
-      const store = tx.objectStore(STORE_PLAYERS);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        const map = {};
-        (req.result || []).forEach(p => { if (p && p.id) map[p.id] = p; });
-        resolve(map);
-      };
-      req.onerror = () => resolve({});
-    } catch(e) { resolve({}); }
-  });
-}
-
-function idbPutPlayer(player) {
-  return new Promise((resolve) => {
-    if (!db || !player) { resolve(false); return; }
-    try {
-      const tx = db.transaction(STORE_PLAYERS, 'readwrite');
-      tx.objectStore(STORE_PLAYERS).put(player);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
-    } catch(e) { resolve(false); }
-  });
-}
-
-function idbDeletePlayer(id) {
-  return new Promise((resolve) => {
-    if (!db) { resolve(false); return; }
-    try {
-      const tx = db.transaction(STORE_PLAYERS, 'readwrite');
-      tx.objectStore(STORE_PLAYERS).delete(String(id));
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
-    } catch(e) { resolve(false); }
-  });
-}
-
-function ensurePlayer(id) {
-  id = String(id);
-  if (!allPlayers[id]) {
-    allPlayers[id] = { id, ...JSON.parse(JSON.stringify(DEFAULT_PLAYER)) };
-  }
-  const p = allPlayers[id];
-  p.id = id;
-  p.balance = Number(p.balance) || 0;
-  if (!Array.isArray(p.inventory)) p.inventory = [];
-  return p;
-}
-
-async function saveAllPlayers() {
-  if (MY_ID && state) {
-    state.id = MY_ID;
-    state.balance = Number(state.balance) || 0;
-    allPlayers[MY_ID] = state;
-  }
-  // IndexedDB
-  if (db) {
-    for (const id of Object.keys(allPlayers)) {
-      await idbPutPlayer(allPlayers[id]);
-    }
-  }
-  // localStorage как страховка
+function saveAllPlayers() {
   try {
     localStorage.setItem("carFlipperPlayers", JSON.stringify(allPlayers));
   } catch(e) {}
 }
 
-function saveState() {
-  if (!MY_ID || !state) return;
-  state.balance = Number(state.balance) || 0;
-  allPlayers[MY_ID] = state;
-  saveAllPlayers().catch(() => {});
+function ensurePlayer(id) {
+  if (!allPlayers[id]) {
+    allPlayers[id] = JSON.parse(JSON.stringify(DEFAULT_PLAYER));
+  }
+  return allPlayers[id];
 }
 
-async function loadState() {
+function loadState() {
   try {
-    db = await openDB();
-    if (db) {
-      const fromDB = await idbGetAllPlayers();
-      if (Object.keys(fromDB).length > 0) allPlayers = fromDB;
+    // Новая система
+    const savedPlayers = localStorage.getItem("carFlipperPlayers");
+    if (savedPlayers) {
+      allPlayers = JSON.parse(savedPlayers);
     }
-    // fallback localStorage
-    if (Object.keys(allPlayers).length === 0) {
-      const saved = localStorage.getItem("carFlipperPlayers");
-      if (saved) {
-        try { allPlayers = JSON.parse(saved); } catch(e) {}
-      }
-    }
-    // миграция совсем старых версий
-    if (Object.keys(allPlayers).length === 0) {
-      const oldState = localStorage.getItem("carFlipperState");
-      if (oldState) {
-        try {
-          const parsed = JSON.parse(oldState);
-          allPlayers[MY_ID] = { id: MY_ID, ...DEFAULT_PLAYER, ...parsed };
-          allPlayers[MY_ID].balance = Number(allPlayers[MY_ID].balance) || 50000;
-        } catch(e) {}
-      }
-      const oldAccounts = localStorage.getItem("carFlipperAccounts");
+
+    // Миграция со старой системы (один state + otherAccounts)
+    const oldState = localStorage.getItem("carFlipperState");
+    const oldAccounts = localStorage.getItem("carFlipperAccounts");
+    if (oldState && !savedPlayers) {
+      const parsed = JSON.parse(oldState);
+      allPlayers[MY_ID] = { ...DEFAULT_PLAYER, ...parsed };
       if (oldAccounts) {
-        try {
-          const accs = JSON.parse(oldAccounts);
-          for (const [id, bal] of Object.entries(accs)) {
-            if (!allPlayers[id]) allPlayers[id] = { id, ...DEFAULT_PLAYER, balance: Number(bal) || 0 };
-            else allPlayers[id].balance = (Number(allPlayers[id].balance) || 0) + (Number(bal) || 0);
-          }
-        } catch(e) {}
+        const accs = JSON.parse(oldAccounts);
+        for (const [id, bal] of Object.entries(accs)) {
+          if (!allPlayers[id]) allPlayers[id] = { ...DEFAULT_PLAYER, balance: bal };
+          else allPlayers[id].balance = (allPlayers[id].balance || 0) + bal;
+        }
       }
+      // очищаем старые ключи
       try {
         localStorage.removeItem("carFlipperState");
         localStorage.removeItem("carFlipperAccounts");
       } catch(e) {}
     }
 
-    state = ensurePlayer(MY_ID);
-    dbReady = true;
+    // Гарантируем, что текущий игрок существует
+    ensurePlayer(MY_ID);
+    state = allPlayers[MY_ID];
 
     if (state.customBg) {
-      try { document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; } catch(e) {}
+      document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
     }
   } catch(e) {
-    state = ensurePlayer(MY_ID);
-    dbReady = true;
+    ensurePlayer(MY_ID);
+    state = allPlayers[MY_ID];
   }
+}
+
+function saveState() {
+  // state — это ссылка на allPlayers[MY_ID], поэтому просто сохраняем всё
+  allPlayers[MY_ID] = state;
+  saveAllPlayers();
 }
 
 function changeBg(input) {
@@ -1023,17 +919,13 @@ function renderBankHistory() {
 
 // ФУНКЦИЯ ПЕРЕВОДА
 function transferMoney() {
-  const targetId = (document.getElementById('transferTargetId').value || '').trim().replace(/\D/g, '');
-  const amount = parseInt(document.getElementById('transferAmount').value, 10);
+  const targetId = document.getElementById('transferTargetId').value.trim().replace(/\D/g, '');
+  const amount = parseInt(document.getElementById('transferAmount').value);
   
-  if (!targetId || targetId.length < 3) { showToast("Введите ID получателя (минимум 3 цифры)"); return; }
+  if (!targetId) { showToast("Введите ID получателя"); return; }
   if (isNaN(amount) || amount <= 0) { showToast("Введите корректную сумму"); return; }
-  
-  // Принудительно число
-  state.balance = Number(state.balance) || 0;
-  
   if (amount > state.balance) { showToast("Недостаточно средств"); return; }
-  if (targetId === String(MY_ID)) { showToast("Нельзя перевести самому себе"); return; }
+  if (targetId === MY_ID) { showToast("Нельзя перевести самому себе"); return; }
 
   // Списываем у себя
   state.balance -= amount;
@@ -1041,14 +933,14 @@ function transferMoney() {
 
   // Начисляем получателю (создаём аккаунт, если его ещё нет)
   const target = ensurePlayer(targetId);
-  target.balance = (Number(target.balance) || 0) + amount;
+  target.balance += amount;
   saveAllPlayers();
 
   addLog(MY_ID, `Перевод ${amount.toLocaleString('ru-RU')} ₽ на ID ${targetId}`);
   addLog(targetId, `Получено ${amount.toLocaleString('ru-RU')} ₽ от ID ${MY_ID}`);
   
   updateBankUI();
-  showToast(`✓ Переведено ${amount.toLocaleString('ru-RU')} ₽ → ID ${targetId}`);
+  showToast(`Перевод ${amount.toLocaleString('ru-RU')} ₽ на ${targetId} выполнен`);
   document.getElementById('transferTargetId').value = '';
   document.getElementById('transferAmount').value = '';
 }
@@ -1532,6 +1424,19 @@ function makeUniqueId() {
   return id;
 }
 
+let MY_ID = null;
+try {
+  MY_ID = localStorage.getItem('carFlipperMyId');
+  if (!MY_ID) {
+    // Старые сохранения / миграция
+    const hadOld = localStorage.getItem('carFlipperState') !== null || localStorage.getItem('carFlipperPlayers') !== null;
+    MY_ID = hadOld ? '1111' : makeUniqueId();
+    localStorage.setItem('carFlipperMyId', MY_ID);
+  }
+} catch(e) {
+  MY_ID = makeUniqueId();
+}
+
 function showMyId() {
   const w = document.getElementById('widgetId');
   if (w) w.textContent = 'ID: ' + MY_ID;
@@ -1548,15 +1453,15 @@ function switchPlayerId() {
     showToast('Введите ID из 3–5 цифр');
     return;
   }
-  if (newId === String(MY_ID)) {
+  if (newId === MY_ID) {
     showToast('Это уже ваш ID');
     return;
   }
-  if (!confirm(`Сменить ID с ${MY_ID} на ${newId}?\n\nБаланс и гараж останутся у старого ID.\nВы перейдёте на аккаунт ${newId}.`)) {
+  if (!confirm(`Сменить ID с ${MY_ID} на ${newId}?\n\nБаланс и гараж останутся у старого ID. Вы перейдёте на аккаунт ${newId}.`)) {
     return;
   }
 
-  // Сохраняем текущего игрока
+  // Сохраняем текущего
   saveState();
 
   // Переключаемся
@@ -1564,24 +1469,21 @@ function switchPlayerId() {
   try { localStorage.setItem('carFlipperMyId', MY_ID); } catch(e) {}
 
   // Загружаем (или создаём) аккаунт нового ID
-  state = ensurePlayer(MY_ID);
+  ensurePlayer(MY_ID);
+  state = allPlayers[MY_ID];
 
-  // Обновляем обои
-  try {
-    if (state.customBg) {
-      document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
-    } else {
-      document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
-    }
-  } catch(e) {}
+  // Обновляем обои если есть
+  if (state.customBg) {
+    document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
+  } else {
+    document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)';
+  }
 
   showMyId();
   updateBankUI();
   updateSoundUI();
   input.value = '';
-  
-  const bal = Number(state.balance) || 0;
-  showToast(`ID ${MY_ID} · Баланс: ${bal.toLocaleString('ru-RU')} ₽`);
+  showToast(`Теперь вы под ID ${MY_ID} · Баланс: ${state.balance.toLocaleString('ru-RU')} ₽`);
   closeScreen();
 }
 
@@ -1863,7 +1765,6 @@ function adminDeleteAccount(id) {
     return;
   }
   delete allPlayers[id];
-  idbDeletePlayer(id);
   saveAllPlayers();
   renderAdmin();
   addLog(id, 'Аккаунт удален админом');
@@ -2135,15 +2036,13 @@ function initMessenger() {
   setInterval(maybeIncomingOffer, 60000);
 }
 
-(async function initGame() {
-  await loadState();
-  updateBankUI();
-  initMessenger();
-  updateAdminIcon();
-  showMyId();
-  updateSoundUI();
-  updateTime();
-})();
+loadState();
+updateBankUI();
+initMessenger();
+updateAdminIcon();
+showMyId();
+updateSoundUI();
+updateTime();
 
 // === SINGLE-FILE PWA: inline manifest + service worker ===
 (function setupSingleFilePWA() {
@@ -2177,7 +2076,7 @@ function initMessenger() {
   // Service Worker as blob (single-file mode)
   if ('serviceWorker' in navigator) {
     const swCode = `
-const VERSION = 'v13.7.0';
+const VERSION = 'v13.6.0';
 const CACHE_APP = 'car-flipper-app-' + VERSION;
 const CACHE_RUNTIME = 'car-flipper-rt-' + VERSION;
 const APP_ASSETS = ['./', './index.html'];
