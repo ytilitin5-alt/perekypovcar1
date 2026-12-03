@@ -375,6 +375,7 @@ const ECON = {
   xpBuy: 20, xpSell: 30, levelXpStep: 200,
   garageExpandPerSlot: 80000,
   insureRate: 0.05,
+  minDiscount: 7000,
 };
 
 const PART_KEYS = ['engine', 'transmission', 'brakes', 'suspension', 'electrics', 'body'];
@@ -443,9 +444,8 @@ const MODELS = [
 function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
 function fmtPriceInput(el) { const d = el.value.replace(/\D/g, ''); el.value = d ? fmtNum(d) : ''; }
 function fmtPriceInputIfNumber(el) { if (/^[\d\s]+$/.test(el.value)) fmtPriceInput(el); }
-function rollBudget() {
-  const r = Math.random();
-  return Math.round((ECON.buyerBudgetMin + (ECON.buyerBudgetMax - ECON.buyerBudgetMin) * r * r) / 10) * 10;
+function rollBudget(ask) {
+  return Math.max(1000, Math.round(ask * (0.6 + Math.random() * 0.5) / 10) * 10);
 }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rnd(n) { return Math.floor(Math.random() * n); }
@@ -1565,12 +1565,12 @@ function changeBg(input) {
 const BUYER_NAMES = [['Алексей', '🧑'], ['Марина', '👩'], ['Артём', '🧔'], ['Вика', '👩‍🦰'], ['Дмитрий', '👨'], ['Настя', '👩‍🦱'], ['Кирилл', '🧑‍🦱'], ['Олег', '👨‍🦳']];
 
 function openerText(l) {
-  const n = l.car.name, p = fmtRub(l.price);
+  const n = l.car.name, p = fmtRub(l.price), c = fmtRub(counterFor(l));
   if (state.matMode && l.price > l.budget * 2 && Math.random() < 0.5) return pickRandom(MAT_OPEN)(p);
   return pickRandom([
-    `Добрый день, интересует ${n}. Ваша цена ${p}? Можно чуть ниже?`,
-    `Здравствуйте! Видел ваше объявление: ${n}. Торг уместен?`,
-    `Привет, ${n} ещё продаётся? Пишите вашу последнюю цену.`,
+    `Добрый день, интересует ${n}. Ваша цена ${p} — давайте за ${c}?`,
+    `Здравствуйте! Видел объявление: ${n}. Беру за ${c}, если устроит.`,
+    `Привет, ${n} ещё продаётся? Могу за ${c}, пишите.`,
   ]);
 }
 
@@ -1599,7 +1599,7 @@ function listCar(price) {
     id: 'L' + now + rnd(1000), car, price, listedAt: now,
     contactAt: now + randInt(ECON.buyerMsgMinMs, ECON.buyerMsgMaxMs),
     contacted: false, status: 'active',
-    budget: rollBudget(),
+    budget: rollBudget(price),
     buyerName, buyerAvatar,
   });
   saveState(); updateBankUI(); renderGarage(); refreshSalon();
@@ -1701,6 +1701,10 @@ function setTyping(id, on) {
 
 // Ключ диалога покупателя: меняется, когда покупатель ушёл и пришёл следующий
 function dk(l) { return 'lst_' + l.id + (l.round ? '_' + l.round : ''); }
+// Максимум, который покупатель готов заплатить: не выше бюджета и с скидкой не меньше minDiscount
+function counterFor(l) {
+  return Math.max(0, Math.min(l.budget, l.price - ECON.minDiscount));
+}
 
 const MAT_REFUSE = [
   (b, o) => `Да вы охренели?! ${fmtRub(o)} за это? Блин.`,
@@ -1717,11 +1721,11 @@ const MAT_BYE = ['Да пошли вы нахрен!', 'Охренеть, с в�
 
 function refuseLine(l, offer) {
   const hard = offer > l.budget * 2;
-  if (state.matMode && Math.random() < (hard ? 0.8 : 0.5)) return `${pickRandom(MAT_REFUSE)(l.budget, offer)} У меня максимум ${fmtRub(l.budget)}.`;
-  return `Не потяну ${fmtRub(offer)}. У меня максимум ${fmtRub(l.budget)}.`;
+  const base = state.matMode && Math.random() < (hard ? 0.8 : 0.5) ? pickRandom(MAT_REFUSE)(l.budget, offer) : 'Дороговато.';
+  return `${base} Давайте за ${fmtRub(counterFor(l))}?`;
 }
 
-// Покупатель отвечает на ваше сообщение: соглашается, только если цена не выше его бюджета
+// Покупатель отвечает на ваше сообщение: торгуется, но не платит больше своего бюджета и скидки меньше minDiscount
 function handleBuyerReply(text, dialogId) {
   const d = findDialog(dialogId);
   const l = state.listings.find(x => dk(x) === dialogId);
@@ -1730,14 +1734,15 @@ function handleBuyerReply(text, dialogId) {
     setTyping(dialogId, true);
     setTimeout(() => { setTyping(dialogId, false); addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: t }, true); }, 900 + Math.random() * 800);
   };
+  const maxPay = counterFor(l);
+  if (maxPay < 1000) return reply('Извините, не потяну такую машину. Слишком дорого.');
   let offer = parseOffer(text);
   if (offer === null) {
     if (/нет|нельзя/i.test(text)) return reply('Тогда какая цена вас устроит?');
     if (!/беру|давайте|соглас|договор|^ок|^да/i.test(text)) return reply('Какая цена вас устроит?');
-    offer = l.price;
+    offer = maxPay;
   }
-  if (offer < 1000) return reply('Слишком низкая цена.');
-  if (offer > l.budget) return reply(refuseLine(l, offer));
+  if (offer > maxPay) return reply(refuseLine(l, offer));
   setTimeout(() => {
     addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: `Договорились за ${fmtRub(offer)}. Сделка завершена.` });
     completeListingSale(l.id, offer);
@@ -1754,7 +1759,7 @@ function declineBuyer() {
   l.round = (l.round || 0) + 1;
   const [name, avatar] = pickRandom(BUYER_NAMES);
   l.buyerName = name; l.buyerAvatar = avatar;
-  l.budget = rollBudget();
+  l.budget = rollBudget(l.price);
   l.contacted = false;
   l.contactAt = Date.now() + ECON.buyerMsgMinMs;
   saveState(); renderThread();
