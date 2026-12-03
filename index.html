@@ -8,326 +8,149 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Перекуп Машин</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --card2: #2c2c2e;
-    --text: #ffffff;
-    --muted: #8e8e93;
-    --blue: #0a84ff;
-    --green: #32d74b;
-    --red: #ff453a;
-    --orange: #ff9f0a;
-    --purple: #bf5af2;
-    --radius: 18px;
+    --bg: #000; --card: #1c1c1e; --card2: #2c2c2e; --text: #fff; --muted: #8e8e93;
+    --blue: #6c63ff; --green: #32d74b; --red: #ff453a; --orange: #ff9f0a; --purple: #bf5af2;
     --ease: cubic-bezier(.2,.8,.2,1);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); }
-  body {
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 
-  .status-bar {
-    position: fixed; top: 0; left: 0; right: 0;
-    height: calc(44px + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) 24px 0;
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 15px; font-weight: 600; color: #fff; z-index: 100; pointer-events: none;
-  }
+  .status-bar { position: fixed; top: 0; left: 0; right: 0; height: calc(44px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 24px 0; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; z-index: 100; pointer-events: none; }
   .status-bar .right { display: flex; gap: 6px; align-items: center; font-size: 12px; }
   .status-bar .battery { width: 22px; height: 11px; border: 1px solid #fff; border-radius: 3px; position: relative; }
   .status-bar .battery::after { content: ""; position: absolute; right: -3px; top: 3px; width: 2px; height: 5px; background: #fff; border-radius: 0 1px 1px 0; }
   .status-bar .battery-level { width: 70%; height: 100%; background: #fff; border-radius: 1px; }
 
-  .desktop {
-    height: 100%; width: 100%;
-    padding: calc(60px + env(safe-area-inset-top)) 20px 110px;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
-    align-content: start; overflow-y: auto;
-    background: radial-gradient(ellipse at top, #1a1a2e 0%, #000 55%);
-  }
-
-  .widget {
-    grid-column: span 2;
-    background: linear-gradient(135deg, rgba(10,132,255,.35), rgba(191,90,242,.15));
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-radius: 24px; padding: 22px;
-    display: flex; flex-direction: column; gap: 4px;
-    border: 1px solid rgba(255,255,255,0.12);
-    position: relative;
-    box-shadow: 0 12px 40px rgba(0,0,0,.4);
-  }
-  .widget-id {
-    position: absolute; top: 18px; right: 18px;
-    background: rgba(10,132,255,.25); border: 1px solid rgba(10,132,255,.45);
-    color: #6eb6ff; padding: 5px 12px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: .5px;
-  }
+  .desktop { height: 100%; width: 100%; padding: calc(60px + env(safe-area-inset-top)) 20px 110px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; align-content: start; overflow-y: auto; background: radial-gradient(ellipse at top, #2a1f4a 0%, #05050a 60%); }
+  .widget { grid-column: span 2; background: linear-gradient(135deg, rgba(108,99,255,.45), rgba(191,90,242,.18)); border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 4px; border: 1px solid rgba(255,255,255,.12); position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+  .widget-id { position: absolute; top: 18px; right: 18px; background: rgba(10,132,255,.25); border: 1px solid rgba(10,132,255,.45); color: #6eb6ff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .widget-time { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -1.5px; }
-  .widget-date { font-size: 14px; color: rgba(255,255,255,.65); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; margin-top: 6px; }
+  .widget-date { font-size: 14px; color: rgba(255,255,255,.65); font-weight: 500; text-transform: uppercase; margin-top: 6px; }
 
   .app-icon { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform .12s var(--ease); position: relative; }
   .app-icon:active { transform: scale(.9); }
-  .icon-box {
-    width: 72px; height: 72px; border-radius: 20px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 34px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
-    border: 1px solid rgba(255,255,255,.08); position: relative; overflow: hidden;
-  }
+  .icon-box { width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 8px 24px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.08); }
   .icon-box.bank { background: linear-gradient(145deg, #2d6a4f, #1b4332); }
   .icon-box.cars { background: linear-gradient(145deg, #7b2cbf, #3c096c); }
   .icon-box.garage { background: linear-gradient(145deg, #f4a261, #e76f51); }
+  .icon-box.parts { background: linear-gradient(145deg, #ffb340, #b35c00); }
   .icon-box.messages { background: linear-gradient(145deg, #32d74b, #0a84ff); }
   .icon-box.settings { background: linear-gradient(145deg, #636366, #3a3a3c); }
-  .icon-label { font-size: 12px; font-weight: 500; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  .icon-label { font-size: 12px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  .badge { position: absolute; top: -6px; right: -6px; background: var(--red); color: #fff; min-width: 22px; height: 22px; border-radius: 11px; display: none; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; border: 2px solid var(--bg); padding: 0 5px; }
 
-  .badge {
-    position: absolute; top: -6px; right: -6px;
-    background: var(--red); color: #fff; min-width: 22px; height: 22px; border-radius: 11px;
-    display: none; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 800; border: 2px solid var(--bg); padding: 0 5px;
-  }
-
-  .screen {
-    position: fixed; inset: 0; background: var(--bg); z-index: 200;
-    display: flex; flex-direction: column;
-    transform: translateY(100%); transition: transform .32s var(--ease);
-  }
+  .screen { position: fixed; inset: 0; background: var(--bg); z-index: 200; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .32s var(--ease); }
   .screen.active { transform: translateY(0); }
-
-  .nav-bar {
-    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    background: rgba(20,20,24,.92); backdrop-filter: blur(16px);
-  }
+  .nav-bar { padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(20,20,24,.92); }
   .nav-title { font-size: 17px; font-weight: 600; }
-  .nav-btn { color: var(--blue); font-size: 17px; font-weight: 400; background: none; border: none; padding: 0; cursor: pointer; }
-
+  .nav-btn { color: var(--blue); font-size: 17px; background: none; border: none; padding: 0; cursor: pointer; }
   .content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 
-  .bank-card {
-    background: linear-gradient(145deg, #1e3a5f, #0f172a);
-    border-radius: 22px; padding: 26px; text-align: center;
-    border: 1px solid rgba(255,255,255,.08);
-    box-shadow: 0 10px 30px rgba(0,0,0,.35);
-  }
+  .bank-card { background: linear-gradient(145deg, #1e3a5f, #0f172a); border-radius: 22px; padding: 26px; text-align: center; border: 1px solid rgba(255,255,255,.08); }
   .bank-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-  .bank-balance { font-size: 40px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .stat-box {
-    background: var(--card); border-radius: 16px; padding: 14px; text-align: center;
-    border: 1px solid rgba(255,255,255,.06);
-  }
+  .bank-balance { font-size: 40px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box { background: var(--card); border-radius: 16px; padding: 14px; text-align: center; }
   .stat-box .val { font-size: 17px; font-weight: 700; }
   .stat-box .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
 
-  .controls { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  .btn {
-    padding: 11px 16px; border-radius: 14px; border: none; font-size: 14px; font-weight: 600;
-    cursor: pointer; background: var(--blue); color: #fff;
-    transition: transform .1s, opacity .15s, box-shadow .15s;
-    white-space: nowrap; box-shadow: 0 4px 14px rgba(10,132,255,.28);
-  }
+  .btn { padding: 11px 16px; border-radius: 14px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--blue); color: #fff; white-space: nowrap; box-shadow: 0 4px 14px rgba(108,99,255,.35); }
   .btn:active { transform: scale(.96); opacity: .85; }
   .btn.secondary { background: var(--card2); color: var(--text); box-shadow: none; }
-  .btn.active { background: var(--blue); color: #fff; }
-  .btn.danger { background: var(--red); box-shadow: 0 4px 14px rgba(255,69,58,.25); }
-  .btn.green { background: var(--green); box-shadow: 0 4px 14px rgba(50,215,75,.25); }
+  .btn.danger { background: var(--red); box-shadow: none; }
+  .btn.small { padding: 8px 10px; font-size: 12px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .car-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
-  .car-item {
-    background: linear-gradient(180deg, #1c1c20, #141417);
-    border-radius: 18px; padding: 12px 14px;
-    display: flex; gap: 14px; align-items: center; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0,0,0,.3);
-    transition: transform .1s, background .15s;
-    border: 1px solid rgba(255,255,255,.04);
-  }
-  .car-item:active { transform: scale(.98); background: linear-gradient(180deg, #222228, #18181c); }
-  .car-img {
-    width: 104px; height: 72px; border-radius: 14px;
-    background: radial-gradient(circle at 50% 30%, #2b2f38, #0b0b0d);
-    object-fit: contain; flex-shrink: 0;
-  }
+  .car-item { background: linear-gradient(180deg, #1c1c20, #141417); border-radius: 18px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; cursor: pointer; border: 1px solid rgba(255,255,255,.04); }
+  .car-item:active { transform: scale(.98); }
+  .car-img { width: 104px; height: 72px; border-radius: 14px; background: #0b0b0d; object-fit: contain; flex-shrink: 0; }
   .car-info { flex: 1; min-width: 0; }
   .car-info h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .car-info p { margin: 0; font-size: 12px; color: var(--muted); }
   .car-price { font-size: 16px; font-weight: 700; color: var(--green); margin-top: 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,69,58,.18); color: var(--red); font-weight: 700; }
+  .warn-box { background: rgba(255,69,58,.12); border: 1px solid rgba(255,69,58,.35); color: #ff8a80; border-radius: 14px; padding: 10px; font-size: 13px; margin-bottom: 12px; }
+  .note-box { background: #101013; border-radius: 14px; padding: 12px; font-size: 13px; color: var(--muted); }
 
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(6px);
-    z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;
-  }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.show { display: flex; }
-  .modal-box {
-    width: 100%; max-width: 400px; background: #151518; border-radius: 24px;
-    border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column;
-    transform: scale(.92); opacity: 0; transition: all .28s var(--ease);
-    max-height: 88vh; box-shadow: 0 24px 60px rgba(0,0,0,.7); overflow: hidden;
-  }
-  .modal-overlay.show .modal-box { transform: scale(1); opacity: 1; }
-
-  .car-detail-img {
-    width: 100%; height: 220px; object-fit: contain;
-    background: radial-gradient(circle at 50% 30%, #2b2f38, #0b0b0d);
-  }
+  .modal-box { width: 100%; max-width: 400px; background: #151518; border-radius: 24px; border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; max-height: 88vh; overflow-y: auto; }
+  .car-detail-img { width: 100%; height: 200px; object-fit: contain; background: #0b0b0d; flex-shrink: 0; }
   .car-detail-info { padding: 20px; }
   .car-detail-info h2 { margin: 0 0 8px; font-size: 22px; }
   .car-detail-info .price { font-size: 24px; font-weight: 700; color: var(--blue); margin-bottom: 12px; }
-  .car-detail-info .specs {
-    font-size: 14px; color: var(--muted); margin-bottom: 16px; line-height: 1.5;
-    background: #101013; border-radius: 14px; padding: 12px;
-  }
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; background: #101013; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .spec-grid .k { color: var(--muted); }
+  .part-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 7px 0; }
+  .part-name { width: 84px; flex-shrink: 0; }
+  .hbar { flex: 1; height: 8px; background: #2c2c2e; border-radius: 4px; overflow: hidden; }
+  .hbar > i { display: block; height: 100%; border-radius: 4px; }
+  .part-pct { width: 40px; text-align: right; font-weight: 600; }
+  .action-row { display: flex; gap: 8px; flex-direction: column; margin-top: 8px; }
 
-  .modal-input {
-    width: 100%; padding: 14px; border-radius: 14px; border: 1px solid #3a3a3c;
-    background: #000; color: #fff; font-size: 17px; outline: none; margin: 12px 0; text-align: center;
-  }
-  .modal-input:focus { border-color: var(--blue); }
-
-  .chat-header {
-    padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.06);
-    display: flex; align-items: center; gap: 12px; background: var(--card);
-  }
-  .chat-avatar {
-    width: 42px; height: 42px; border-radius: 50%;
-    background: linear-gradient(135deg, #3a3a42, #222);
-    display: flex; align-items: center; justify-content: center; font-size: 22px;
-  }
+  .modal-input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid #3a3a3c; background: #000; color: #fff; font-size: 17px; outline: none; margin: 12px 0; text-align: center; }
+  .chat-header { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.06); display: flex; align-items: center; gap: 12px; background: var(--card); }
+  .chat-avatar { width: 42px; height: 42px; border-radius: 50%; background: #2c2c31; display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .chat-title { font-size: 16px; font-weight: 600; flex: 1; }
   .chat-close { color: var(--muted); cursor: pointer; font-size: 20px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #2c2c31; }
+  .chat-messages { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; background: #0e0e11; }
+  .msg { max-width: 82%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; }
+  .msg.them { background: #25252b; align-self: flex-start; }
+  .msg.me { background: linear-gradient(135deg, #6c63ff, #4a3fd6); align-self: flex-end; }
+  .msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 12px; }
+  .chat-input-area { padding: 12px; border-top: 1px solid rgba(255,255,255,.06); background: var(--card); display: flex; flex-direction: column; gap: 8px; }
 
-  .chat-messages {
-    flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    overflow-y: auto; min-height: 200px; background: #0e0e11;
-  }
-  .msg {
-    max-width: 82%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4;
-    animation: pop .25s var(--ease); display: flex; flex-direction: column;
-  }
-  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .msg.them { background: #25252b; align-self: flex-start; border-bottom-left-radius: 6px; }
-  .msg.me { background: linear-gradient(135deg, #0a84ff, #0066d6); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
-  .msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 12px; text-align: center; }
-
-  .chat-input-area {
-    padding: 12px; border-top: 1px solid rgba(255,255,255,.06); background: var(--card);
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .custom-input-row { display: none; gap: 8px; }
-  .custom-input-row.show { display: flex; }
-
-  .setting-row {
-    display: flex; justify-content: space-between; align-items: center;
-    background: var(--card); padding: 16px; border-radius: 16px;
-    border: 1px solid rgba(255,255,255,.05);
-  }
-  .toggle {
-    width: 50px; height: 30px; background: #333; border-radius: 15px; position: relative;
-    cursor: pointer; transition: .2s;
-  }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 16px; }
+  .toggle { width: 50px; height: 30px; background: #333; border-radius: 15px; position: relative; cursor: pointer; transition: .2s; }
   .toggle.on { background: var(--green); }
-  .toggle::after {
-    content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 26px;
-    border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 2px 4px rgba(0,0,0,.3);
-  }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: .2s; }
   .toggle.on::after { left: 22px; }
 
-  .toast {
-    position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-    background: rgba(30,30,35,.94); backdrop-filter: blur(12px); color: #fff;
-    padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600;
-    z-index: 400; animation: fadeInOut 3s forwards; white-space: nowrap;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.08);
-  }
-  @keyframes fadeInOut {
-    0%, 100% { opacity: 0; transform: translate(-50%, -12px); }
-    10%, 90% { opacity: 1; transform: translate(-50%, 0); }
-  }
+  .toast { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(30,30,35,.94); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 400; animation: fadeInOut 3s forwards; white-space: nowrap; border: 1px solid rgba(255,255,255,.08); }
+  @keyframes fadeInOut { 0%, 100% { opacity: 0; transform: translate(-50%, -12px); } 10%, 90% { opacity: 1; transform: translate(-50%, 0); } }
 
   .hist-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2a2a2f; font-size: 13px; }
   .hist-row small { color: var(--muted); white-space: nowrap; }
-
-  .dialog-item {
-    display: flex; gap: 12px; align-items: center; padding: 12px 14px;
-    background: linear-gradient(180deg, #1c1c20, #141417); border-radius: 18px; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,.3); margin-bottom: 10px;
-  }
-  .dialog-avatar {
-    width: 48px; height: 48px; border-radius: 50%; background: #2c2c31;
-    display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
-  }
+  .dialog-item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: linear-gradient(180deg, #1c1c20, #141417); border-radius: 18px; cursor: pointer; }
+  .dialog-avatar { width: 48px; height: 48px; border-radius: 50%; background: #2c2c31; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
   .dialog-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .dialog-name { font-weight: 600; }
   .dialog-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dialog-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .dialog-meta small { color: var(--muted); font-size: 11px; }
   .unread { background: var(--blue); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 2px 7px; }
-
-  .progress-bar {
-    height: 6px; background: #2c2c2e; border-radius: 3px; overflow: hidden; margin-top: 8px;
-  }
-  .progress-bar > div {
-    height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple));
-    border-radius: 3px; transition: width .4s var(--ease);
-  }
-  .chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: rgba(255,255,255,.08); color: var(--text);
-  }
-  .chip.green { background: rgba(50,215,75,.15); color: var(--green); }
-  .chip.red { background: rgba(255,69,58,.15); color: var(--red); }
-  .chip.blue { background: rgba(10,132,255,.15); color: var(--blue); }
-
-  .section-card {
-    background: var(--card); border-radius: 18px; padding: 16px;
-    border: 1px solid rgba(255,255,255,.05);
-  }
-  .section-title {
-    font-size: 13px; color: var(--muted); text-transform: uppercase;
-    letter-spacing: .5px; margin: 0 0 10px;
-  }
-
-  .fab {
-    position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); right: 20px;
-    width: 56px; height: 56px; border-radius: 18px;
-    background: linear-gradient(135deg, var(--blue), #5e5ce6);
-    color: #fff; font-size: 24px; border: none;
-    box-shadow: 0 8px 24px rgba(10,132,255,.4);
-    display: none; align-items: center; justify-content: center; z-index: 150; cursor: pointer;
-  }
-
-  body.compact-cars .car-item { padding: 8px 10px; gap: 10px; }
-  body.compact-cars .car-img { width: 72px; height: 50px; }
-  body.compact-cars .car-info h3 { font-size: 13px; }
-  body.compact-cars .car-price { font-size: 14px; }
   .progress-bar { height: 6px; background: #2c2c2e; border-radius: 3px; overflow: hidden; margin-top: 8px; }
-  .progress-bar > div { height: 100%; background: linear-gradient(90deg, #0a84ff, #bf5af2); border-radius: 3px; transition: width .4s ease; }
+  .progress-bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 3px; transition: width .4s ease; }
+  .section-card { background: var(--card); border-radius: 18px; padding: 14px; }
+  .section-title { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 0 0 8px; }
+  .tier-row { display: flex; gap: 8px; }
+  .tier-btn { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 10px 6px; font-size: 13px; }
+  .tier-btn small { font-weight: 400; opacity: .8; font-size: 11px; }
+  .repair-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .center-muted { text-align: center; color: var(--muted); margin-top: 20px; }
+  .hot-head { font-size: 13px; color: var(--red); margin-bottom: 4px; }
+  .loan-line { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .icon-box.account { background: linear-gradient(145deg, #6c63ff, #3d2fb0); }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { background: var(--card); border: none; border-radius: 20px; padding: 14px 6px; color: #fff; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tile b { font-size: 24px; font-weight: 400; }
+  .mini { display: flex; gap: 3px; align-items: flex-end; height: 22px; margin-top: 6px; }
+  .mini i { width: 6px; border-radius: 2px; display: block; }
+  .part-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .tier-eco { border: 1px solid #636366; }
+  .tier-std { border: 1px solid var(--blue); }
+  .tier-prem { border: 1px solid #ffd60a; }
 </style>
 <script>
-  // Генерация манифеста прямо в коде
   const manifestData = {
-    "id": "/car-flipper/",
-    "name": "Перекуп Машин",
-    "short_name": "Перекуп",
-    "start_url": "./",
-    "display": "standalone",
-    "background_color": "#121212",
-    "theme_color": "#121212",
-    "icons": [{
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3Cg transform='translate(56, 156)'%3E%3Cpath d='M30 160 L70 80 L330 80 L370 160 L410 160 C425 160 430 170 430 185 L430 220 C430 230 420 240 410 240 L370 240 A45 45 0 0 0 280 240 L160 240 A45 45 0 0 0 70 240 L10 240 C-5 240 -10 230 -10 220 L-10 180 C-10 170 -5 160 10 160 Z' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='320' cy='240' r='35' fill='%23121212' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M120 110 L160 160 M300 110 L260 160' stroke='%23121212' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }]
+    "id": "/car-flipper/", "name": "Перекуп Машин", "short_name": "Перекуп", "start_url": "./",
+    "display": "standalone", "background_color": "#121212", "theme_color": "#121212",
+    "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23121212'/%3E%3C/svg%3E", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }]
   };
   const mBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
   document.write(`<link rel="manifest" href="${URL.createObjectURL(mBlob)}">`);
@@ -337,196 +160,151 @@
 
 <div class="status-bar">
   <div id="statusTime">15:04</div>
-  <div class="right">
-    <span>Нет SIM</span>
-    <div class="battery"><div class="battery-level"></div></div>
-  </div>
+  <div class="right"><span>Нет SIM</span><div class="battery"><div class="battery-level"></div></div></div>
 </div>
 
 <div class="desktop" id="desktopBg">
   <div class="widget">
     <div class="widget-id" id="widgetId">ID: ----</div>
     <div class="widget-time" id="widgetTime">15:04</div>
-    <div class="widget-date" id="widgetDate">Среда, 2 декабря</div>
+    <div class="widget-date" id="widgetDate"></div>
   </div>
-
-  <div class="app-icon" onclick="openScreen('bank')">
-    <div class="icon-box bank">💳</div>
-    <div class="icon-label">Банк</div>
-  </div>
-
-  <div class="app-icon" onclick="openScreen('cars')">
-    <div class="icon-box cars">🚗</div>
-    <div class="icon-label">Автосалон</div>
-  </div>
-
-  <div class="app-icon" onclick="openScreen('garage')">
-    <div class="icon-box garage">🏠</div>
-    <div class="icon-label">Гараж</div>
-  </div>
-
-  <div class="app-icon" onclick="openScreen('messages')">
-    <div class="icon-box messages">💬</div>
-    <span class="badge" id="msgBadge" style="display:none;">0</span>
-    <div class="icon-label">Сообщения</div>
-  </div>
-<div class="app-icon" onclick="openScreen('settings')">
-    <div class="icon-box settings">⚙️</div>
-    <div class="icon-label">Настройки</div>
-  </div>
+  <div class="app-icon" onclick="openScreen('bank')"><div class="icon-box bank">💳</div><div class="icon-label">Банк</div></div>
+  <div class="app-icon" onclick="openScreen('cars')"><div class="icon-box cars">🚗</div><div class="icon-label">Автосалон</div></div>
+  <div class="app-icon" onclick="openScreen('garage')"><div class="icon-box garage">🏠</div><div class="icon-label">Гараж</div></div>
+  <div class="app-icon" onclick="openScreen('parts')"><div class="icon-box parts">🔧</div><div class="icon-label">Запчасти</div></div>
+  <div class="app-icon" onclick="openScreen('account')"><div class="icon-box account">👤</div><div class="icon-label">Аккаунт</div></div>
+  <div class="app-icon" onclick="openScreen('messages')"><div class="icon-box messages">💬</div><span class="badge" id="msgBadge">0</span><div class="icon-label">Сообщения</div></div>
+  <div class="app-icon" onclick="openScreen('settings')"><div class="icon-box settings">⚙️</div><div class="icon-label">Настройки</div></div>
 </div>
 
 <div class="screen" id="screen-bank">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="closeScreen()">Назад</button>
-    <div class="nav-title">Банк</div>
-    <div style="width:50px"></div>
-  </div>
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Банк</div><div style="width:50px"></div></div>
   <div class="content">
     <div class="bank-card">
-      <h2>Ваш баланс</h2>
+      <h2>Баланс</h2>
       <div class="bank-balance" id="bankBalance">0 ₽</div>
+      <div class="muted" style="margin-top:6px">Капитал: <b id="statNet">0 ₽</b></div>
     </div>
-    
+    <div class="tiles">
+      <button class="tile" onclick="claimDailyBonus()"><b>🎁</b>Бонус</button>
+      <button class="tile" onclick="collectPassive()"><b>💰</b>Пассив</button>
+      <button class="tile" onclick="spinLucky()"><b>🎰</b>Колесо</button>
+      <button class="tile" onclick="takeLoan()"><b>💳</b>Кредит</button>
+      <button class="tile" onclick="repayLoan()"><b>💸</b>Погасить</button>
+      <button class="tile" onclick="randomEvent()"><b>📰</b>Событие</button>
+      <button class="tile" onclick="usePromoCode()"><b>🏷</b>Промокод</button>
+      <button class="tile" onclick="showStats()"><b>📊</b>Статистика</button>
+      <button class="tile" onclick="showLeaderboard()"><b>🏆</b>Топ</button>
+    </div>
+    <div id="loanInfo" class="loan-line"></div>
     <div class="stats">
       <div class="stat-box"><div class="val" id="statEarned">0 ₽</div><div class="lbl">Заработано</div></div>
       <div class="stat-box"><div class="val" id="statSpent">0 ₽</div><div class="lbl">Потрачено</div></div>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-      <button class="btn" style="flex:1;" onclick="claimDailyBonus()">🎁 Ежедневный бонус</button>
-      <button class="btn secondary" style="flex:1;" onclick="showStats()">📊 Статистика</button>
+    <div class="section-card">
+      <div class="muted" id="playerLevelLine">Уровень 1</div>
+      <div class="progress-bar"><div id="xpBarFill" style="width:0%"></div></div>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-      <button class="btn secondary" style="flex:1;" onclick="spinLucky()">🎰 Колесо удачи</button>
-      <button class="btn secondary" style="flex:1;" onclick="usePromoCode()">🏷 Промокод</button>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-      <button class="btn secondary" style="flex:1;" onclick="takeLoan()">💳 Кредит</button>
-      <button class="btn secondary" style="flex:1;" onclick="repayLoan()">Погасить кредит</button>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-      <button class="btn secondary" style="flex:1;" onclick="collectPassive()">💰 Пассив</button>
-      <button class="btn secondary" style="flex:1;" onclick="randomEvent()">📰 Событие</button>
-      <button class="btn secondary" style="flex:1;" onclick="showLeaderboard()">🏆 Топ</button>
-    </div>
-    <div id="loanInfo" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
-    <div style="font-size:13px; color:var(--muted); margin-top:10px;" id="playerLevelLine">Уровень 1 · Репутация 50</div>
-    <div class="progress-bar" id="xpBarWrap"><div id="xpBarFill" style="width:0%"></div></div>
+    <div class="section-card"><h3 class="section-title">История операций</h3><div id="bankHistory"></div></div>
+  </div>
+</div>
 
-    <div class="admin-section">
-      <h3>История операций</h3>
-      <div id="bankHistory"></div>
+<div class="screen" id="screen-parts">
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Магазин запчастей</div><div style="width:50px"></div></div>
+  <div class="content" id="partsShop"></div>
+</div>
+
+<div class="screen" id="screen-account">
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Аккаунт</div><div style="width:50px"></div></div>
+  <div class="content">
+    <div class="bank-card" style="text-align:left;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="chat-avatar" style="width:60px;height:60px;font-size:30px;">👤</div>
+        <div><div style="font-size:18px;font-weight:700;">Игрок</div><div class="muted" id="accId"></div></div>
+      </div>
+      <div class="muted" id="accLevel" style="margin-top:12px;"></div>
     </div>
+    <div class="stats">
+      <div class="stat-box"><div class="val" id="accDeals">0</div><div class="lbl">Сделок</div></div>
+      <div class="stat-box"><div class="val" id="accBest">0 ₽</div><div class="lbl">Лучшая сделка</div></div>
+      <div class="stat-box"><div class="val" id="accRep">50</div><div class="lbl">Репутация</div></div>
+      <div class="stat-box"><div class="val" id="accGarage">0</div><div class="lbl">В гараже</div></div>
+    </div>
+    <div class="section-card"><h3 class="section-title">Мои объявления</h3><div id="accListings" class="car-list"></div></div>
+    <div class="section-card"><h3 class="section-title">Достижения</h3><div id="accAch" class="muted"></div></div>
+    <div class="row"><button class="btn" onclick="openScreen('cars')">🚗 В автосалон</button><button class="btn secondary" onclick="openScreen('garage')">🏠 В гараж</button></div>
   </div>
 </div>
 
 <div class="screen" id="screen-messages">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="closeScreen()">Назад</button>
-    <div class="nav-title">Сообщения</div>
-    <div style="width:50px"></div>
-  </div>
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Сообщения</div><div style="width:50px"></div></div>
   <div class="content" id="dialogList"></div>
 </div>
 
 <div class="screen" id="screen-thread">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="openScreen('messages')">Назад</button>
-    <div class="nav-title" id="threadTitle">Чат</div>
-    <div style="width:50px"></div>
-  </div>
-  <div id="threadMessages" class="chat-messages" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:#0e0e11;"></div>
+  <div class="nav-bar"><button class="nav-btn" onclick="openScreen('messages')">Назад</button><div style="text-align:center;"><div class="nav-title" id="threadTitle">Чат</div><div class="muted" id="threadSub" style="font-size:12px;"></div></div><div style="width:50px"></div></div>
+  <div id="threadMessages" class="chat-messages" style="flex:1;"></div>
+  <div id="threadDecline" style="display:none; padding:10px 12px 0; background:var(--card);"><button class="btn danger" style="width:100%;" onclick="declineBuyer()">Отказать</button></div>
   <div style="padding:12px; border-top:1px solid rgba(255,255,255,.08); background:var(--card); display:flex; gap:8px; align-items:center;">
-    <input type="text" id="replyInput" class="modal-input" style="margin:0; text-align:left; padding:12px; font-size:15px; flex:1;" placeholder="Сообщение..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendReply();}">
-    <button class="btn" style="padding:12px 16px; border-radius:14px;" onclick="sendReply()">➤</button>
+    <input type="text" id="replyInput" class="modal-input" style="margin:0; text-align:left; padding:12px; font-size:15px; flex:1;" placeholder="Сообщение или цена..." oninput="fmtPriceInputIfNumber(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();sendReply();}">
+    <button class="btn" style="padding:12px 16px;" onclick="sendReply()">➤</button>
   </div>
 </div>
 
 <div class="screen" id="screen-cars">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="closeScreen()">Назад</button>
-    <div class="nav-title">Автосалон</div>
-    <div style="width:50px"></div>
-  </div>
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Автосалон</div><div style="width:50px"></div></div>
   <div class="content">
     <div class="controls">
-      <button class="btn secondary" id="sortAsc" onclick="setSort('asc')">По цене ↑</button>
-      <button class="btn secondary" id="sortDesc" onclick="setSort('desc')">По цене ↓</button>
-      <button class="btn secondary" onclick="filterCars('cheap')">До 500к</button>
-      <button class="btn secondary" onclick="filterCars('mid')">500к–3м</button>
-      <button class="btn secondary" onclick="filterCars('luxury')">Люкс</button>
-      <button class="btn secondary" onclick="filterCars('all')">Все</button>
-      <button class="btn secondary" onclick="searchCars()">🔍 Поиск</button>
-      <button class="btn" onclick="showHotDeals()">🔥 Горячие</button>
-      <button class="btn secondary" onclick="marketEvent()">📈 Рынок</button>
-      <button class="btn secondary" onclick="toggleCompactCars()">☰ Вид</button>
+      <button class="btn secondary small" onclick="setSort('asc')">По цене ↑</button>
+      <button class="btn secondary small" onclick="setSort('desc')">По цене ↓</button>
+      <button class="btn secondary small" onclick="setDealerFilter('cheap')">До 500к</button>
+      <button class="btn secondary small" onclick="setDealerFilter('mid')">500к–3м</button>
+      <button class="btn secondary small" onclick="setDealerFilter('luxury')">Люкс</button>
+      <button class="btn secondary small" onclick="setDealerFilter('all')">Все</button>
+      <button class="btn secondary small" onclick="openScreen('account')">👤 Мои объявления</button>
+      <button class="btn secondary small" onclick="searchCars()">🔍 Поиск</button>
+      <button class="btn secondary small" onclick="setDealerFilter('ok')">Без поломок</button>
+      <button class="btn secondary small" onclick="setSort('year')">По году</button>
+      <button class="btn small" onclick="showHotDeals()">🔥 Горячие</button>
+      <button class="btn secondary small" onclick="marketEvent()">📈 Рынок</button>
     </div>
     <div class="car-list" id="carList"></div>
   </div>
 </div>
 
 <div class="screen" id="screen-garage">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="closeScreen()">Назад</button>
-    <div class="nav-title">Мой Гараж</div>
-    <div style="width:50px"></div>
-  </div>
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Мой Гараж</div><div style="width:50px"></div></div>
   <div class="content">
     <div class="car-list" id="garageList"></div>
-    <button class="btn secondary" style="width:100%; margin-top:12px;" onclick="expandGarage()">📦 Расширить гараж</button>
-    <button class="btn secondary" style="width:100%; margin-top:8px;" onclick="sellAllJunk()">🗑 Продать хлам (состояние &lt; 50%)</button>
+    <button class="btn secondary" style="width:100%;" onclick="expandGarage()">📦 Расширить гараж</button>
+    <button class="btn secondary" style="width:100%;" onclick="sellAllJunk()">🗑 Продать сломанные (состояние &lt; 50%)</button>
   </div>
 </div>
 
 <div class="screen" id="screen-settings">
-  <div class="nav-bar">
-    <button class="nav-btn" onclick="closeScreen()">Назад</button>
-    <div class="nav-title">Настройки</div>
-    <div style="width:50px"></div>
-  </div>
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Настройки</div><div style="width:50px"></div></div>
   <div class="content">
-    <div class="setting-row">
-      <span>Звуки в игре</span>
-      <div class="toggle" id="soundToggle" onclick="toggleSound()"></div>
-    </div>
-    <div class="setting-row">
-      <span>Свои обои</span>
-      <div style="display:flex; gap:8px;">
-        <label class="btn secondary" style="margin:0; padding:6px 12px; font-size:12px; cursor:pointer;">
-          Загрузить
-          <input type="file" id="bgInput" accept="image/*" style="display:none" onchange="changeBg(this)">
-        </label>
-        <button class="btn secondary" style="margin:0; padding:6px 12px; font-size:12px;" onclick="resetBg()">Сбросить</button>
-      </div>
-    </div>
-    <button class="btn" onclick="installPWA()">📲 Установить на рабочий стол</button>
-
-    <div style="height:20px"></div>
-    
-    <!-- ТУТ БЫЛА СМЕНА ID, ТЕПЕРЬ ПРОСТО ИНФО -->
-    <div class="admin-section" style="margin-bottom:16px;">
-      <h3 style="margin:0 0 10px;">Ваш ID: <span id="settingsMyId" style="color:var(--blue)">----</span></h3>
-      <p style="margin:0; font-size:13px; color:var(--muted);">ID присваивается навсегда при первом запуске. Сменить его нельзя.</p>
-    </div>
-
+    <div class="section-title">Игра</div>
+    <div class="setting-row"><span>Звуки</span><div class="toggle" id="soundToggle" onclick="toggleSound()"></div></div>
+    <div class="setting-row"><span>Мат от покупателей</span><div class="toggle" id="matToggle" onclick="toggleMat()"></div></div>
+    <div class="section-title">Аккаунт и данные</div>
+    <div class="section-card"><div>ID: <b id="settingsMyId" style="color:var(--blue)">----</b></div><div class="muted" style="margin-top:4px;">ID присваивается при первом запуске и не меняется.</div></div>
+    <button class="btn" style="width:100%;" onclick="exportSave()">💾 Скачать сохранение</button>
+    <button class="btn secondary" style="width:100%;" onclick="openImport()">📥 Загрузить сохранение</button>
+    <button class="btn secondary" style="width:100%;" onclick="downloadGame()">⬇️ Скачать игру на устройство</button>
+    <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
-    
-    <div style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Перекуп Машин v15.1</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v19</div>
   </div>
 </div>
 
-
 <div class="modal-overlay" id="sheetOverlay">
-  <div class="modal-box" id="sheetBox" style="padding:0; max-width:380px;">
-    <div style="padding:20px 20px 8px; text-align:center;">
-      <div style="width:36px;height:4px;background:#3a3a3c;border-radius:2px;margin:0 auto 16px;"></div>
-      <h3 id="sheetTitle" style="margin:0 0 8px;font-size:17px;">Подтвердите</h3>
-      <p id="sheetText" style="margin:0;color:var(--muted);font-size:14px;line-height:1.4;"></p>
-    </div>
-    <div style="padding:16px;display:flex;flex-direction:column;gap:8px;">
-      <button class="btn" id="sheetOk" style="width:100%;">OK</button>
-      <button class="btn secondary" id="sheetCancel" style="width:100%;">Отмена</button>
-    </div>
+  <div class="modal-box" style="padding:20px; max-width:380px;">
+    <h3 id="sheetTitle" style="margin:0 0 8px;font-size:17px;">Подтвердите</h3>
+    <p id="sheetText" class="muted" style="margin:0 0 16px;line-height:1.4;"></p>
+    <button class="btn" id="sheetOk" style="width:100%;">OK</button>
+    <button class="btn secondary" id="sheetCancel" style="width:100%; margin-top:8px;">Отмена</button>
   </div>
 </div>
 
@@ -536,9 +314,8 @@
     <div class="car-detail-info">
       <h2 id="detailName">Машина</h2>
       <div class="price" id="detailPrice">0 ₽</div>
-      <div class="specs" id="detailSpecs">Характеристики...</div>
-      <div id="detailActions"></div>
-      <button class="btn secondary" style="width:100%; margin-top:12px;" onclick="closeDetailModal()">Закрыть</button>
+      <div id="detailSpecs"></div>
+      <div id="detailActions" class="action-row"></div>
     </div>
   </div>
 </div>
@@ -546,406 +323,631 @@
 <div class="modal-overlay" id="priceInputOverlay">
   <div class="modal-box" style="padding:20px;">
     <h2 style="margin-top:0; font-size:18px;">Выставить на продажу</h2>
-    <p style="color:var(--muted); font-size:14px;" id="priceInputDesc">Укажите желаемую цену</p>
-    <input type="number" id="priceInputField" class="modal-input" inputmode="numeric" placeholder="0 ₽">
-    <div class="action-row">
-      <button class="btn" onclick="confirmSellPrice()">Выставить</button>
-      <button class="btn secondary" onclick="closePriceModal()">Отмена</button>
-    </div>
+    <p class="muted" id="priceInputDesc"></p>
+    <input type="text" id="priceInputField" class="modal-input" inputmode="numeric" placeholder="0 ₽" oninput="fmtPriceInput(this)">
+    <div class="row" style="margin-bottom:8px;"><button class="btn secondary small" onclick="quickPrice(-5)">−5%</button><button class="btn secondary small" onclick="quickPrice(0)">Оценка</button><button class="btn secondary small" onclick="quickPrice(5)">+5%</button></div>
+    <div class="row"><button class="btn" onclick="confirmSellPrice()">Выставить</button><button class="btn secondary" onclick="closePriceModal()">Отмена</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="codeOverlay">
+  <div class="modal-box" style="padding:20px; max-width:400px;">
+    <h3 id="codeTitle" style="margin:0 0 6px; font-size:17px;"></h3>
+    <p class="muted" id="codeHint" style="margin:0 0 10px; font-size:13px;"></p>
+    <textarea id="codeField" class="modal-input" style="text-align:left; font-size:12px; height:150px; resize:none; margin:0 0 12px; user-select:text;"></textarea>
+    <div class="row"><button class="btn" id="codeOk">OK</button><button class="btn secondary" onclick="closeCode()">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="inputOverlay">
+  <div class="modal-box" style="padding:20px; max-width:380px;">
+    <h3 id="inputTitle" style="margin:0 0 8px; font-size:17px;"></h3>
+    <input type="text" id="inputField" class="modal-input" style="text-align:left; margin:8px 0 14px;">
+    <div class="row"><button class="btn" id="inputOk">OK</button><button class="btn secondary" onclick="closeInput()">Отмена</button></div>
   </div>
 </div>
 
 <div class="modal-overlay" id="chatOverlay">
-  <div class="modal-box" id="chatBox" style="max-width:400px; height:80vh;">
-    <div class="chat-header">
-      <div class="chat-avatar" id="chatAvatar">👤</div>
-      <div class="chat-title" id="chatTitle">Продавец</div>
-      <div class="chat-close" onclick="closeChat()">✕</div>
-    </div>
+  <div class="modal-box" id="chatBox" style="max-width:400px; height:80vh; overflow:hidden;">
+    <div class="chat-header"><div class="chat-avatar" id="chatAvatar">👤</div><div class="chat-title" id="chatTitle">Продавец</div><div class="chat-close" onclick="closeChat()">✕</div></div>
     <div class="chat-messages" id="chatMessages"></div>
-    <div class="chat-input-area" id="chatInputArea">
-      <div class="action-row" id="actionRow"></div>
-      <div class="custom-input-row" id="customInputRow">
-        <input type="number" id="customPriceInput" class="modal-input" style="margin:0; text-align:left;" placeholder="Ваша цена..." inputmode="numeric">
-        <button class="btn" onclick="submitCustomPrice()">Отправить</button>
-      </div>
-    </div>
+    <div class="chat-input-area" id="chatInputArea"></div>
   </div>
 </div>
 
 <script>
-// ================= ГЕНЕРАТОР МАШИН =================
-const carBrands = ["Lada", "Kia", "Toyota", "BMW", "Ford", "Hyundai", "Renault", "Nissan", "Mazda", "Volkswagen", "Mercedes", "Audi", "Skoda", "Chery", "Haval", "Lexus", "Porsche", "Tesla", "Volvo", "Subaru"];
-const carModels = ["Granta", "Rio", "Camry", "5 series", "Focus", "Solaris", "Logan", "Qashqai", "3", "Polo", "E-class", "A4", "Octavia", "Tiggo", "Jolion", "RX", "911", "Model 3", "XC90", "Outback"];
 
-function generateCarSVG(id, brand, model = '') {
-  const colors = [
-    { body: '#bdc3c7', dark: '#95a5a6', glass: '#2c3e50' }, { body: '#2c3e50', dark: '#1a252f', glass: '#111' },
-    { body: '#c0392b', dark: '#922b21', glass: '#222' }, { body: '#f5f6fa', dark: '#dcdde1', glass: '#222' },
-    { body: '#27ae60', dark: '#1e8449', glass: '#111' }, { body: '#f39c12', dark: '#d68910', glass: '#222' },
-    { body: '#8e44ad', dark: '#732d91', glass: '#111' }, { body: '#2d3436', dark: '#000000', glass: '#111' }
-  ];
-  const c = colors[id % colors.length];
-  
-  let type = 'sedan';
-  if (/RX|XC|Qashqai|Tiggo|Jolion|Outback/.test(model)) type = 'suv';
-  else if (model === '911' || model === 'Model 3') type = 'coupe';
+// ================= НАСТРОЙКИ ЭКОНОМИКИ =================
+const CUR_YEAR = 2026;
+const ECON = {
+  startBalance: 50000,
+  buyerBudgetMin: 5000, buyerBudgetMax: 25000,
+  buyerMsgMinMs: 10000, buyerMsgMaxMs: 10000,
+  dailyCooldownMs: 20 * 3600 * 1000, dailyBase: 10000, dailyPerLevel: 2000,
+  passiveCooldownMs: 30 * 60 * 1000, passiveRate: 0.0004, passiveMin: 300, passiveMax: 40000,
+  loanInterest: 0.12, loanBase: 100000, loanPerLevel: 100000, loanCap: 3000000,
+  loanDueMs: 15 * 60 * 1000,
+  collectorFee: 15000, collectorEveryMs: 15 * 60 * 1000,
+  laborRate: 0.03, laborMin: 500,
+  breakdownEveryMs: 10 * 60 * 1000, breakdownChance: 0.05,
+  brokenBelow: 40,
+  sellFloor: 0.35,           // машина с состоянием 0% стоит 35% рыночной цены
+  xpBuy: 20, xpSell: 30, levelXpStep: 200,
+  garageExpandPerSlot: 80000,
+  insureRate: 0.05,
+};
 
+const PART_KEYS = ['engine', 'transmission', 'brakes', 'suspension', 'electrics', 'body'];
+const PART_INFO = {
+  engine:       { n: 'Двигатель', m: 2 },
+  transmission: { n: 'Коробка',   m: 2 },
+  brakes:       { n: 'Тормоза',   m: 1 },
+  suspension:   { n: 'Подвеска',  m: 1.5 },
+  electrics:    { n: 'Электрика', m: 1 },
+  body:         { n: 'Кузов',     m: 1.2 },
+};
+const TIER_KEYS = ['eco', 'std', 'prem'];
+const TIER = {
+  eco:  { n: 'Эконом',   price: 3000,   health: 60 },
+  std:  { n: 'Стандарт', price: 25000,  health: 85 },
+  prem: { n: 'Премиум',  price: 150000, health: 100 },
+};
+const BODY_NAME = { sedan: 'Седан', hatch: 'Хэтчбек', suv: 'Внедорожник', coupe: 'Купе' };
+const COLOR_NAMES = ['Серебристый', 'Тёмно-синий', 'Красный', 'Белый', 'Зелёный', 'Жёлтый', 'Фиолетовый', 'Чёрный'];
+const TRANS_LIST = ['МКПП', 'АКПП', 'Вариатор', 'Робот'];
+
+// [марка, модель, кузов, топливо, привод, цена_от, цена_до (новая), л.с._от, л.с._до]
+const MODELS = [
+  ['Lada', '2106', 'sedan', 'Бензин', 'Задний', 10000, 60000, 58, 75],
+  ['Lada', '2107', 'sedan', 'Бензин', 'Передний', 15000, 90000, 64, 80],
+  ['Lada', 'Granta', 'sedan', 'Бензин', 'Передний', 300000, 650000, 87, 106],
+  ['Lada', 'Vesta', 'sedan', 'Бензин', 'Передний', 900000, 1500000, 106, 122],
+  ['Lada', 'Niva Legend', 'suv', 'Бензин', 'Полный', 500000, 900000, 80, 83],
+  ['Renault', 'Logan', 'sedan', 'Бензин', 'Передний', 400000, 900000, 82, 102],
+  ['Renault', 'Duster', 'suv', 'Бензин', 'Полный', 900000, 2000000, 110, 150],
+  ['Kia', 'Rio', 'hatch', 'Бензин', 'Передний', 700000, 1500000, 100, 123],
+  ['Kia', 'Sportage', 'suv', 'Бензин', 'Полный', 1800000, 3500000, 150, 180],
+  ['Hyundai', 'Solaris', 'sedan', 'Бензин', 'Передний', 600000, 1400000, 100, 123],
+  ['Hyundai', 'Creta', 'suv', 'Бензин', 'Передний', 1400000, 2600000, 120, 150],
+  ['Nissan', 'Almera', 'sedan', 'Бензин', 'Передний', 400000, 900000, 98, 106],
+  ['Nissan', 'Qashqai', 'suv', 'Бензин', 'Передний', 1800000, 3500000, 140, 190],
+  ['Toyota', 'Corolla', 'sedan', 'Бензин', 'Передний', 800000, 2000000, 122, 170],
+  ['Toyota', 'Camry', 'sedan', 'Бензин', 'Передний', 2000000, 4500000, 150, 249],
+  ['Toyota', 'RAV4', 'suv', 'Бензин', 'Полный', 2500000, 5000000, 152, 203],
+  ['Toyota', 'Land Cruiser', 'suv', 'Дизель', 'Полный', 5000000, 12000000, 272, 409],
+  ['Mazda', '3', 'hatch', 'Бензин', 'Передний', 1200000, 2500000, 120, 150],
+  ['Mazda', 'CX-5', 'suv', 'Бензин', 'Полный', 2200000, 4000000, 150, 194],
+  ['Ford', 'Focus', 'hatch', 'Бензин', 'Передний', 300000, 1200000, 100, 150],
+  ['Ford', 'Mustang', 'coupe', 'Бензин', 'Задний', 3000000, 8000000, 310, 450],
+  ['Volkswagen', 'Polo', 'sedan', 'Бензин', 'Передний', 800000, 1600000, 90, 115],
+  ['Volkswagen', 'Tiguan', 'suv', 'Бензин', 'Полный', 2200000, 4500000, 150, 220],
+  ['Skoda', 'Octavia', 'sedan', 'Бензин', 'Передний', 1200000, 3000000, 110, 190],
+  ['Skoda', 'Kodiaq', 'suv', 'Бензин', 'Полный', 2500000, 5000000, 150, 250],
+  ['Chery', 'Tiggo 7', 'suv', 'Бензин', 'Передний', 1200000, 2500000, 136, 197],
+  ['Haval', 'Jolion', 'suv', 'Бензин', 'Передний', 1300000, 2400000, 143, 150],
+  ['Mercedes', 'E-class', 'sedan', 'Бензин', 'Задний', 4000000, 12000000, 197, 449],
+  ['Mercedes', 'GLE', 'suv', 'Дизель', 'Полный', 6000000, 18000000, 245, 640],
+  ['BMW', '3 Series', 'sedan', 'Бензин', 'Задний', 3000000, 9000000, 184, 374],
+  ['BMW', 'X5', 'suv', 'Дизель', 'Полный', 5000000, 20000000, 258, 625],
+  ['Audi', 'A4', 'sedan', 'Бензин', 'Полный', 2500000, 7000000, 150, 340],
+  ['Audi', 'Q7', 'suv', 'Дизель', 'Полный', 5000000, 14000000, 250, 507],
+  ['Porsche', '911', 'coupe', 'Бензин', 'Задний', 12000000, 30000000, 370, 640],
+  ['Tesla', 'Model 3', 'sedan', 'Электро', 'Задний', 3500000, 8000000, 275, 513],
+  ['Tesla', 'Model Y', 'suv', 'Электро', 'Полный', 4000000, 9000000, 299, 534],
+  ['Volvo', 'XC90', 'suv', 'Бензин', 'Полный', 4000000, 10000000, 250, 462],
+  ['Lexus', 'RX', 'suv', 'Бензин', 'Полный', 4500000, 12000000, 238, 367],
+  ['Subaru', 'Outback', 'suv', 'Бензин', 'Полный', 2000000, 5000000, 175, 260],
+];
+
+// ================= УТИЛИТЫ =================
+function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
+function fmtPriceInput(el) { const d = el.value.replace(/\D/g, ''); el.value = d ? fmtNum(d) : ''; }
+function fmtPriceInputIfNumber(el) { if (/^[\d\s]+$/.test(el.value)) fmtPriceInput(el); }
+function rollBudget() {
+  const r = Math.random();
+  return Math.round((ECON.buyerBudgetMin + (ECON.buyerBudgetMax - ECON.buyerBudgetMin) * r * r) / 10) * 10;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function rnd(n) { return Math.floor(Math.random() * n); }
+function randInt(a, b) { return a + rnd(b - a + 1); }
+function pickRandom(arr) { return arr[rnd(arr.length)]; }
+function fmtRub(n) { return (Number(n) || 0).toLocaleString('ru-RU') + ' ₽'; }
+function escHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function fmtTimer(ms) {
+  if (ms < 0) ms = 0;
+  const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function healthColor(h) { return h >= 75 ? 'var(--green)' : h >= 40 ? 'var(--orange)' : 'var(--red)'; }
+function conditionLabel(c) {
+  if (c >= 90) return 'Отличное'; if (c >= 75) return 'Хорошее'; if (c >= 55) return 'Среднее';
+  if (c >= 40) return 'Плохое'; return 'Ужасное';
+}
+function conditionColor(c) { return healthColor(c); }
+
+// ================= ГЕНЕРАЦИЯ МАШИН =================
+const colors = [
+  { body: '#bdc3c7', dark: '#95a5a6', glass: '#2c3e50' }, { body: '#2c3e50', dark: '#1a252f', glass: '#111' },
+  { body: '#c0392b', dark: '#922b21', glass: '#222' }, { body: '#f5f6fa', dark: '#dcdde1', glass: '#222' },
+  { body: '#27ae60', dark: '#1e8449', glass: '#111' }, { body: '#f39c12', dark: '#d68910', glass: '#222' },
+  { body: '#8e44ad', dark: '#732d91', glass: '#111' }, { body: '#2d3436', dark: '#000000', glass: '#111' },
+];
+
+const imgCache = new Map();
+function carImg(car) {
+  const key = car.id + '|' + car.brand + '|' + car.model;
+  if (!imgCache.has(key)) imgCache.set(key, generateCarSVG(car.id, car.brand, car.body, car.color));
+  return imgCache.get(key);
+}
+
+function generateCarSVG(id, brand, body, colorIdx) {
+  const c = colors[(colorIdx ?? id) % colors.length];
+  const type = body === 'suv' ? 'suv' : body === 'coupe' ? 'coupe' : 'sedan';
   const shapes = {
     sedan: { body: "M 14 92 L 22 74 C 30 62, 48 58, 62 54 C 76 40, 96 38, 120 38 C 140 40, 150 52, 160 58 C 176 62, 184 68, 186 80 L 188 92 C 190 100, 186 106, 178 106 L 22 106 C 14 106, 10 100, 14 92 Z", cabin: "M 62 54 C 76 42, 96 40, 120 40 C 138 42, 148 52, 156 58 Z", pillar: 102 },
     suv: { body: "M 16 94 L 18 60 C 20 46, 30 36, 48 34 L 142 34 C 160 36, 170 48, 176 60 L 184 92 C 186 100, 182 108, 174 108 L 26 108 C 18 108, 14 102, 16 94 Z", cabin: "M 44 58 C 48 42, 58 36, 76 36 L 136 36 C 150 37, 160 46, 166 58 Z", pillar: 104 },
-    coupe: { body: "M 12 92 L 24 78 C 36 64, 56 58, 76 56 C 92 42, 110 36, 130 38 C 146 42, 156 54, 168 62 C 180 68, 186 76, 188 84 L 190 92 C 192 100, 188 106, 180 106 L 20 106 C 12 106, 10 100, 12 92 Z", cabin: "M 66 56 C 80 42, 100 38, 124 38 C 140 40, 150 50, 160 60 Z", pillar: 110 }
+    coupe: { body: "M 12 92 L 24 78 C 36 64, 56 58, 76 56 C 92 42, 110 36, 130 38 C 146 42, 156 54, 168 62 C 180 68, 186 76, 188 84 L 190 92 C 192 100, 188 106, 180 106 L 20 106 C 12 106, 10 100, 12 92 Z", cabin: "M 66 56 C 80 42, 100 38, 124 38 C 140 40, 150 50, 160 60 Z", pillar: 110 },
   };
   const s = shapes[type];
-
-  let logo = brand === 'BMW' ? `<circle cx="100" cy="92" r="4" fill="#fff"/><path d="M100 88 A4 4 0 0 1 104 92 L100 92 Z" fill="#0a84ff"/>` : brand === 'Mercedes' ? `<path d="M100 88 L100 96 M96 92 L104 92" stroke="#fff" stroke-width="2"/>` : brand === 'Audi' ? `<circle cx="96" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="100" cy="92" r="3" stroke="#fff" fill="none"/><circle cx="104" cy="92" r="3" stroke="#fff" fill="none"/>` : brand === 'Toyota' ? `<ellipse cx="100" cy="92" rx="6" ry="3.5" stroke="#fff" fill="none"/><ellipse cx="100" cy="92" rx="2" ry="1.5" stroke="#fff" fill="none"/>` : `<rect x="97" y="90" width="6" height="4" fill="#fff" rx="1"/>`;
-  const wheel = (cx) => `<circle cx="${cx}" cy="106" r="19" fill="#000" opacity="0.5"/><circle cx="${cx}" cy="106" r="16" fill="#151515"/><circle cx="${cx}" cy="106" r="11" fill="url(#rim)"/><path d="M ${cx} 96 L ${cx} 116 M ${cx - 10} 101 L ${cx + 10} 111 M ${cx + 10} 101 L ${cx - 10} 111" stroke="#4b5057" stroke-width="2"/><circle cx="${cx}" cy="106" r="3" fill="#333"/>`;
-
+  const wheel = (cx) => `<circle cx="${cx}" cy="106" r="19" fill="#000" opacity="0.5"/><circle cx="${cx}" cy="106" r="16" fill="#151515"/><circle cx="${cx}" cy="106" r="11" fill="#9aa0a6"/><circle cx="${cx}" cy="106" r="3" fill="#333"/>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="100%" height="100%">
-      <defs>
-        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
-        <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.body}"/><stop offset="1" stop-color="${c.dark}"/></linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7a88"/><stop offset="1" stop-color="${c.glass}"/></linearGradient>
-        <radialGradient id="glowW" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff5a4d" stop-opacity="0.8"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
-        <radialGradient id="rim" cx="0.4" cy="0.4" r="0.7"><stop offset="0" stop-color="#e5e7ea"/><stop offset="1" stop-color="#6b7077"/></radialGradient>
-      </defs>
-      <rect width="200" height="140" fill="url(#bg)"/>
+      <rect width="200" height="140" fill="#1a1d23"/>
       <ellipse cx="100" cy="118" rx="86" ry="9" fill="#000" opacity="0.7"/>
-      <path d="${s.body}" fill="url(#bodyGrad)" stroke="${c.dark}" stroke-width="1.2"/>
-      <path d="${s.cabin}" fill="url(#glass)" stroke="#000" stroke-width="1"/>
+      <path d="${s.body}" fill="${c.body}" stroke="${c.dark}" stroke-width="1.2"/>
+      <path d="${s.cabin}" fill="#4a5a68" stroke="#000" stroke-width="1"/>
       <line x1="${s.pillar}" y1="40" x2="${s.pillar}" y2="58" stroke="${c.dark}" stroke-width="2"/>
-      <path d="M 26 80 L 176 80" stroke="${c.dark}" stroke-width="1.2" opacity="0.8"/>
-      <ellipse cx="186" cy="75" rx="12" ry="9" fill="url(#glowW)"/>
-      <ellipse cx="14" cy="77" rx="10" ry="8" fill="url(#glowR)"/>
       <rect x="168" y="72" width="16" height="6" rx="2" fill="#fff8d6"/>
       <rect x="16" y="74" width="12" height="6" rx="2" fill="#e74c3c"/>
-      ${logo}
-      ${wheel(50)}
-      ${wheel(150)}
-    </svg>
-  `);
+      ${wheel(50)}${wheel(150)}
+    </svg>`);
 }
 
-const carsData = Array.from({ length: 100000 }, (_, i) => {
-  const brand = carBrands[Math.floor(Math.random() * carBrands.length)];
-  const model = carModels[Math.floor(Math.random() * carModels.length)];
-  const year = 2000 + Math.floor(Math.random() * 24);
-  let basePrice = Math.random() < 0.2 ? 10000 + Math.random()*190000 : Math.random() < 0.7 ? 200000 + Math.random()*2800000 : 3000000 + Math.random()*27000000;
-  basePrice = Math.floor(basePrice / 1000) * 1000;
-  return { id: i, name: `${brand} ${model}`, year, price: basePrice, img: generateCarSVG(i, brand, model) };
-});
+function engineText(fuel, hp) {
+  if (fuel === 'Электро') return 'Электромотор';
+  const v = hp < 100 ? 1.4 : hp < 130 ? 1.6 : hp < 170 ? 2.0 : hp < 250 ? 2.5 : hp < 350 ? 3.0 : 4.0;
+  return v.toFixed(1) + ' л, ' + fuel.toLowerCase();
+}
 
-// ================= БАЗА ДАННЫХ (безопасно для sandbox) =================
-const DEFAULT_PLAYER = {
-  balance: 50000, inventory: [], earned: 0, spent: 0, soundOn: true, customBg: null,
-  level: 1, xp: 0, reputation: 50, garageLimit: 5,
-  lastDaily: 0, totalDeals: 0, bestDeal: 0, achievements: [],
-  loan: 0, insured: {}, lastSpin: 0, promoUsed: [], notes: {},
-  hotSeed: Date.now()
-};
+function makePartsHealth(age) {
+  const base = Math.max(12, 100 - age * 2.2);
+  const parts = {};
+  PART_KEYS.forEach(k => parts[k] = clamp(Math.round(base + Math.random() * 36 - 22), 0, 100));
+  if (Math.random() < 0.22) parts[pickRandom(PART_KEYS)] = randInt(5, 35); // сломанная деталь
+  return parts;
+}
+
+let carIdSeq = 0;
+function makeCar() {
+  const [brand, model, body, fuel, drive, lo, hi, hpLo, hpHi] = pickRandom(MODELS);
+  const year = 2000 + rnd(26);
+  const age = CUR_YEAR - year;
+  let price = (lo + Math.random() * (hi - lo)) * Math.max(0.25, 1 - age * 0.03);
+  price = Math.max(10000, Math.floor(price / 1000) * 1000);
+  const hp = randInt(hpLo, hpHi);
+  const id = carIdSeq++;
+  return {
+    id, brand, model, name: brand + ' ' + model, year, body, fuel, drive, hp,
+    mileage: Math.round((age * 11000 + Math.random() * 60000) / 100) * 100,
+    engine: engineText(fuel, hp),
+    trans: fuel === 'Электро' ? 'Редуктор' : pickRandom(TRANS_LIST),
+    color: rnd(colors.length),
+    listPrice: price, price, marketK: 0.9 + Math.random() * 0.15,
+    parts: makePartsHealth(age),
+    hot: false, hotPrice: 0,
+  };
+}
+
+const CAR_COUNT = 20000;
+let carsData = [];
+
+// ================= СОСТОЯНИЕ И СОХРАНЕНИЕ =================
 let allPlayers = {};
 let MY_ID = null;
 let state = null;
-let storageAvailable = false;
 
-// Безопасный доступ к localStorage
-function safeGet(key) {
-  try {
-    if (typeof localStorage !== 'undefined') return localStorage.getItem(key);
-  } catch(e) {}
-  return null;
-}
-function safeSet(key, value) {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, value);
-      return true;
-    }
-  } catch(e) {}
-  return false;
-}
+function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
-// Инициализация ID
 try {
   MY_ID = safeGet('carFlipperMyId');
-  if (!MY_ID) {
-    MY_ID = String(1000 + Math.floor(Math.random() * 9000));
-    safeSet('carFlipperMyId', MY_ID);
-  }
-  storageAvailable = true;
-} catch(e) {
-  MY_ID = String(1000 + Math.floor(Math.random() * 9000));
+  if (!MY_ID) { MY_ID = String(1000 + rnd(9000)); safeSet('carFlipperMyId', MY_ID); }
+} catch (e) { MY_ID = String(1000 + rnd(9000)); }
+
+function freshPlayer(id) {
+  return {
+    id: String(id), balance: ECON.startBalance, inventory: [], earned: 0, spent: 0,
+    soundOn: true, customBg: null, level: 1, xp: 0, reputation: 50, garageLimit: 5,
+    lastDaily: 0, lastPassive: 0, totalDeals: 0, bestDeal: 0, achievements: [],
+    loan: 0, loanDue: 0, loanNext: 0, collectedFees: 0,
+    insured: {}, lastSpin: 0, promoUsed: [], notes: {}, hotSeed: Date.now(), bag: {}, listings: [], matMode: true,
+  };
 }
 
-function saveAllPlayers() {
-  if (MY_ID && state) {
-    state.balance = Number(state.balance) || 0;
-    allPlayers[MY_ID] = state;
-  }
-  safeSet("carFlipperPlayers", JSON.stringify(allPlayers));
+function migrateCar(car) {
+  if (!car.parts) car.parts = makePartsHealth(CUR_YEAR - (car.year || 2010));
+  if (!car.listPrice) car.listPrice = car.price || 0;
+  if (!car.marketK) car.marketK = 1;
+  if (!car.engine) Object.assign(car, { engine: '—', hp: 0, trans: '—', body: 'sedan', fuel: 'Бензин', drive: 'Передний', mileage: 0, color: (car.id || 0) % colors.length });
+  car.hot = false;
+  return car;
 }
+
+function ensurePlayer(id) {
+  id = String(id);
+  if (!allPlayers[id]) allPlayers[id] = freshPlayer(id);
+  const p = allPlayers[id];
+  const fresh = freshPlayer(id);
+  Object.keys(fresh).forEach(k => { if (p[k] === undefined) p[k] = fresh[k]; });
+  p.balance = Number(p.balance) || 0;
+  p.inventory = (p.inventory || []).map(migrateCar);
+  if (p.loan > 0 && !p.loanDue) { p.loanDue = Date.now() + ECON.loanDueMs; p.loanNext = p.loanDue; }
+  return p;
+}
+
 function saveState() {
   if (!MY_ID || !state) return;
   state.balance = Number(state.balance) || 0;
   allPlayers[MY_ID] = state;
-  saveAllPlayers();
-}
-function ensurePlayer(id) {
-  id = String(id);
-  if (!allPlayers[id]) allPlayers[id] = { id, ...JSON.parse(JSON.stringify(DEFAULT_PLAYER)) };
-  const p = allPlayers[id];
-  p.id = id;
-  p.balance = Number(p.balance) || 0;
-  if (!Array.isArray(p.inventory)) p.inventory = [];
-  return p;
-}
-
-function addXP(amount) {
-  state.xp = (state.xp || 0) + amount;
-  const need = state.level * 100;
-  if (state.xp >= need) {
-    state.xp -= need;
-    state.level = (state.level || 1) + 1;
-    state.reputation = Math.min(100, (state.reputation || 50) + 5);
-    showToast(`🎉 Уровень ${state.level}! Репутация +5`);
-    unlockAchievement('level_' + state.level);
-  }
-  saveState();
-}
-function unlockAchievement(id) {
-  if (!state.achievements) state.achievements = [];
-  if (state.achievements.includes(id)) return;
-  state.achievements.push(id);
-  const names = {
-    first_buy: 'Первая покупка', first_sell: 'Первая продажа',
-    level_5: 'Уровень 5', level_10: 'Уровень 10',
-    rich: 'Миллионер', dealer: '10 сделок', garage_full: 'Полный гараж'
-  };
-  if (names[id]) showToast('🏆 Достижение: ' + names[id]);
-  saveState();
-}
-function getCarCondition(car) {
-  if (car.condition) return car.condition;
-  // random 40-100 based on year
-  const base = 40 + Math.min(60, (car.year - 2000) * 2.5);
-  car.condition = Math.floor(base + Math.random() * 20);
-  return car.condition;
-}
-function conditionLabel(c) {
-  if (c >= 90) return 'Отличное';
-  if (c >= 75) return 'Хорошее';
-  if (c >= 55) return 'Среднее';
-  if (c >= 40) return 'Плохое';
-  return 'Ужасное';
-}
-function conditionColor(c) {
-  if (c >= 90) return 'var(--green)';
-  if (c >= 75) return '#8bc34a';
-  if (c >= 55) return '#ffc107';
-  if (c >= 40) return '#ff9800';
-  return 'var(--red)';
-}
-function marketAvg(car) {
-  return Math.floor(car.price * (0.85 + Math.random() * 0.2));
-}
-
-
-function claimDailyBonus() {
-  const now = Date.now();
-  const last = state.lastDaily || 0;
-  const dayMs = 20 * 60 * 60 * 1000; // 20 hours
-  if (now - last < dayMs) {
-    const left = Math.ceil((dayMs - (now - last)) / 3600000);
-    return showToast(`Бонус через ~${left} ч.`);
-  }
-  const bonus = 15000 + (state.level || 1) * 5000;
-  state.balance += bonus;
-  state.lastDaily = now;
-  saveState();
-  updateBankUI();
-  showToast(`🎁 Ежедневный бонус: +${bonus.toLocaleString('ru-RU')} ₽`);
-  addLog(MY_ID, `Ежедневный бонус +${bonus.toLocaleString('ru-RU')} ₽`);
+  safeSet('carFlipperPlayers', JSON.stringify(allPlayers));
 }
 
 function loadState() {
-  try {
-    const saved = safeGet("carFlipperPlayers");
-    if (saved) allPlayers = JSON.parse(saved);
-  } catch(e) {}
+  try { const saved = safeGet('carFlipperPlayers'); if (saved) allPlayers = JSON.parse(saved); } catch (e) {}
   state = ensurePlayer(MY_ID);
-  if (typeof state.loan !== 'number') state.loan = 0;
   if (state.customBg) {
-    try { document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; } catch(e) {}
+    try { document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; } catch (e) {}
   }
 }
 
-// ================= ЛОГИ =================
 let gameLog = [];
-try { const l = safeGet("carFlipperLog"); if (l) gameLog = JSON.parse(l); } catch(e) {}
+try { const l = safeGet('carFlipperLog'); if (l) gameLog = JSON.parse(l); } catch (e) {}
 function addLog(playerId, text) {
   gameLog.unshift({ t: Date.now(), id: String(playerId), text: String(text) });
   if (gameLog.length > 500) gameLog.length = 500;
-  safeSet("carFlipperLog", JSON.stringify(gameLog));
+  safeSet('carFlipperLog', JSON.stringify(gameLog));
 }
 function renderBankHistory() {
   const rows = gameLog.filter(e => e.id === MY_ID).slice(0, 20);
-  const box = document.getElementById('bankHistory');
-  box.innerHTML = rows.length === 0 ? '<div style="color:var(--muted); font-size:13px;">Операций пока нет</div>' : rows.map(e => `<div class="hist-row"><span>${escHtml(e.text)}</span><small>${new Date(e.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('');
+  document.getElementById('bankHistory').innerHTML = rows.length === 0
+    ? '<div class="muted">Операций пока нет</div>'
+    : rows.map(e => `<div class="hist-row"><span>${escHtml(e.text)}</span><small>${new Date(e.t).toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' })}</small></div>`).join('');
 }
-function escHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-// ================= ПЕРЕВОДЫ =================
+// ================= ЭКОНОМИКА: ОЦЕНКИ =================
+function getCarCondition(car) {
+  return Math.round(PART_KEYS.reduce((s, k) => s + (car.parts[k] ?? 0), 0) / PART_KEYS.length);
+}
+function brokenParts(car) { return PART_KEYS.filter(k => car.parts[k] < ECON.brokenBelow); }
+function isBroken(car) { return brokenParts(car).length > 0; }
+function askPrice(car) { return car.hot ? car.hotPrice : car.listPrice; }
+function marketValue(car) { return Math.floor(car.listPrice * car.marketK / 1000) * 1000; }
+function sellRef(car) {
+  const v = marketValue(car) * (ECON.sellFloor + (1 - ECON.sellFloor) * getCarCondition(car) / 100);
+  return Math.max(1000, Math.floor(v / 1000) * 1000);
+}
+function laborCost(car) { return Math.max(ECON.laborMin, Math.round(car.listPrice * ECON.laborRate / 100) * 100); }
+function partCost(k, t) { return TIER[t].price * PART_INFO[k].m; }
+function bestTierFor(health) {
+  return TIER_KEYS.find(t => TIER[t].health > health) || 'prem';
+}
+function repairEstimate(car) {
+  const broke = brokenParts(car);
+  if (!broke.length) return 0;
+  return laborCost(car) + broke.reduce((s, k) => s + partCost(k, bestTierFor(car.parts[k])), 0);
+}
+function isInsured(car) { return !!(state.insured && state.insured[car.id + '_' + car.boughtAt]); }
 
-// ================= НАВИГАЦИЯ =================
+// ================= ДИЛЕР =================
+let dealerMode = 'list', dealerFilter = 'all', dealerSort = 'none', dealerQuery = '';
+let dealerView = [], dealerShown = 0;
+
+function applyDealer() {
+  if (dealerMode === 'hot') { dealerView = getHotDeals(); }
+  else {
+    let arr = carsData;
+    if (dealerFilter === 'cheap') arr = arr.filter(c => c.listPrice < 500000);
+    else if (dealerFilter === 'mid') arr = arr.filter(c => c.listPrice >= 500000 && c.listPrice < 3000000);
+    else if (dealerFilter === 'luxury') arr = arr.filter(c => c.listPrice >= 3000000);
+    else if (dealerFilter === 'ok') arr = arr.filter(c => !isBroken(c));
+    if (dealerQuery) arr = arr.filter(c => c.name.toLowerCase().includes(dealerQuery));
+    arr = arr.slice();
+    if (dealerSort === 'asc') arr.sort((a, b) => a.listPrice - b.listPrice);
+    else if (dealerSort === 'desc') arr.sort((a, b) => b.listPrice - a.listPrice);
+    else if (dealerSort === 'year') arr.sort((a, b) => b.year - a.year);
+    dealerView = arr;
+  }
+  renderDealer();
+}
+function setDealerFilter(f) { dealerMode = 'list'; dealerFilter = f; applyDealer(); }
+function setSort(order) { dealerMode = 'list'; dealerSort = order; applyDealer(); }
+function showHotDeals() { dealerMode = 'hot'; applyDealer(); }
+function searchCars() {
+  askText('Поиск по названию', dealerQuery, q => {
+    dealerMode = 'list';
+    dealerQuery = q.trim().toLowerCase();
+    applyDealer();
+    if (dealerQuery) showToast('Найдено: ' + dealerView.length);
+  });
+}
+
+function getHotDeals() {
+  const seed = state.hotSeed || 1;
+  const deals = [];
+  for (let i = 0; i < 8; i++) {
+    const idx = Math.floor(Math.abs(Math.sin(seed + i * 97)) * carsData.length);
+    const car = carsData[idx];
+    deals.push({ ...car, parts: { ...car.parts }, hot: true, hotPrice: Math.floor(car.listPrice * (0.7 + (i % 3) * 0.05)) });
+  }
+  return deals;
+}
+
+function renderDealer() {
+  const list = document.getElementById('carList');
+  list.innerHTML = dealerMode === 'hot' ? '<div class="hot-head">🔥 Горячие предложения: −20–30%</div>' : '';
+  if (dealerMode === 'list') list.innerHTML += myListingsHtml();
+  if (dealerView.length === 0) { list.innerHTML += '<div class="center-muted">Ничего не найдено</div>'; return; }
+  dealerShown = 0;
+  appendDealer();
+}
+
+function dealerItemHtml(car) {
+  const p = askPrice(car);
+  const broken = isBroken(car) ? ' · <span class="tag">Сломана</span>' : '';
+  const oldPrice = car.hot ? `<s class="muted">${fmtRub(car.listPrice)}</s> ` : '';
+  return `<img src="${carImg(car)}" class="car-img" loading="lazy">
+    <div class="car-info"><h3>${escHtml(car.name)}</h3>
+    <p>${car.year} г. · ${car.hp} л.с. · ${car.fuel}${broken}</p>
+    <div class="car-price">${oldPrice}${fmtRub(p)}</div></div>`;
+}
+
+function appendDealer() {
+  const list = document.getElementById('carList');
+  const old = document.getElementById('carMore');
+  if (old) old.remove();
+  const chunk = dealerView.slice(dealerShown, dealerShown + 20);
+  chunk.forEach(car => {
+    const el = document.createElement('div');
+    el.className = 'car-item';
+    el.onclick = () => showCarDetails(car, 'buy');
+    el.innerHTML = dealerItemHtml(car);
+    list.appendChild(el);
+  });
+  dealerShown += chunk.length;
+  if (dealerShown < dealerView.length) {
+    const b = document.createElement('button');
+    b.id = 'carMore';
+    b.className = 'btn secondary';
+    b.style.width = '100%';
+    b.textContent = `Показать ещё (${dealerView.length - dealerShown})`;
+    b.onclick = appendDealer;
+    list.appendChild(b);
+  }
+}
+
+function marketEvent() {
+  state.hotSeed = Date.now(); saveState();
+  if (dealerMode === 'hot') applyDealer();
+  showToast('📈 Рынок обновился! Новые горячие предложения');
+}
+
+// ================= ЭКРАНЫ, UI И ДЕТАЛИ МАШИНЫ =================
+let currentDetailCar = null;
+let currentDetailIndex = -1;
+
 function openScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById('screen-' + id);
   if (el) el.classList.add('active');
   if (id === 'bank') updateBankUI();
-  if (id === 'cars') renderCars(true);
+  if (id === 'cars') applyDealer();
   if (id === 'garage') renderGarage();
+  if (id === 'parts') renderParts();
+  if (id === 'account') renderAccount();
   if (id === 'messages') renderDialogs();
   if (id === 'thread') renderThread();
 }
 function closeScreen() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
 
-// ================= UI =================
 function updateBankUI() {
-  document.getElementById('bankBalance').textContent = (Number(state.balance)||0).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('statEarned').textContent = (Number(state.earned)||0).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('statSpent').textContent = (Number(state.spent)||0).toLocaleString('ru-RU') + ' ₽';
-  const lvl = document.getElementById('playerLevelLine');
-  if (lvl) lvl.textContent = `Ур. ${state.level||1} · Репутация ${state.reputation||50} · Гараж ${(state.inventory||[]).length}/${state.garageLimit||5}`;
-  const fill = document.getElementById('xpBarFill');
-  if (fill) {
-    const need = (state.level || 1) * 100;
-    const pct = Math.min(100, Math.round(((state.xp || 0) / need) * 100));
-    fill.style.width = pct + '%';
-  }
+  document.getElementById('bankBalance').textContent = fmtRub(state.balance);
+  document.getElementById('statEarned').textContent = fmtRub(state.earned);
+  document.getElementById('statSpent').textContent = fmtRub(state.spent);
+  const assets = state.inventory.reduce((s, c) => s + sellRef(c), 0) + state.listings.reduce((s, l) => s + sellRef(l.car), 0);
+  document.getElementById('statNet').textContent = fmtRub(state.balance + assets);
+  document.getElementById('playerLevelLine').textContent =
+    `Ур. ${state.level} · Репутация ${state.reputation} · Гараж ${state.inventory.length}/${state.garageLimit}`;
+  const need = state.level * ECON.levelXpStep;
+  document.getElementById('xpBarFill').style.width = Math.min(100, Math.round(state.xp / need * 100)) + '%';
   renderBankHistory();
-  const li = document.getElementById('loanInfo');
-  if (li) li.textContent = (state.loan > 0) ? ('Долг по кредиту: ' + fmtRub(state.loan)) : '';
+  updateLoanInfo();
 }
+
+function updateLoanInfo() {
+  const el = document.getElementById('loanInfo');
+  if (!el) return;
+  if (!(state.loan > 0)) { el.innerHTML = ''; return; }
+  const now = Date.now();
+  if (now < state.loanDue) {
+    el.innerHTML = `Долг: ${fmtRub(state.loan)} · вернуть до <b>${fmtTimer(state.loanDue - now)}</b>. Иначе коллекторы берут ${fmtRub(ECON.collectorFee)} каждые 15 мин.`;
+  } else {
+    el.innerHTML = `<span style="color:var(--red)">Просрочка!</span> Долг: ${fmtRub(state.loan)} · следующий сбор через <b>${fmtTimer(state.loanNext - now)}</b>`;
+  }
+}
+
 function showStats() {
-  const a = (state.achievements||[]).length;
-  const msg = `Уровень: ${state.level||1}
-XP: ${state.xp||0}
-Репутация: ${state.reputation||50}
-Сделок: ${state.totalDeals||0}
-Лучшая сделка: ${fmtRub(state.bestDeal||0)}
-Достижений: ${a}
-Гараж: ${(state.inventory||[]).length}/${state.garageLimit||5}`;
-  alert(msg);
+  showSheet('Статистика', `Уровень: ${state.level}
+XP: ${state.xp}
+Репутация: ${state.reputation}
+Сделок: ${state.totalDeals}
+Лучшая сделка: ${fmtRub(state.bestDeal)}
+Достижений: ${state.achievements.length}
+Гараж: ${state.inventory.length}/${state.garageLimit}
+Уплачено коллекторам: ${fmtRub(state.collectedFees)}`, null);
 }
 
-
+function updateTime() {
+  const now = new Date();
+  const hm = now.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
+  document.getElementById('statusTime').textContent = hm;
+  document.getElementById('widgetTime').textContent = hm;
+  document.getElementById('widgetDate').textContent =
+    now.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow', weekday: 'long', day: 'numeric', month: 'long' });
+}
 
 function showMyId() {
   document.getElementById('widgetId').textContent = 'ID: ' + MY_ID;
   document.getElementById('settingsMyId').textContent = MY_ID;
 }
-function updateTime() {
-  const d = new Date();
-  const utc6 = new Date(d.getTime() + (6*3600 + d.getTimezoneOffset()*60) * 1000);
-  const hh = String(utc6.getUTCHours()).padStart(2, '0');
-  const mm = String(utc6.getUTCMinutes()).padStart(2, '0');
-  document.getElementById('statusTime').textContent = `${hh}:${mm}`;
-  document.getElementById('widgetTime').textContent = `${hh}:${mm}`;
-  const days = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"], months = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
-  document.getElementById('widgetDate').textContent = `${days[utc6.getUTCDay()]}, ${utc6.getUTCDate()} ${months[utc6.getUTCMonth()]}`;
-}
-setInterval(updateTime, 1000);
 
-// ================= МАШИНЫ =================
-let sortOrder = 'none', displayedCars = 20;
-
-function filterCars(mode) {
-  if (mode === 'cheap') sortedCarsCache = carsData.filter(c => c.price < 500000).sort((a,b)=>a.price-b.price);
-  else if (mode === 'mid') sortedCarsCache = carsData.filter(c => c.price >= 500000 && c.price < 3000000).sort((a,b)=>a.price-b.price);
-  else if (mode === 'luxury') sortedCarsCache = carsData.filter(c => c.price >= 3000000).sort((a,b)=>a.price-b.price);
-  else sortedCarsCache = [...carsData];
-  state.displayedCars = 20;
-  renderCars(true);
-}
-
-function setSort(order) {
-  sortOrder = order; displayedCars = 20;
-  document.getElementById('sortAsc').className = order === 'asc' ? 'btn active' : 'btn secondary';
-  document.getElementById('sortDesc').className = order === 'desc' ? 'btn active' : 'btn secondary';
-  renderCars(true);
-}
-let sortedCarsCache = [...carsData];
-function renderCars(reset = false) {
-  const list = document.getElementById('carList');
-  if (reset) list.innerHTML = '';
-  if (sortOrder === 'asc') sortedCarsCache.sort((a, b) => a.price - b.price);
-  else if (sortOrder === 'desc') sortedCarsCache.sort((a, b) => b.price - a.price);
-
-  const start = reset ? 0 : displayedCars, end = displayedCars;
-  sortedCarsCache.slice(start, end).forEach(car => {
-    const el = document.createElement('div');
-    el.className = 'car-item'; el.onclick = () => showCarDetails(car, 'buy');
-    el.innerHTML = `<img src="${car.img}" class="car-img" loading="lazy"><div class="car-info"><h3>${car.name}</h3><p>${car.year} г.</p><div class="car-price">${car.price.toLocaleString('ru-RU')} ₽</div></div>`;
-    list.appendChild(el);
-  });
-  if (displayedCars < sortedCarsCache.length) {
-    displayedCars += 20;
-    const trigger = document.createElement('div'); trigger.style.height = '20px'; list.appendChild(trigger);
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); renderCars(false); } }, { root: document.querySelector('.content'), rootMargin: '100px' }).observe(trigger);
-  }
-}
-function renderGarage() {
-  const list = document.getElementById('garageList');
-  if (!list) return;
-  const limit = state.garageLimit || 5;
-  const count = (state.inventory || []).length;
-  let header = `<div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Гараж: ${count}/${limit} · Ур. ${state.level || 1}</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-    <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="sortGarage('price')">По цене</button>
-    <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="sortGarage('cond')">По состоянию</button>
-    <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="sortGarage('year')">По году</button>
+// ----- Характеристики -----
+function specsHtml(car) {
+  const cond = getCarCondition(car);
+  return `<div class="spec-grid">
+    <span class="k">Год</span><span>${car.year}</span>
+    <span class="k">Пробег</span><span>${car.mileage.toLocaleString('ru-RU')} км</span>
+    <span class="k">Кузов</span><span>${BODY_NAME[car.body] || car.body}</span>
+    <span class="k">Двигатель</span><span>${escHtml(car.engine)}</span>
+    <span class="k">Мощность</span><span>${car.hp} л.с.</span>
+    <span class="k">Коробка</span><span>${car.trans}</span>
+    <span class="k">Привод</span><span>${car.drive}</span>
+    <span class="k">Топливо</span><span>${car.fuel}</span>
+    <span class="k">Цвет</span><span>${COLOR_NAMES[car.color % COLOR_NAMES.length]}</span>
+    <span class="k">Состояние</span><span style="color:${conditionColor(cond)}">${conditionLabel(cond)} (${cond}%)</span>
   </div>`;
-  if (count === 0) {
-    list.innerHTML = header + '<div style="text-align:center; color:var(--muted); margin-top:20px;">В гараже пусто. Купите машину в салоне.</div>';
-    return;
-  }
-  list.innerHTML = header + state.inventory.map((car, index) => {
-    const cond = getCarCondition(car);
-    const avg = marketAvg(car);
-    return `<div class="car-item" onclick="showCarDetails(carFromGarage(${index}), 'sell', ${index})">
-      <img src="${car.img}" class="car-img" loading="lazy">
-      <div class="car-info">
-        <h3>${escHtml(car.name)}</h3>
-        <p>${car.year} г. · <span style="color:${conditionColor(cond)}">${conditionLabel(cond)} (${cond}%)</span></p>
-        <div class="car-price">${fmtRub(car.price)} <small style="color:var(--muted); font-weight:400">рынок ~${fmtRub(avg)}</small></div>
-      </div>
-    </div>`;
+}
+function partsHtml(car) {
+  return PART_KEYS.map(k => {
+    const h = car.parts[k], col = healthColor(h);
+    return `<div class="part-row">${partIconSvg(k, col, 20)}<span class="part-name">${PART_INFO[k].n}</span>
+      <div class="hbar"><i style="width:${h}%;background:${col}"></i></div>
+      <span class="part-pct" style="color:${col}">${h}%</span>${h < ECON.brokenBelow ? '<span class="tag">Сломано</span>' : ''}</div>`;
   }).join('');
 }
-function carFromGarage(i) { return state.inventory[i]; }
+function brokenWarn(car) {
+  const broke = brokenParts(car);
+  if (!broke.length) return '';
+  return `<div class="warn-box">Сломано: ${broke.map(k => PART_INFO[k].n).join(', ')}.<br>Ремонт ≈ ${fmtRub(repairEstimate(car))} (работа + запчасти)</div>`;
+}
 
-function repairCar(index) {
+function showCarDetails(car, mode, index = -1) {
+  currentDetailCar = car;
+  currentDetailIndex = index;
+  document.getElementById('detailImg').src = carImg(car);
+  document.getElementById('detailName').textContent = car.name;
+  document.getElementById('detailPrice').textContent = mode === 'buy' ? fmtRub(askPrice(car)) : 'Оценка ~' + fmtRub(sellRef(car));
+  document.getElementById('detailSpecs').innerHTML = specsHtml(car) + partsHtml(car) + brokenWarn(car);
+  const actions = document.getElementById('detailActions');
+  if (mode === 'buy') {
+    actions.innerHTML = `<button class="btn" onclick="startBuyChat()">Торговаться</button>
+      <button class="btn secondary" onclick="closeDetailModal()">Закрыть</button>`;
+  } else {
+    actions.innerHTML = `
+      <button class="btn" onclick="openSellPriceModal()">Продать</button>
+      <button class="btn secondary" onclick="openRepairMenu(${index})">🔧 Ремонт</button>
+      <button class="btn secondary" onclick="quickSell(${index})">⚡ Быстрая продажа</button>
+      <button class="btn secondary" onclick="insureCar(${index})">🛡 Страховка от коллекторов</button>
+      <button class="btn secondary" onclick="addCarNote(${index})">📝 Заметка</button>
+      <button class="btn danger" onclick="closeDetailModal()">Закрыть</button>`;
+  }
+  document.getElementById('carDetailOverlay').classList.add('show');
+}
+function closeDetailModal() { document.getElementById('carDetailOverlay').classList.remove('show'); }
+
+function openRepairMenu(index) {
   const car = state.inventory[index];
   if (!car) return;
-  const cond = getCarCondition(car);
-  if (cond >= 95) return showToast('Уже в отличном состоянии');
-  const cost = Math.floor(car.price * 0.08 * (1 - cond / 100));
-  if (state.balance < cost) return showToast('Не хватает на ремонт: ' + fmtRub(cost));
-  state.balance -= cost;
-  car.condition = Math.min(100, cond + 25 + Math.floor(Math.random() * 15));
+  const rows = PART_KEYS.filter(k => car.parts[k] < 95).map(k => {
+    const h = car.parts[k];
+    const btns = TIER_KEYS
+      .filter(t => TIER[t].health > h && (state.bag[k + '_' + t] || 0) > 0)
+      .map(t => `<button class="btn secondary small" onclick="repairPart(${index},'${k}','${t}')">${TIER[t].n} ×${state.bag[k + '_' + t]}</button>`)
+      .join('');
+    return `<div class="repair-row"><b style="width:90px">${PART_INFO[k].n}</b><span style="color:${healthColor(h)}">${h}%</span>${btns || '<span class="muted">нет подходящих запчастей</span>'}</div>`;
+  }).join('');
+  document.getElementById('detailSpecs').innerHTML =
+    `<div class="note-box" style="margin-bottom:10px">Работа мастера: ${fmtRub(laborCost(car))} за одну деталь. Запчасти покупаются в магазине.</div>` +
+    (rows || '<div class="muted">Все детали в порядке</div>');
+  document.getElementById('detailActions').innerHTML = `<button class="btn secondary" onclick="showCarDetails(state.inventory[${index}],'sell',${index})">Назад</button>`;
+}
+
+function repairPart(index, k, t) {
+  const car = state.inventory[index];
+  if (!car) return;
+  const key = k + '_' + t;
+  if (!(state.bag[key] > 0)) return showToast('Нет такой запчасти');
+  if (TIER[t].health <= car.parts[k]) return showToast('Эта запчасть не улучшит деталь');
+  const lab = laborCost(car);
+  if (state.balance < lab) return showToast('Не хватает на работу: ' + fmtRub(lab));
+  state.balance -= lab; state.spent += lab;
+  state.bag[key]--; if (state.bag[key] <= 0) delete state.bag[key];
+  car.parts[k] = TIER[t].health;
   saveState(); updateBankUI(); renderGarage();
-  showToast(`Отремонтировано до ${car.condition}% · −${fmtRub(cost)}`);
-  addLog(MY_ID, `Ремонт ${car.name} → ${car.condition}%`);
+  addLog(MY_ID, `Ремонт ${car.name}: ${PART_INFO[k].n} → ${TIER[t].n} (−${fmtRub(lab)})`);
+  showToast(`${PART_INFO[k].n}: установлен ${TIER[t].n}`);
+  openRepairMenu(index);
+}
+
+// ----- Продажа цены -----
+function openSellPriceModal() {
+  closeDetailModal();
+  document.getElementById('priceInputDesc').textContent = 'Оценка: ' + fmtRub(sellRef(currentDetailCar)) + '. Укажите цену продажи:';
+  document.getElementById('priceInputField').value = fmtNum(sellRef(currentDetailCar));
+  document.getElementById('priceInputOverlay').classList.add('show');
+  document.getElementById('priceInputField').onkeydown = e => { if (e.key === 'Enter') confirmSellPrice(); };
+}
+function quickPrice(pct) {
+  const base = sellRef(currentDetailCar);
+  const v = pct === 0 ? base : Math.floor(base * (1 + pct / 100) / 1000) * 1000;
+  document.getElementById('priceInputField').value = fmtNum(v);
+}
+function closePriceModal() { document.getElementById('priceInputOverlay').classList.remove('show'); }
+function confirmSellPrice() {
+  const v = parseInt(document.getElementById('priceInputField').value.replace(/\D/g, ''), 10);
+  closePriceModal();
+  if (!v || v < 1000) return showToast('Некорректная цена');
+  listCar(v);
+}
+
+// ----- Гараж -----
+function renderGarage() {
+  const list = document.getElementById('garageList');
+  const count = state.inventory.length;
+  const header = `<div class="muted" style="margin-bottom:4px">Гараж: ${count}/${state.garageLimit} · стоимость ~${fmtRub(state.inventory.reduce((s, c) => s + sellRef(c), 0))}</div>
+    <div class="controls">
+      <button class="btn secondary small" onclick="sortGarage('price')">По цене</button>
+      <button class="btn secondary small" onclick="sortGarage('cond')">По состоянию</button>
+      <button class="btn secondary small" onclick="sortGarage('year')">По году</button>
+      <button class="btn secondary small" onclick="sortGarage('broken')">Сломанные сначала</button>
+    </div>`;
+  if (count === 0) { list.innerHTML = header + '<div class="center-muted">В гараже пусто. Купите машину в салоне.</div>'; return; }
+  list.innerHTML = header + state.inventory.map((car, index) => {
+    const cond = getCarCondition(car);
+    const broken = isBroken(car) ? ' <span class="tag">Сломана</span>' : '';
+    return `<div class="car-item" onclick="showCarDetails(state.inventory[${index}], 'sell', ${index})">
+      <img src="${carImg(car)}" class="car-img" loading="lazy">
+      <div class="car-info">
+        <h3>${escHtml(car.name)}</h3>
+        <p>${car.year} г. · ${car.hp} л.с. · <span style="color:${conditionColor(cond)}">${conditionLabel(cond)} (${cond}%)</span>${broken}</p>
+        <div class="car-price">${fmtRub(car.price)} <small class="muted">оценка ~${fmtRub(sellRef(car))}</small></div>${miniBars(car)}
+      </div></div>`;
+  }).join('');
+}
+
+function sortGarage(by) {
+  if (by === 'price') state.inventory.sort((a, b) => b.price - a.price);
+  else if (by === 'cond') state.inventory.sort((a, b) => getCarCondition(b) - getCarCondition(a));
+  else if (by === 'year') state.inventory.sort((a, b) => b.year - a.year);
+  else if (by === 'broken') state.inventory.sort((a, b) => getCarCondition(a) - getCarCondition(b));
+  renderGarage();
 }
 
 function expandGarage() {
-  const cost = (state.garageLimit || 5) * 80000;
+  const cost = state.garageLimit * ECON.garageExpandPerSlot;
   if (state.balance < cost) return showToast('Нужно ' + fmtRub(cost));
-  showSheet('Расширить гараж', `Расширить гараж до ${(state.garageLimit||5)+2} мест за ${fmtRub(cost)}?`, () => {
-    state.balance -= cost;
-    state.garageLimit = (state.garageLimit || 5) + 2;
+  showSheet('Расширить гараж', `Расширить гараж до ${state.garageLimit + 2} мест за ${fmtRub(cost)}?`, () => {
+    state.balance -= cost; state.spent += cost;
+    state.garageLimit += 2;
     saveState(); updateBankUI(); renderGarage();
     showToast('Гараж расширен до ' + state.garageLimit + ' мест');
   });
@@ -954,159 +956,376 @@ function expandGarage() {
 function quickSell(index) {
   const car = state.inventory[index];
   if (!car) return;
-  const avg = marketAvg(car);
-  const price = Math.floor(avg * (0.9 + (state.reputation || 50) / 500));
+  const price = Math.floor(sellRef(car) * (0.9 + state.reputation / 500) / 1000) * 1000;
   showSheet('Быстрая продажа', `Продать ${car.name} за ${fmtRub(price)}?`, () => finishSell(index, price));
 }
 
+function sellAllJunk() {
+  const junk = [];
+  state.inventory.forEach((c, i) => { if (getCarCondition(c) < 50) junk.push(i); });
+  if (junk.length === 0) return showToast('Нет машин в плохом состоянии');
+  showSheet('Продать сломанные', `Продать ${junk.length} авто в плохом состоянии за 75% оценки?`, () => {
+    let total = 0;
+    junk.sort((a, b) => b - a).forEach(i => {
+      const car = state.inventory[i];
+      const price = Math.floor(sellRef(car) * 0.75 / 1000) * 1000;
+      total += price;
+      state.balance += price; state.earned += price;
+      state.inventory.splice(i, 1);
+    });
+    addLog(MY_ID, `Продано сломанных: ${junk.length} на ${fmtRub(total)}`);
+    saveState(); updateBankUI(); renderGarage();
+    showToast('Продано: +' + fmtRub(total));
+    playBeep(true);
+  });
+}
 
-function fmtRub(n) { return (Number(n)||0).toLocaleString('ru-RU') + ' ₽'; }
-function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function insureCar(index) {
+  const car = state.inventory[index];
+  if (!car) return;
+  const key = car.id + '_' + car.boughtAt;
+  if (state.insured[key]) return showToast('Уже застрахована');
+  const cost = Math.floor(car.listPrice * ECON.insureRate / 1000) * 1000;
+  if (state.balance < cost) return showToast('Нужно ' + fmtRub(cost));
+  state.balance -= cost; state.spent += cost;
+  state.insured[key] = true;
+  saveState(); updateBankUI(); renderGarage();
+  showToast('Страховка оформлена (−' + fmtRub(cost) + '). Коллекторы её не заберут');
+}
 
-let currentDetailCar = null;
-let currentDetailIndex = -1;
+function addCarNote(index) {
+  const car = state.inventory[index];
+  if (!car) return;
+  const key = car.id + '_' + car.boughtAt;
+  askText('Заметка к машине', state.notes[key] || '', note => {
+    state.notes[key] = note.slice(0, 120);
+    saveState();
+    showToast('Заметка сохранена');
+  });
+}
 
-function showCarDetails(car, mode, index = -1) {
-  currentDetailCar = car;
-  currentDetailIndex = index;
-  const img = document.getElementById('detailImg'); if (img) img.src = car.img;
-  const dn = document.getElementById('detailName'); if (dn) dn.textContent = car.name;
-  const dp = document.getElementById('detailPrice'); if (dp) dp.textContent = fmtRub(car.price);
-  const cond = getCarCondition(car);
-  const ds = document.getElementById('detailSpecs'); if (ds) ds.innerHTML =
-    `${car.year} г. · Состояние: <b style="color:${conditionColor(cond)}">${conditionLabel(cond)} (${cond}%)</b><br>
-     Рыночная цена ~${fmtRub(marketAvg(car))}`;
-  const actions = document.getElementById('detailActions');
-  if (mode === 'buy') {
-    actions.innerHTML = `<button class="btn" style="width:100%" onclick="startBuyChat()">Торговаться</button>`;
-  } else {
-    actions.innerHTML = `
-      <button class="btn" style="width:100%; margin-bottom:8px;" onclick="openSellPriceModal()">Продать</button>
-      <button class="btn secondary" style="width:100%; margin-bottom:8px;" onclick="repairCar(${index})">🔧 Ремонт</button>
-      <button class="btn secondary" style="width:100%; margin-bottom:8px;" onclick="quickSell(${index})">⚡ Быстрая продажа</button>
-      <button class="btn secondary" style="width:100%; margin-bottom:8px;" onclick="insureCar(${index})">🛡 Страховка</button>
-      <button class="btn secondary" style="width:100%; margin-bottom:8px;" onclick="addCarNote(${index})">📝 Заметка</button>
-      <button class="btn danger" style="width:100%" onclick="closeDetailModal()">Закрыть</button>`;
+// ================= ЗАПЧАСТИ =================
+function renderParts() {
+  let h = neededHtml() + `<div class="note-box">Работа мастера — ${Math.round(ECON.laborRate * 100)}% от цены машины. Деталь ставится в гараже: машина → 🔧 Ремонт.</div>`;
+  PART_KEYS.forEach(k => {
+    h += `<div class="section-card part-card">
+      <div class="part-head">${partIconSvg(k, '#8e8e93', 44)}<div><b>${PART_INFO[k].n}</b><div class="muted" style="font-size:12px;">Восстанавливает до ${TIER.prem.health}%</div></div></div>
+      <div class="tier-row">` + TIER_KEYS.map(t => {
+        const cnt = state.bag[k + '_' + t] || 0;
+        return `<button class="btn secondary tier-btn tier-${t}" onclick="buyPart('${k}','${t}')"><span>${TIER[t].n}</span><small>${fmtRub(partCost(k, t))}</small><small>до ${TIER[t].health}% · у вас ${cnt}</small></button>`;
+      }).join('') + `</div></div>`;
+  });
+  document.getElementById('partsShop').innerHTML = h;
+}
+
+function buyPart(k, t) {
+  const cost = partCost(k, t);
+  if (state.balance < cost) return showToast('Не хватает: ' + fmtRub(cost));
+  state.balance -= cost; state.spent += cost;
+  const key = k + '_' + t;
+  state.bag[key] = (state.bag[key] || 0) + 1;
+  saveState(); updateBankUI(); renderParts();
+  showToast(`Куплено: ${PART_INFO[k].n} (${TIER[t].n})`);
+}
+
+// ================= БАНК =================
+function claimDailyBonus() {
+  const now = Date.now();
+  const left = state.lastDaily + ECON.dailyCooldownMs - now;
+  if (left > 0) return showToast(`Бонус через ~${Math.ceil(left / 3600000)} ч.`);
+  const bonus = ECON.dailyBase + state.level * ECON.dailyPerLevel;
+  state.balance += bonus; state.earned += bonus; state.lastDaily = now;
+  saveState(); updateBankUI();
+  showToast(`🎁 Ежедневный бонус: +${fmtRub(bonus)}`);
+  addLog(MY_ID, `Ежедневный бонус +${fmtRub(bonus)}`);
+}
+
+function collectPassive() {
+  const now = Date.now();
+  const left = state.lastPassive + ECON.passiveCooldownMs - now;
+  if (left > 0) return showToast(`Пассив через ${fmtTimer(left)}`);
+  if (!state.inventory.length) return showToast('Гараж пуст');
+  let income = 0;
+  state.inventory.forEach(c => { income += marketValue(c) * ECON.passiveRate * (getCarCondition(c) / 100); });
+  income = Math.round(clamp(income, ECON.passiveMin, ECON.passiveMax) / 10) * 10;
+  state.balance += income; state.earned += income; state.lastPassive = now;
+  saveState(); updateBankUI();
+  showToast('Пассивный доход: +' + fmtRub(income));
+  addLog(MY_ID, `Пассив +${fmtRub(income)}`);
+  playBeep(true);
+}
+
+function loanMax() {
+  return Math.min(ECON.loanCap, ECON.loanBase + (state.level - 1) * ECON.loanPerLevel);
+}
+
+function takeLoan() {
+  if (state.loan > 0) return showToast('Сначала погасите кредит: ' + fmtRub(state.loan));
+  const amount = loanMax();
+  const total = Math.floor(amount * (1 + ECON.loanInterest));
+  showSheet('Кредит', `Взять ${fmtRub(amount)}? Вернуть ${fmtRub(total)} за 15 минут. Если не вернёте вовремя, коллекторы будут брать ${fmtRub(ECON.collectorFee)} каждые 15 минут.`, () => {
+    const now = Date.now();
+    state.balance += amount;
+    state.loan = total;
+    state.loanDue = now + ECON.loanDueMs;
+    state.loanNext = state.loanDue;
+    saveState(); updateBankUI();
+    showToast('Кредит получен: +' + fmtRub(amount));
+    addLog(MY_ID, `Кредит +${fmtRub(amount)}`);
+    playBeep(true);
+  });
+}
+
+function repayLoan() {
+  if (!(state.loan > 0)) return showToast('Кредита нет');
+  if (state.balance < state.loan) return showToast('Не хватает: нужно ' + fmtRub(state.loan));
+  const onTime = Date.now() < state.loanDue;
+  state.balance -= state.loan; state.spent += state.loan;
+  state.loan = 0; state.loanDue = 0; state.loanNext = 0;
+  if (onTime) state.reputation = Math.min(100, state.reputation + 3);
+  saveState(); updateBankUI();
+  showToast(onTime ? 'Кредит погашен. Репутация +3' : 'Кредит погашен (с просрочкой)');
+  addLog(MY_ID, 'Кредит погашен');
+  playBeep(true);
+}
+
+// Коллекторы: после срока каждые 15 минут забирают 15 000 ₽
+function collectFee() {
+  const fee = ECON.collectorFee;
+  const paid = Math.min(fee, Math.max(0, state.balance));
+  state.balance -= paid; state.collectedFees += paid;
+  if (paid > 0) addLog(MY_ID, `Коллекторы: −${fmtRub(paid)}`);
+  const rest = fee - paid;
+  if (rest > 0) {
+    const candidates = state.inventory.filter(c => !isInsured(c));
+    if (candidates.length) {
+      const car = candidates[rnd(candidates.length)];
+      state.inventory.splice(state.inventory.indexOf(car), 1);
+      addLog(MY_ID, `Коллекторы забрали ${car.name}`);
+      showToast('🚨 Коллекторы забрали ' + car.name);
+    } else {
+      state.loan += rest;
+      addLog(MY_ID, `Коллекторы: долг +${fmtRub(rest)}`);
+    }
   }
-  const dm = document.getElementById('carDetailOverlay'); if (dm) dm.classList.add('show');
+  state.reputation = Math.max(0, state.reputation - 3);
+  playBeep(false);
 }
-function closeDetailModal() {
-  const dm = document.getElementById('carDetailOverlay'); if (dm) dm.classList.remove('show');
+
+function processCollectors() {
+  if (!(state.loan > 0) || !state.loanDue) return;
+  const now = Date.now();
+  if (now < state.loanDue) return;
+  let guard = 0;
+  while (state.loan > 0 && now >= state.loanNext && guard++ < 500) {
+    collectFee();
+    state.loanNext += ECON.collectorEveryMs;
+  }
+  saveState();
+  if (document.getElementById('screen-garage').classList.contains('active')) renderGarage();
 }
-function openSellPriceModal() {
-  closeDetailModal();
-  document.getElementById('priceInputDesc').textContent = 'За сколько хотите продать?';
-  document.getElementById('priceInputField').value = currentDetailCar.price;
-  const po = document.getElementById('priceInputOverlay'); if (po) po.classList.add('show');
-  document.getElementById('priceInputField').onkeydown = e => { if (e.key === 'Enter') confirmSellPrice(); };
+
+function breakdownTick() {
+  if (!state) return;
+  state.inventory.forEach(car => {
+    if (Math.random() >= ECON.breakdownChance) return;
+    const k = pickRandom(PART_KEYS);
+    const before = car.parts[k];
+    car.parts[k] = Math.max(0, before - randInt(10, 25));
+    if (before >= ECON.brokenBelow && car.parts[k] < ECON.brokenBelow) {
+      showToast(`⚠️ Поломка: ${car.name} — ${PART_INFO[k].n}`);
+      addLog(MY_ID, `Поломка ${car.name}: ${PART_INFO[k].n} ${car.parts[k]}%`);
+    }
+  });
+  saveState();
+  if (document.getElementById('screen-garage').classList.contains('active')) renderGarage();
 }
-function closePriceModal() {
-  const po = document.getElementById('priceInputOverlay');
-  if (po) po.classList.remove('show');
+
+let loanWarned = false;
+function tick() {
+  if (!state) return;
+  if (!(state.loan > 0)) loanWarned = false;
+  else if (!loanWarned && Date.now() < state.loanDue && state.loanDue - Date.now() <= 5 * 60000) {
+    loanWarned = true;
+    showToast('⚠️ До конца срока кредита осталось 5 минут');
+  }
+  processCollectors();
+  processListings();
+  updateLoanInfo();
 }
-function confirmSellPrice() {
-  const v = parseInt(document.getElementById('priceInputField').value);
-  const po = document.getElementById('priceInputOverlay'); if (po) po.classList.remove('show');
-  if (!v || v < 1000) return showToast('Некорректная цена');
-  startSellChat(v);
+
+function spinLucky() {
+  const now = Date.now();
+  if (now - state.lastSpin < 6 * 3600 * 1000) {
+    return showToast('Колесо через ~' + Math.ceil((6 * 3600 * 1000 - (now - state.lastSpin)) / 3600000) + ' ч.');
+  }
+  const prizes = [
+    { t: 'Джекпот!', v: 100000 }, { t: 'Крупный бонус', v: 40000 }, { t: 'Бонус', v: 15000 },
+    { t: 'Мелочь', v: 5000 }, { t: 'XP', xp: 50 }, { t: 'Репутация +5', rep: 5 }, { t: 'Пусто', v: 0 },
+  ];
+  const p = pickRandom(prizes);
+  state.lastSpin = now;
+  let msg = '🎰 ' + p.t;
+  if (p.v) { state.balance += p.v; state.earned += p.v; msg += ' +' + fmtRub(p.v); }
+  if (p.xp) { addXP(p.xp); msg += ' +' + p.xp + ' XP'; }
+  if (p.rep) { state.reputation = Math.min(100, state.reputation + p.rep); msg += ' репутация'; }
+  saveState(); updateBankUI();
+  showToast(msg);
+  playBeep(!!(p.v || p.xp || p.rep));
 }
+
+function usePromoCode() {
+  askText('Промокод', '', raw => {
+    const code = raw.trim().toUpperCase();
+    if (!code) return;
+    if (state.promoUsed.includes(code)) return showToast('Уже использован');
+    const codes = { 'ПЕРЕКУП': 25000, 'СТАРТ': 15000, 'АВТО': 10000, 'BYTE': 125000, 'FIRST': 25000, 'SHOOL': 15000, 'FIVEM': 100000000 };
+    if (!codes[code]) return showToast('Неверный промокод');
+    state.promoUsed.push(code);
+    state.balance += codes[code]; state.earned += codes[code];
+    saveState(); updateBankUI();
+    showToast('Промокод активирован: +' + fmtRub(codes[code]));
+    playBeep(true);
+  });
+}
+
+function randomEvent() {
+  const events = [
+    { msg: 'Рынок оживился: горячие предложения обновлены.', fn: () => { state.hotSeed = Date.now(); } },
+    { msg: 'Возврат переплаты по налогам.', fn: () => { state.balance += 12000; state.earned += 12000; } },
+    { msg: 'Репутация выросла после честной сделки.', fn: () => { state.reputation = Math.min(100, state.reputation + 4); } },
+    { msg: 'Штраф за стоянку.', fn: () => { state.balance = Math.max(0, state.balance - 3000); } },
+    { msg: 'Мастер в гараже нашёл лишнее: деталь починена.', fn: () => {
+        const damaged = state.inventory.filter(isBroken);
+        if (damaged.length) { const c = pickRandom(damaged); const k = pickRandom(brokenParts(c)); c.parts[k] = Math.min(100, c.parts[k] + 20); }
+      } },
+  ];
+  const e = pickRandom(events);
+  e.fn();
+  saveState(); updateBankUI();
+  showToast('📰 ' + e.msg);
+}
+
+function showLeaderboard() {
+  const rows = Object.keys(allPlayers).map(id => {
+    const p = allPlayers[id];
+    return { id, bal: Number(p.balance) || 0, lvl: p.level || 1 };
+  }).sort((a, b) => b.bal - a.bal).slice(0, 8);
+  if (!rows.length) return showToast('Пока нет данных');
+  showSheet('🏆 Локальный топ', rows.map((r, i) => `${i + 1}. ID ${r.id} — ${fmtRub(r.bal)} (ур. ${r.lvl})`).join('\n'), null);
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  const need = state.level * ECON.levelXpStep;
+  if (state.xp >= need) {
+    state.xp -= need;
+    state.level += 1;
+    state.reputation = Math.min(100, state.reputation + 5);
+    showToast(`🎉 Уровень ${state.level}! Репутация +5`);
+    unlockAchievement('level_' + state.level);
+  }
+}
+
+function unlockAchievement(id) {
+  if (state.achievements.includes(id)) return;
+  state.achievements.push(id);
+  const names = { first_buy: 'Первая покупка', first_sell: 'Первая продажа', level_5: 'Уровень 5', level_10: 'Уровень 10', rich: 'Миллионер', dealer: '10 сделок', garage_full: 'Полный гараж' };
+  if (names[id]) showToast('🏆 Достижение: ' + names[id]);
+}
+
+// ================= ПОКУПКА И ТОРГ =================
+const SELLERS = [
+  { name: 'Игорь', avatar: '👨‍💼', intro: (c, p) => `${c.name}, ${c.year} г. Отдам за ${fmtRub(p)}. Торг?`, refuse: () => 'Нет. Ниже моей цены не отдам.', counter: p => `Уступлю до ${p}. Предел.`, accept: p => `Договорились за ${p}.` },
+  { name: 'Ольга', avatar: '👩‍💼', intro: (c, p) => `Здравствуйте! ${c.name}, ${c.year} г. Прошу ${fmtRub(p)}.`, refuse: () => 'Извините, так дорого не получится.', counter: p => `Могу пойти навстречу: ${p}.`, accept: p => `Хорошо, ${p}.` },
+  { name: 'Сергей', avatar: '🧔', intro: (c, p) => `Машина огонь — ${c.name}. Цена ${fmtRub(p)}.`, refuse: () => 'Даже не думай.', counter: p => `Ладно, ${p} и всё.`, accept: p => `По рукам за ${p}.` },
+];
+let chatState = { car: null, sellerPrice: 0, ref: 0, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: null, busy: false };
 
 function openChatWindow(name, avatar) {
   document.getElementById('chatTitle').textContent = name;
   document.getElementById('chatAvatar').textContent = avatar;
   document.getElementById('chatMessages').innerHTML = '';
-  const co = document.getElementById('chatOverlay'); if (co) co.classList.add('show');
+  document.getElementById('chatOverlay').classList.add('show');
 }
 function closeChat() {
-  const co = document.getElementById('chatOverlay'); if (co) co.classList.remove('show');
+  document.getElementById('chatOverlay').classList.remove('show');
   chatState.busy = false;
 }
 function addMessage(text, from) {
   const box = document.getElementById('chatMessages');
   const div = document.createElement('div');
   div.className = 'msg ' + from;
-  div.innerHTML = `<div class="msg-text">${escHtml(text)}</div>`;
+  div.innerHTML = `<div>${escHtml(text)}</div>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
-function setActions(html) {
-  document.getElementById('chatInputArea').innerHTML = html +
-    `<div class="custom-input-row" id="customInputRow">
-      <input type="number" id="customPriceInput" class="modal-input" style="margin:0; text-align:left;" placeholder="Ваша цена..." inputmode="numeric">
-      <button class="btn" onclick="submitCustomPrice()">OK</button>
-    </div>`;
-}
+function setActions(html) { document.getElementById('chatInputArea').innerHTML = html; }
 function replyAfter(delay, text, then) {
-  setTimeout(() => {
-    addMessage(text, 'them');
-    if (then) then();
-  }, delay);
+  setTimeout(() => { addMessage(text, 'them'); if (then) then(); }, delay);
 }
-
-const SELLERS = [
-  { name: 'Игорь', avatar: '👨‍💼', intro: c => `${c.name}, ${c.year} г. Отдам за ${fmtRub(c.price)}. Торг?`, refuse: () => 'Нет. Ниже моей цены не отдам.', counter: p => `Уступлю до ${p}. Предел.`, accept: p => `Договорились за ${p}.` },
-  { name: 'Ольга', avatar: '👩‍💼', intro: c => `Здравствуйте! ${c.name}, ${c.year} г. Прошу ${fmtRub(c.price)}.`, refuse: () => 'Извините, так дорого не получится.', counter: p => `Могу пойти навстречу: ${p}.`, accept: p => `Хорошо, ${p}.` },
-  { name: 'Сергей', avatar: '🧔', intro: c => `Машина огонь — ${c.name}. Цена ${fmtRub(c.price)}.`, refuse: () => 'Даже не думай.', counter: p => `Ладно, ${p} и всё.`, accept: p => `По рукам за ${p}.` }
-];
-const BUYERS = [
-  { name: 'Алексей', avatar: '🧑', greet: n => `Здравствуйте! Вы продаёте ${n}?`, take: p => `Беру за ${p} без торга.`, haggle: p => `Готов забрать за ${p} сейчас.`, refuse: m => `Слишком дорого. Рынок ${m}.` },
-  { name: 'Марина', avatar: '👩', greet: n => `Добрый день, интересует ${n}.`, take: p => `Ок, беру за ${p}.`, haggle: p => `Максимум ${p}.`, refuse: m => `Дороговато, видела за ${m}.` }
-];
-let chatState = { car: null, sellerPrice: 0, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: null, busy: false, session: 0 };
-
+function customInputHtml(placeholder) {
+  return `<div style="display:flex;gap:8px;"><input type="text" id="customPriceInput" class="modal-input" style="margin:0;flex:1;text-align:left;font-size:15px;padding:10px;" placeholder="${placeholder}" inputmode="numeric" oninput="fmtPriceInput(this)"><button class="btn" onclick="submitCustomPrice()">OK</button></div>`;
+}
+function getTradeButtons() {
+  return `<div class="row" style="margin-bottom:8px;">
+    <button class="btn" onclick="chatAccept()">Согласиться</button>
+    <button class="btn secondary" onclick="offerPercent(5)">−5%</button>
+    <button class="btn secondary" onclick="offerPercent(10)">−10%</button>
+    <button class="btn secondary" onclick="offerPercent(15)">−15%</button>
+    <button class="btn danger" onclick="closeChat()">Отклонить</button></div>` + customInputHtml('Своя цена ₽');
+}
 
 function startBuyChat() {
   closeDetailModal();
   const car = currentDetailCar;
-  if (state.balance < car.price * 0.5) return showToast("Мало денег для торга");
+  const ask = askPrice(car);
+  if (state.balance < ask * 0.5) return showToast('Мало денег для торга');
   const seller = pickRandom(SELLERS);
-  chatState = { car, sellerPrice: car.price, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: seller, busy: false, session: 0 };
+  chatState = { car, sellerPrice: ask, ref: ask, currentMode: 'buy', sellIndex: -1, askingPrice: 0, persona: seller, busy: false };
   openChatWindow(seller.name, seller.avatar);
-  addMessage(seller.intro(car), 'them');
+  addMessage(seller.intro(car, ask), 'them');
   setActions(getTradeButtons());
 }
-function chatAccept() { if (chatState.currentMode === 'buy') finishBuy(chatState.sellerPrice); else finishSell(chatState.sellIndex, chatState.askingPrice); }
-function toggleCustomInput() {
-  const row = document.getElementById('customInputRow');
-  row.classList.toggle('show');
-  if (row.classList.contains('show')) document.getElementById('customPriceInput').focus();
+
+function chatAccept() {
+  finishBuy(chatState.sellerPrice);
 }
+
 function submitCustomPrice() {
   const input = document.getElementById('customPriceInput');
   if (!input) return;
   const price = parseInt(String(input.value).replace(/\D/g, ''), 10);
   if (isNaN(price) || price <= 0) return showToast('Введите цену');
   input.value = '';
-  if (chatState.currentMode === 'buy') makeOffer(price);
-  else if (chatState.currentMode === 'sell') counterSellOffer(price);
+  makeOffer(price);
+}
+
+function offerPercent(pct) {
+  if (!chatState.car || chatState.busy) return;
+  const price = Math.floor(chatState.sellerPrice * (1 - pct / 100) / 1000) * 1000;
+  makeOffer(price);
 }
 
 function makeOffer(price) {
   if (chatState.busy || chatState.currentMode !== 'buy') return;
-  if (price > state.balance) return addMessage("У вас нет столько денег!", 'sys');
-  if (price > chatState.sellerPrice) return addMessage("Вы предлагаете больше, чем просят?", 'sys');
-
-  const original = chatState.car.price;
-  const discPct = Math.round((1 - price / original) * 100);
-  const fromCurrent = Math.round((1 - price / chatState.sellerPrice) * 100);
-
-  let offerText = `Предлагаю ${fmtRub(price)}`;
-  if (discPct > 0) offerText += ` (−${discPct}% от цены)`;
-  addMessage(offerText, 'me');
-
+  if (price > state.balance) return addMessage('У вас нет столько денег!', 'sys');
+  if (price > chatState.sellerPrice) return addMessage('Вы предлагаете больше, чем просят?', 'sys');
+  if (price < 1000) return addMessage('Слишком низкая цена', 'sys');
+  const discPct = Math.round((1 - price / chatState.ref) * 100);
+  addMessage(`Предлагаю ${fmtRub(price)}` + (discPct > 0 ? ` (−${discPct}%)` : ''), 'me');
   chatState.busy = true; setActions('');
   const persona = chatState.persona;
   const percent = (chatState.sellerPrice - price) / chatState.sellerPrice;
-  const repBonus = ((state.reputation || 50) - 50) / 200; // -0.25 .. +0.25
-
+  const repBonus = (state.reputation - 50) / 200;
   if (percent > 0.35 - repBonus) {
     replyAfter(900, persona.refuse(), () => {
       chatState.busy = false;
       setActions(`<button class="btn secondary" onclick="closeChat()">Закрыть</button>`);
     });
   } else if (percent > 0.15 - repBonus) {
-    const counterPrice = Math.floor(chatState.sellerPrice - (chatState.sellerPrice - price) * 0.5);
-    const counterPct = Math.round((1 - counterPrice / original) * 100);
+    const counterPrice = Math.floor((chatState.sellerPrice - (chatState.sellerPrice - price) * 0.5) / 1000) * 1000;
+    const counterPct = Math.round((1 - counterPrice / chatState.ref) * 100);
     replyAfter(900, persona.counter(fmtRub(counterPrice)) + (counterPct > 0 ? ` (−${counterPct}%)` : ''), () => {
       chatState.sellerPrice = counterPrice;
       chatState.busy = false;
@@ -1121,139 +1340,66 @@ function makeOffer(price) {
   }
 }
 
-
-function counterSellOffer(price) {
-  if (chatState.busy || chatState.currentMode !== 'sell') return;
-  if (price < 1000) return addMessage('Слишком низкая цена', 'sys');
-  addMessage('Моя цена ' + fmtRub(price), 'me');
-  chatState.busy = true;
-  setActions('');
-  const car = chatState.car;
-  const base = car.price || price;
-  const ratio = price / base;
-  setTimeout(function() {
-    if (ratio > 1.35) {
-      addMessage('Это слишком дорого для меня.', 'them');
-      chatState.busy = false;
-      setActions('<button class="btn secondary" onclick="closeChat()">Закрыть</button><div style="display:flex;gap:8px;margin-top:8px;"><input type="number" id="customPriceInput" class="modal-input" style="margin:0;flex:1;" placeholder="Другая цена" inputmode="numeric"><button class="btn" onclick="submitCustomPrice()">OK</button></div>');
-    } else if (ratio > 1.15) {
-      const mid = Math.floor((price + (chatState.askingPrice || base)) / 2);
-      chatState.askingPrice = mid;
-      addMessage('Давайте сойдёмся на ' + fmtRub(mid), 'them');
-      chatState.busy = false;
-      setActions('<button class="btn" onclick="chatAccept()">Согласиться</button><button class="btn danger" onclick="closeChat()">Отказать</button><div style="display:flex;gap:8px;margin-top:8px;"><input type="number" id="customPriceInput" class="modal-input" style="margin:0;flex:1;" placeholder="Ещё предложение" inputmode="numeric"><button class="btn" onclick="submitCustomPrice()">OK</button></div>');
-    } else {
-      chatState.askingPrice = price;
-      addMessage('Договорились за ' + fmtRub(price) + '!', 'them');
-      chatState.busy = false;
-      setActions('<button class="btn" onclick="chatAccept()">Продать</button>');
-    }
-  }, 900);
-}
-
-function offerPercent(pct) {
-  if (!chatState.car || chatState.busy) return;
-  const price = Math.floor(chatState.sellerPrice * (1 - pct / 100));
-  if (price < 1000) return showToast("Слишком низкая цена");
-  makeOffer(price);
-}
-
-function getTradeButtons() {
-  return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-    <button class="btn" onclick="chatAccept()">Согласиться</button>
-    <button class="btn secondary" onclick="offerPercent(5)">−5%</button>
-    <button class="btn secondary" onclick="offerPercent(10)">−10%</button>
-    <button class="btn secondary" onclick="offerPercent(15)">−15%</button>
-    <button class="btn danger" onclick="closeChat()">Отклонить</button>
-  </div>
-  <div style="display:flex;gap:8px;">
-    <input type="number" id="customPriceInput" class="modal-input" style="margin:0;flex:1;text-align:left;font-size:15px;padding:10px;" placeholder="Своя цена ₽" inputmode="numeric">
-    <button class="btn" onclick="submitCustomPrice()">OK</button>
-  </div>`;
-}
-
 function finishBuy(price) {
-  if (state.balance < price) return showToast("Не хватает денег!");
-  if ((state.inventory || []).length >= (state.garageLimit || 5)) {
-    return showToast(`Гараж полон (${state.garageLimit} мест). Продайте или расширьте.`);
-  }
+  if (state.balance < price) return showToast('Не хватает денег!');
+  if (state.inventory.length >= state.garageLimit) return showToast(`Гараж полон (${state.garageLimit} мест). Продайте или расширьте.`);
+  const src = chatState.car;
+  const car = { ...src, price, boughtAt: Date.now(), hot: false, hotPrice: 0, parts: { ...src.parts } };
   state.balance -= price; state.spent += price;
-  const car = { ...chatState.car, price, condition: getCarCondition(chatState.car), boughtAt: Date.now() };
   state.inventory.push(car);
-  state.totalDeals = (state.totalDeals || 0) + 1;
-  addXP(15);
+  state.totalDeals += 1;
+  addXP(ECON.xpBuy);
   unlockAchievement('first_buy');
   if (state.totalDeals >= 10) unlockAchievement('dealer');
-  if ((state.inventory || []).length >= (state.garageLimit || 5)) unlockAchievement('garage_full');
-  if (state.balance >= 1000000) unlockAchievement('rich');
+  if (state.inventory.length >= state.garageLimit) unlockAchievement('garage_full');
   saveState(); updateBankUI(); closeChat();
-  addLog(MY_ID, `Куплена ${car.name} за ${price.toLocaleString('ru-RU')} ₽`);
-  showToast(`Куплена ${car.name}`); playBeep(true);
+  addLog(MY_ID, `Куплена ${car.name} за ${fmtRub(price)}`);
+  showToast(`Куплена ${car.name}`);
+  playBeep(true);
   renderGarage();
 }
 
-function startSellChat(askPrice) {
-  const car = currentDetailCar, buyer = pickRandom(BUYERS);
-  chatState = { car, sellerPrice: car.price, currentMode: 'sell', sellIndex: currentDetailIndex, askingPrice: askPrice, persona: buyer, busy: true, session: 0 };
-  openChatWindow(buyer.name, buyer.avatar);
-  replyAfter(700, buyer.greet(car.name), () => {
-    addMessage(`Да, продаю. ${fmtRub(askPrice)}.`, 'me');
-    if (askPrice > car.price * 1.3) {
-      replyAfter(1000, buyer.refuse(fmtRub(car.price)), () => { chatState.busy = false; setActions(`<button class="btn secondary" onclick="closeChat()">Понятно</button>`); });
-    } else if (Math.random() > 0.5) {
-      replyAfter(1000, buyer.take(fmtRub(askPrice)), () => { chatState.busy = false; setActions(`<button class="btn" onclick="chatAccept()">Продать</button>`); });
-    } else {
-      const offer = Math.floor(askPrice * 0.85);
-      const pct = Math.round((1 - offer / askPrice) * 100);
-      chatState.askingPrice = offer;
-      replyAfter(1000, buyer.haggle(fmtRub(offer)) + ` (−${pct}%)`, () => {
-        chatState.busy = false;
-        setActions(`<button class="btn" onclick="chatAccept()">Согласиться (−${pct}%)</button><button class="btn danger" onclick="closeChat()">Отказать</button><div style="display:flex;gap:8px;margin-top:8px;"><input type="number" id="customPriceInput" class="modal-input" style="margin:0;flex:1;" placeholder="Своя цена ₽" inputmode="numeric"><button class="btn" onclick="submitCustomPrice()">OK</button></div>`);
-      });
-    }
-  });
-}
 function finishSell(index, finalPrice) {
   const car = state.inventory[index];
   if (!car) return;
-  const profit = finalPrice - (car.price || 0);
+  const profit = finalPrice - car.price;
   state.balance += finalPrice; state.earned += finalPrice;
   state.inventory.splice(index, 1);
-  state.totalDeals = (state.totalDeals || 0) + 1;
-  if (profit > (state.bestDeal || 0)) state.bestDeal = profit;
-  addXP(20 + Math.floor(Math.max(0, profit) / 50000));
+  state.totalDeals += 1;
+  if (profit > state.bestDeal) state.bestDeal = profit;
+  addXP(ECON.xpSell + Math.min(100, Math.floor(Math.max(0, profit) / 100000)));
   unlockAchievement('first_sell');
   if (state.totalDeals >= 10) unlockAchievement('dealer');
   if (state.balance >= 1000000) unlockAchievement('rich');
   saveState(); updateBankUI(); closeChat();
-  addLog(MY_ID, `Продана ${car.name} за ${finalPrice.toLocaleString('ru-RU')} ₽` + (profit > 0 ? ` (+${profit.toLocaleString('ru-RU')})` : ''));
-  playBeep(true); showToast(`Продана ${car.name} · ${profit >= 0 ? '+' : ''}${profit.toLocaleString('ru-RU')} ₽`);
+  addLog(MY_ID, `Продана ${car.name} за ${fmtRub(finalPrice)} (${profit >= 0 ? '+' : ''}${fmtRub(profit)})`);
+  playBeep(true);
+  showToast(`Продана ${car.name} · ${profit >= 0 ? '+' : ''}${fmtRub(profit)}`);
   renderGarage();
 }
 
-// ================= МЕССЕНДЖЕР И ПОДДЕРЖКА =================
-const DIALOGS_KEY = 'carFlipperDialogs';
+// ================= СООБЩЕНИЯ (только покупатели и поддержка, без рекламы) =================
 let dialogs = [];
-try { const d = safeGet(DIALOGS_KEY); if (d) dialogs = JSON.parse(d); } catch(e) {}
+try { const d = safeGet('carFlipperDialogs'); if (d) dialogs = JSON.parse(d); } catch (e) {}
 let currentDialogId = null;
 
-function saveDialogs() { safeSet(DIALOGS_KEY, JSON.stringify(dialogs)); }
+function saveDialogs() { safeSet('carFlipperDialogs', JSON.stringify(dialogs)); }
 function findDialog(id) { return dialogs.find(d => d.id === id); }
-function timeOf(t) { return new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function timeOf(t) { return new Date(t).toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' }); }
 
 function updateBadge() {
-  let n = dialogs.reduce((sum, d) => sum + d.unread, 0);
+  const n = dialogs.reduce((sum, d) => sum + d.unread, 0);
   const badge = document.getElementById('msgBadge');
-  if (badge) {
-    badge.textContent = n > 99 ? '99+' : n;
-    badge.style.display = n ? 'flex' : 'none';
-  }
+  badge.textContent = n > 99 ? '99+' : n;
+  badge.style.display = n ? 'flex' : 'none';
 }
 
 function addDialogMessage(dialogId, name, avatar, msg, notify = false) {
   let d = findDialog(dialogId);
   if (!d) { d = { id: dialogId, name, avatar, unread: 0, messages: [] }; dialogs.unshift(d); }
-  msg.t = Date.now(); d.messages.push(msg);
+  msg.t = Date.now();
+  d.messages.push(msg);
+  dialogs = [d, ...dialogs.filter(x => x !== d)];
   if (msg.from === 'them' && currentDialogId !== dialogId) d.unread++;
   saveDialogs(); updateBadge();
   if (document.getElementById('screen-messages').classList.contains('active')) renderDialogs();
@@ -1263,113 +1409,65 @@ function addDialogMessage(dialogId, name, avatar, msg, notify = false) {
 
 function renderDialogs() {
   const box = document.getElementById('dialogList');
-  if (dialogs.length === 0) return box.innerHTML = '<div style="text-align:center; color:var(--muted); margin-top:30px;">Нет сообщений</div>';
+  if (dialogs.length === 0) { box.innerHTML = '<div class="center-muted">Нет сообщений</div>'; return; }
   box.innerHTML = dialogs.map(d => {
     const last = d.messages[d.messages.length - 1];
     return `<div class="dialog-item" onclick="openDialog('${d.id}')">
       <div class="dialog-avatar">${d.avatar}</div>
-      <div class="dialog-info">
-        <div class="dialog-name">${escHtml(d.name)}</div>
-        <div class="dialog-preview">${last ? (last.from === 'me' ? 'Вы: ' : '') + escHtml(last.text) : ''}</div>
-      </div>
-      <div class="dialog-meta">
-        <small>${last ? timeOf(last.t) : ''}</small>
+      <div class="dialog-info"><div class="dialog-name">${escHtml(d.name)}</div>
+        <div class="dialog-preview">${last ? (last.from === 'me' ? 'Вы: ' : '') + escHtml(last.text) : ''}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <small class="muted">${last ? timeOf(last.t) : ''}</small>
         ${d.unread ? `<span class="unread">${d.unread}</span>` : ''}
-      </div>
-    </div>`;
+      </div></div>`;
   }).join('');
 }
 
 function openDialog(id) {
-  const d = findDialog(id); if (!d) return;
+  const d = findDialog(id);
+  if (!d) return;
   currentDialogId = id; d.unread = 0; saveDialogs(); updateBadge();
   document.getElementById('threadTitle').textContent = d.name;
-  openScreen('thread'); renderThread();
+  openScreen('thread');
 }
 
 function renderThread() {
-  const d = findDialog(currentDialogId); if (!d) return;
-  document.getElementById('threadMessages').innerHTML = d.messages.map(m => `
-    <div class="msg ${m.from === 'me' ? 'me' : 'them'}">
-      <div class="msg-text">${escHtml(m.text)}</div>
-      <div class="msg-time">${timeOf(m.t)}</div>
-    </div>`).join('');
-  document.getElementById('threadMessages').scrollTop = document.getElementById('threadMessages').scrollHeight;
+  updateDeclineBar();
+  const d = findDialog(currentDialogId);
+  if (!d) return;
+  const box = document.getElementById('threadMessages');
+  box.innerHTML = d.messages.map(m => `<div class="msg ${m.from === 'me' ? 'me' : 'them'}"><div>${escHtml(m.text)}</div><small class="muted">${timeOf(m.t)}</small></div>`).join('');
+  if (typing.has(d.id)) box.innerHTML += '<div class="msg them"><div class="muted">печатает…</div></div>';
+  box.scrollTop = box.scrollHeight;
 }
 
 function sendReply() {
-  try {
-    const input = document.getElementById('replyInput');
-    if (!input) return;
-    const text = (input.value || '').trim();
-    if (!text) return;
-    if (!currentDialogId) return showToast('Чат не выбран');
-    input.value = '';
-    const d = findDialog(currentDialogId);
-    if (!d) return showToast('Диалог не найден');
-
-    if (d.id === 'support') {
-      playerSupportMessage(text);
-      renderThread();
-      return;
-    }
-
-    addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text }, false);
-    renderThread();
-
-    // умный ответ NPC
-    const lower = text.toLowerCase();
-    let reply;
-    if (lower.match(/цена|сколько|руб|₽|прода/)) {
-      reply = pickRandom(['Могу обсудить цену.', 'Какой бюджет?', 'Давайте к цифрам.']);
-    } else if (lower.match(/гараж|машин|авто/)) {
-      reply = pickRandom(['Покажите что есть в гараже.', 'Интересно, пришлите варианты.', 'Смотрю рынок сейчас.']);
-    } else if (lower.match(/привет|здравст|добр/)) {
-      reply = pickRandom(['Привет!', 'Здравствуйте!', 'Добрый день.']);
-    } else {
-      reply = pickRandom(['Понял.', 'Ок, напишите ещё.', 'Хорошо.', 'Спасибо, учту.', 'Можем созвониться.']);
-    }
-    setTimeout(() => {
-      addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: reply }, true);
-      if (currentDialogId === d.id) renderThread();
-    }, 900 + Math.random() * 1200);
-  } catch (e) {
-    console.error(e);
-    showToast('Ошибка отправки');
-  }
+  const input = document.getElementById('replyInput');
+  const text = (input.value || '').trim();
+  if (!text || !currentDialogId) return;
+  input.value = '';
+  const d = findDialog(currentDialogId);
+  if (!d) return;
+  addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text });
+  renderThread();
+  if (d.id.startsWith('lst_')) return handleBuyerReply(text, d.id);
+  if (d.id === 'support') return;
+  setTimeout(() => {
+    addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: pickRandom(['Понял.', 'Ок, напишите ещё.', 'Хорошо.', 'Можем созвониться.']) }, true);
+  }, 900 + Math.random() * 1200);
 }
 
 function initMessenger() {
   if (!findDialog('support')) {
-    addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text: 'Добро пожаловать! Здесь будут сообщения от покупателей.' }, false);
+    addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text: 'Добро пожаловать! Здесь будут сообщения от покупателей.' });
   }
   updateBadge();
-  setInterval(maybeIncomingMessage, 55000);
-  setTimeout(maybeIncomingMessage, 15000);
-}
-function maybeIncomingMessage() {
-  try {
-    if (!state) return;
-    const inv = state.inventory || [];
-    const roll = Math.random();
-    if (inv.length > 0 && roll < 0.55) {
-      const car = pickRandom(inv);
-      const offer = Math.floor((car.price || 100000) * (0.82 + Math.random() * 0.22));
-      const name = pickRandom(['Артём','Вика','Дмитрий','Настя','Кирилл','Олег','Юля','Максим']);
-      addDialogMessage('buyer_' + Date.now(), name, '👤', { from: 'them', text: 'Здравствуйте! Интересует ваш ' + car.name + '. Могу ' + fmtRub(offer) + '. Ответите?' }, true);
-    } else if (roll < 0.8) {
-      const name = pickRandom(['Ирина','Павел','Елена','Сергей']);
-      const tips = ['Сейчас хорошо уходят кроссоверы.','Ищу машину до 800 000 ₽.','Если есть что продать — напишите.','Готов смотреть авто сегодня.'];
-      addDialogMessage('mkt_' + Date.now(), name, '💬', { from: 'them', text: pickRandom(tips) }, true);
-    } else {
-      addDialogMessage('support', 'Поддержка', '🛎️', { from: 'them', text: pickRandom(['Не забывайте ежедневный бонус в Банке.','Ремонт повышает цену продажи.','Выше репутация — легче торг.']) }, true);
-    }
-  } catch(e) {}
 }
 
 function showBanner(title, body) {
+  playMsgSound();
   const el = document.createElement('div');
-  el.style.cssText = "position:fixed; top:20px; left:12px; right:12px; background:rgba(40,40,46,.96); border-radius:16px; padding:12px 14px; display:flex; gap:12px; z-index:500; box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:14px; align-items:center; color:#fff; transition:opacity 0.3s;";
+  el.style.cssText = 'position:fixed; top:20px; left:12px; right:12px; background:rgba(40,40,46,.96); border-radius:16px; padding:12px 14px; display:flex; gap:12px; z-index:500; font-size:14px; align-items:center; transition:opacity .3s;';
   el.innerHTML = `<span style="font-size:20px;">💬</span><div><b>${escHtml(title)}</b><br><span style="color:#aaa;font-size:12px;">${escHtml(body)}</span></div>`;
   el.onclick = () => { el.remove(); openScreen('messages'); };
   document.body.appendChild(el);
@@ -1377,351 +1475,439 @@ function showBanner(title, body) {
   setTimeout(() => el.remove(), 4000);
 }
 
-// ================= ПОДДЕРЖКА =================
-const SUPPORT_KEY = 'carFlipperSupport';
-let supportTickets = [];
-let currentTicketId = null;
-try { const s = safeGet(SUPPORT_KEY); if (s) supportTickets = JSON.parse(s); } catch(e) {}
-
-function saveSupport() { safeSet(SUPPORT_KEY, JSON.stringify(supportTickets)); }
-
-function playerSupportMessage(text) {
-  let t = supportTickets.find(x => x.playerId === MY_ID && x.status !== 'closed');
-  if (!t) {
-    t = { id: 't' + Date.now(), playerId: MY_ID, status: 'open', messages: [] };
-    supportTickets.unshift(t);
-  }
-  t.messages.push({ from: 'player', text, t: Date.now() });
-  t.status = 'open';
-  saveSupport();
-  addDialogMessage('support', 'Поддержка', '🛎️', { from: 'me', text }, false);
-  updateBadge();
-}
-
-// ================= НАСТРОЙКИ =================
-
-
-
-function showMyId() { document.getElementById('widgetId').textContent = 'ID: ' + MY_ID; const s = document.getElementById('settingsMyId'); if (s) s.textContent = MY_ID; }
-function changeBg(input) {
-  const file = input.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    state.customBg = e.target.result; saveState();
-    document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`; showToast("Обои установлены");
-  };
-  reader.readAsDataURL(file);
-}
-function resetBg() { state.customBg = null; saveState(); document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)'; showToast("Обои сброшены"); }
-function toggleSound() { state.soundOn = !state.soundOn; saveState(); updateSoundUI(); }
-function updateSoundUI() { document.getElementById('soundToggle').classList.toggle('on', state.soundOn); }
-
-function resetGame() {
-  showSheet("Сброс игры", "Начать игру с нуля? Весь прогресс удалится.", () => {
-    state.balance = 50000; state.inventory = []; state.earned = 0; state.spent = 0; state.customBg = null;
-    state.loan = 0;
-    saveState();
-    try { document.getElementById('desktopBg').style.backgroundImage = 'linear-gradient(180deg, #111 0%, #000 100%)'; } catch(e) {}
-    updateBankUI(); showToast("Игра начата с нуля!"); closeScreen();
-  });
-}
-
-
+// ================= НАСТРОЙКИ, ОКНА, ЗВУК =================
 function showSheet(title, text, onOk) {
+  document.getElementById('sheetTitle').textContent = title;
+  document.getElementById('sheetText').textContent = text;
+  document.getElementById('sheetText').style.whiteSpace = 'pre-line';
   const ov = document.getElementById('sheetOverlay');
-  if (!ov) { if (confirm(text)) onOk && onOk(); return; }
-  document.getElementById('sheetTitle').textContent = title || 'Подтвердите действие';
-  document.getElementById('sheetText').textContent = text || '';
   ov.classList.add('show');
-  const ok = document.getElementById('sheetOk');
-  const cancel = document.getElementById('sheetCancel');
   const close = () => ov.classList.remove('show');
-  ok.onclick = () => { close(); if (onOk) onOk(); };
-  cancel.onclick = close;
-  ov.onclick = (e) => { if (e.target === ov) close(); };
+  document.getElementById('sheetOk').onclick = () => { close(); if (onOk) onOk(); };
+  document.getElementById('sheetCancel').onclick = close;
 }
 
 function showToast(msg) {
-  try {
-    document.querySelectorAll('.toast').forEach(t => t.remove());
-    const t = document.createElement('div');
-    t.className = 'toast';
-    t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(() => { try { t.remove(); } catch(e){} }, 3200);
-  } catch(e) { console.log(msg); }
-}
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-function installPWA() {
-  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-  else showToast("Откройте в Chrome/Safari и добавьте на экран");
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
 }
 
-// ================= СТАРТ =================
-
-// ========== НОВЫЕ ФУНКЦИИ ==========
+let audioCtx = null;
+function tone(freq, start, dur, type = 'sine', vol = 0.12) {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  o.connect(g); g.connect(audioCtx.destination);
+  const t = audioCtx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function ensureAudio() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+// Успех (сделка, покупка, бонус): восходящий аккорд
 function playBeep(ok) {
   if (!state || !state.soundOn) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.frequency.value = ok ? 880 : 220;
-    g.gain.value = 0.08;
-    o.start();
-    setTimeout(() => { o.stop(); ctx.close(); }, ok ? 120 : 200);
-  } catch(e) {}
+    ensureAudio();
+    if (ok) { tone(1046.5, 0, 0.25); tone(1318.5, 0.12, 0.35); }
+    else { tone(196, 0, 0.3, 'triangle', 0.1); tone(165, 0.18, 0.4, 'triangle', 0.1); }
+  } catch (e) {}
 }
-
-function takeLoan() {
-  if ((state.loan || 0) > 0) return showToast('Сначала погасите кредит: ' + fmtRub(state.loan));
-  const maxLoan = 100000 + (state.level || 1) * 50000;
-  const amount = Math.min(maxLoan, 300000);
-  showSheet('Кредит', 'Взять ' + fmtRub(amount) + '? Вернуть нужно ' + fmtRub(Math.floor(amount * 1.12)), () => {
-    state.balance += amount;
-    state.loan = Math.floor(amount * 1.12);
-    if (!state.loan) state.loan = Math.floor(amount * 1.12);
-    saveState(); updateBankUI();
-    showToast('Кредит получен: +' + fmtRub(amount));
-    addLog(MY_ID, 'Кредит +' + amount);
-    playBeep(true);
-  });
-}
-
-function repayLoan() {
-  const loan = state.loan || 0;
-  if (loan <= 0) return showToast('Кредита нет');
-  if (state.balance < loan) return showToast('Не хватает: нужно ' + fmtRub(loan));
-  state.balance -= loan;
-  state.loan = 0;
-  state.reputation = Math.min(100, (state.reputation || 50) + 3);
-  saveState(); updateBankUI();
-  showToast('Кредит погашен. Репутация +3');
-  addLog(MY_ID, 'Кредит погашен');
-  playBeep(true);
-}
-
-function insureCar(index) {
-  const car = state.inventory[index];
-  if (!car) return;
-  const key = car.id + '_' + (car.boughtAt || index);
-  if (state.insured && state.insured[key]) return showToast('Уже застрахована');
-  const cost = Math.floor((car.price || 100000) * 0.05);
-  if (state.balance < cost) return showToast('Нужно ' + fmtRub(cost));
-  state.balance -= cost;
-  if (!state.insured) state.insured = {};
-  state.insured[key] = true;
-  saveState(); updateBankUI(); renderGarage();
-  showToast('Страховка оформлена (−' + fmtRub(cost) + ')');
-}
-
-function spinLucky() {
-  const now = Date.now();
-  if (now - (state.lastSpin || 0) < 6 * 3600 * 1000) {
-    const h = Math.ceil((6 * 3600 * 1000 - (now - state.lastSpin)) / 3600000);
-    return showToast('Колесо через ~' + h + ' ч.');
-  }
-  const prizes = [
-    { t: 'Джекпот!', v: 100000 },
-    { t: 'Крупный бонус', v: 40000 },
-    { t: 'Бонус', v: 15000 },
-    { t: 'Мелочь', v: 5000 },
-    { t: 'XP', xp: 50 },
-    { t: 'Репутация +5', rep: 5 },
-    { t: 'Пусто', v: 0 }
-  ];
-  const p = prizes[Math.floor(Math.random() * prizes.length)];
-  state.lastSpin = now;
-  let msg = '🎰 ' + p.t;
-  if (p.v) { state.balance += p.v; msg += ' +' + fmtRub(p.v); }
-  if (p.xp) { addXP(p.xp); msg += ' +' + p.xp + ' XP'; }
-  if (p.rep) { state.reputation = Math.min(100, (state.reputation || 50) + p.rep); msg += ' репутация'; }
-  saveState(); updateBankUI();
-  showToast(msg);
-  playBeep(!!(p.v || p.xp || p.rep));
-}
-
-function usePromoCode() {
-  const code = (prompt('Промокод:') || '').trim().toUpperCase();
-  if (!code) return;
-  if (!state.promoUsed) state.promoUsed = [];
-  if (state.promoUsed.includes(code)) return showToast('Уже использован');
-  const codes = {
-    'ПЕРЕКУП': 25000,
-    'СТАРТ': 15000,
-    'VIP2026': 50000,
-    'АВТО': 10000
-  };
-  if (!codes[code]) return showToast('Неверный промокод');
-  state.promoUsed.push(code);
-  state.balance += codes[code];
-  saveState(); updateBankUI();
-  showToast('Промокод активирован: +' + fmtRub(codes[code]));
-  playBeep(true);
-}
-
-function searchCars() {
-  const q = (prompt('Поиск по названию:') || '').trim().toLowerCase();
-  if (!q) { sortedCarsCache = [...carsData]; renderCars(true); return; }
-  sortedCarsCache = carsData.filter(c => (c.name || '').toLowerCase().includes(q));
-  state.displayedCars = 30;
-  renderCars(true);
-  showToast('Найдено: ' + sortedCarsCache.length);
-}
-
-function sortGarage(by) {
-  if (!state.inventory) return;
-  if (by === 'price') state.inventory.sort((a,b) => (b.price||0) - (a.price||0));
-  else if (by === 'cond') state.inventory.sort((a,b) => getCarCondition(b) - getCarCondition(a));
-  else if (by === 'year') state.inventory.sort((a,b) => (b.year||0) - (a.year||0));
-  renderGarage();
-}
-
-function getHotDeals() {
-  // детерминированные "горячие" машины от seed
-  const seed = state.hotSeed || 1;
-  const deals = [];
-  for (let i = 0; i < 8; i++) {
-    const idx = Math.abs(Math.sin(seed + i * 97)) * carsData.length | 0;
-    const car = { ...carsData[idx] };
-    car.hotPrice = Math.floor(car.price * (0.7 + (i % 3) * 0.05));
-    car.isHot = true;
-    deals.push(car);
-  }
-  return deals;
-}
-
-function showHotDeals() {
-  const list = document.getElementById('carList');
-  if (!list) return;
-  window._hotDeals = getHotDeals();
-  list.innerHTML = '<div style="font-size:13px;color:var(--red);margin-bottom:8px;">🔥 Горячие предложения (−20–30%)</div>' +
-    window._hotDeals.map(function(car, i) {
-      return '<div class="car-item" onclick="showHotCar(' + i + ')">' +
-        '<img src="' + car.img + '" class="car-img" loading="lazy">' +
-        '<div class="car-info"><h3>' + escHtml(car.name) + '</h3>' +
-        '<p>' + car.year + ' г. · <span style="color:var(--red)">HOT</span></p>' +
-        '<div class="car-price"><s style="color:var(--muted);font-size:13px">' + fmtRub(car.price) + '</s> ' + fmtRub(car.hotPrice) + '</div></div></div>';
-    }).join('');
-}
-function showHotCar(i) {
-  const car = (window._hotDeals || [])[i];
-  if (!car) return;
-  const c = Object.assign({}, car, { price: car.hotPrice || car.price });
-  showCarDetails(c, 'buy');
-}
-
-function showHotCar(car) {
-  car.price = car.hotPrice || car.price;
-  showCarDetails(car, 'buy');
-}
-
-function marketEvent() {
-  // лёгкий сдвиг "рынка" — меняем hotSeed
-  state.hotSeed = Date.now();
-  saveState();
-  showToast('📈 Рынок обновился! Новые горячие предложения');
-}
-
-function addCarNote(index) {
-  const car = state.inventory[index];
-  if (!car) return;
-  const key = String(car.id) + '_' + (car.boughtAt || index);
-  const prev = (state.notes && state.notes[key]) || '';
-  const note = prompt('Заметка к машине:', prev);
-  if (note === null) return;
-  if (!state.notes) state.notes = {};
-  state.notes[key] = note.slice(0, 120);
-  saveState();
-  showToast('Заметка сохранена');
-}
-
-
-
-function sellAllJunk() {
-  // продать все машины с состоянием < 50 по быстрой цене
-  const inv = state.inventory || [];
-  const junk = [];
-  inv.forEach((c, i) => { if (getCarCondition(c) < 50) junk.push(i); });
-  if (junk.length === 0) return showToast('Нет машин в плохом состоянии');
-  showSheet('Продать хлам', 'Продать ' + junk.length + ' авто в плохом состоянии?', () => {
-  let total = 0;
-  // с конца чтобы индексы не съезжали
-  junk.sort((a,b) => b - a).forEach(i => {
-    const car = state.inventory[i];
-    const price = Math.floor(marketAvg(car) * 0.75);
-    total += price;
-    state.balance += price;
-    state.earned += price;
-    state.inventory.splice(i, 1);
-  });
-  saveState(); updateBankUI(); renderGarage();
-  showToast('Продано хлам: +' + fmtRub(total));
-  playBeep(true);
-  });
-}
-
-function collectPassive() {
-  // пассивный доход за простой машин в гараже (раз в сессию)
-  if (state._passiveClaimed) return showToast('Уже собрано в этой сессии');
-  const inv = state.inventory || [];
-  if (inv.length === 0) return showToast('Гараж пуст');
-  let income = 0;
-  inv.forEach(c => { income += Math.floor((c.price || 0) * 0.005); });
-  income = Math.max(500, Math.min(income, 50000));
-  state.balance += income;
-  state._passiveClaimed = true;
-  saveState(); updateBankUI();
-  showToast('Пассивный доход: +' + fmtRub(income));
-  playBeep(true);
-}
-
-function randomEvent() {
-  const events = [
-    { msg: 'На рынке ажиотаж! Горячие цены выгоднее.', fn: () => { state.hotSeed = Date.now(); } },
-    { msg: 'Вам вернули переплату по налогам.', fn: () => { state.balance += 12000; } },
-    { msg: 'Репутация выросла после честной сделки.', fn: () => { state.reputation = Math.min(100, (state.reputation||50)+4); } },
-    { msg: 'Мелкий штраф за стоянку.', fn: () => { state.balance = Math.max(0, state.balance - 3000); } },
-    { msg: 'Бонус от партнёров автосалона.', fn: () => { state.balance += 8000; addXP(10); } }
-  ];
-  const e = events[Math.floor(Math.random() * events.length)];
-  e.fn();
-  saveState(); updateBankUI();
-  showToast('📰 ' + e.msg);
-}
-
-function showLeaderboard() {
-  // локальный "топ" на основе allPlayers
-  const rows = Object.keys(allPlayers).map(id => {
-    const p = allPlayers[id];
-    return { id, bal: Number(p.balance)||0, deals: p.totalDeals||0, lvl: p.level||1 };
-  }).sort((a,b) => b.bal - a.bal).slice(0, 8);
-  if (rows.length === 0) return showToast('Пока нет данных');
-  const text = rows.map((r,i) => (i+1) + '. ID ' + r.id + ' — ' + r.bal.toLocaleString('ru-RU') + ' ₽ (ур.' + r.lvl + ')').join('\\n');
-  alert('🏆 Локальный топ\\n\\n' + text);
-}
-
-function toggleCompactCars() {
-  document.body.classList.toggle('compact-cars');
-  showToast(document.body.classList.contains('compact-cars') ? 'Компактный список' : 'Обычный список');
-}
-
-(function initGame() {
+// Новое сообщение: тихий мягкий «дин-дон»
+function playMsgSound() {
+  if (!state || !state.soundOn) return;
   try {
-    loadState();
-    updateBankUI();
-    if (typeof updateSoundUI === 'function') updateSoundUI();
-    if (typeof initMessenger === 'function') initMessenger();
-    showMyId();
-    updateTime();
-    setInterval(updateTime, 30000);
-  } catch(e) {
-    console.error('Init error', e);
-    showToast('Ошибка загрузки: ' + (e.message || e));
+    ensureAudio();
+    tone(880, 0, 0.3, 'sine', 0.08);
+    tone(1320, 0.1, 0.4, 'sine', 0.06);
+  } catch (e) {}
+}
+
+function updateSoundUI() { document.getElementById('soundToggle').classList.toggle('on', state.soundOn); }
+function toggleSound() { state.soundOn = !state.soundOn; saveState(); updateSoundUI(); }
+
+function resetGame() {
+  showSheet('Сброс игры', 'Начать игру с нуля? Весь прогресс удалится.', () => {
+    const fresh = freshPlayer(MY_ID);
+    allPlayers[MY_ID] = fresh;
+    state = fresh;
+    saveState();
+    document.getElementById('desktopBg').style.backgroundImage = '';
+    updateBankUI(); updateSoundUI();
+    showToast('Игра начата с нуля!');
+    closeScreen();
+  });
+}
+
+function changeBg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.customBg = e.target.result; saveState();
+    document.getElementById('desktopBg').style.backgroundImage = `url(${state.customBg})`;
+    showToast('Обои установлены');
+  };
+  reader.readAsDataURL(file);
+}
+
+
+// ================= ОБЪЯВЛЕНИЯ: ПРОДАЖА ЧЕРЕЗ АВТОСАЛОН =================
+const BUYER_NAMES = [['Алексей', '🧑'], ['Марина', '👩'], ['Артём', '🧔'], ['Вика', '👩‍🦰'], ['Дмитрий', '👨'], ['Настя', '👩‍🦱'], ['Кирилл', '🧑‍🦱'], ['Олег', '👨‍🦳']];
+
+function openerText(l) {
+  const n = l.car.name, p = fmtRub(l.price);
+  if (state.matMode && l.price > l.budget * 2 && Math.random() < 0.5) return pickRandom(MAT_OPEN)(p);
+  return pickRandom([
+    `Добрый день, интересует ${n}. Ваша цена ${p}? Можно чуть ниже?`,
+    `Здравствуйте! Видел ваше объявление: ${n}. Торг уместен?`,
+    `Привет, ${n} ещё продаётся? Пишите вашу последнюю цену.`,
+  ]);
+}
+
+function refreshSalon() {
+  if (document.getElementById('screen-cars').classList.contains('active')) applyDealer();
+}
+
+function myListingsHtml() {
+  if (!state.listings.length) return '';
+  return '<div class="section-title">Ваши объявления</div>' + state.listings.map(l => `
+    <div class="car-item" onclick="openListingDetails('${l.id}')">
+      <img src="${carImg(l.car)}" class="car-img" loading="lazy">
+      <div class="car-info"><h3>${escHtml(l.car.name)}</h3>
+      <p>${l.car.year} г. · ${l.car.hp} л.с. · Ваше объявление (ID ${MY_ID})</p>
+      <div class="car-price">${fmtRub(l.price)}</div></div></div>`).join('');
+}
+
+function listCar(price) {
+  const index = currentDetailIndex;
+  const car = state.inventory[index];
+  if (!car) return showToast('Машина не найдена');
+  state.inventory.splice(index, 1);
+  const [buyerName, buyerAvatar] = pickRandom(BUYER_NAMES);
+  const now = Date.now();
+  state.listings.push({
+    id: 'L' + now + rnd(1000), car, price, listedAt: now,
+    contactAt: now + randInt(ECON.buyerMsgMinMs, ECON.buyerMsgMaxMs),
+    contacted: false, status: 'active',
+    budget: rollBudget(),
+    buyerName, buyerAvatar,
+  });
+  saveState(); updateBankUI(); renderGarage(); refreshSalon();
+  addLog(MY_ID, `Выставлена ${car.name} за ${fmtRub(price)}`);
+  showToast(`Объявление в автосалоне: ${car.name} за ${fmtRub(price)}`);
+}
+
+function processListings() {
+  const now = Date.now();
+  let changed = false;
+  state.listings.forEach(l => {
+    if (!l.contacted && now >= l.contactAt) {
+      l.contacted = true; changed = true;
+      addDialogMessage(dk(l), `${l.buyerName} · ${l.car.name}`, l.buyerAvatar, { from: 'them', text: openerText(l) }, true);
+    }
+  });
+  if (changed) saveState();
+}
+
+function openListingDetails(id) {
+  const l = state.listings.find(x => x.id === id);
+  if (!l) return;
+  currentDetailCar = l.car; currentDetailIndex = -1;
+  document.getElementById('detailImg').src = carImg(l.car);
+  document.getElementById('detailName').textContent = l.car.name;
+  document.getElementById('detailPrice').textContent = 'Ваша цена ' + fmtRub(l.price);
+  document.getElementById('detailSpecs').innerHTML = specsHtml(l.car) + partsHtml(l.car);
+  document.getElementById('detailActions').innerHTML = `
+    <button class="btn" onclick="openListingChat('${l.id}')">💬 Сообщения</button>
+    <button class="btn secondary" onclick="editListingPrice('${l.id}')">✏️ Изменить цену</button>
+    <button class="btn secondary" onclick="withdrawListing('${l.id}')">Снять с продажи</button>
+    <button class="btn danger" onclick="closeDetailModal()">Закрыть</button>`;
+  document.getElementById('carDetailOverlay').classList.add('show');
+}
+
+function openListingChat(id) {
+  closeDetailModal();
+  const l = state.listings.find(x => x.id === id);
+  if (!l || !findDialog(dk(l))) return showToast('Покупатель ещё не писал, подождите немного');
+  openDialog(dk(l));
+}
+
+function editListingPrice(id) {
+  const l = state.listings.find(x => x.id === id);
+  if (!l) return;
+  askText('Новая цена объявления', fmtNum(l.price), raw => {
+    const v = parseOffer(raw);
+    if (!v || v < 1000) return showToast('Некорректная цена');
+    l.price = v;
+    saveState(); closeDetailModal(); refreshSalon();
+    showToast(`Цена обновлена: ${fmtRub(v)}`);
+  });
+}
+
+function withdrawListing(id) {
+  const i = state.listings.findIndex(x => x.id === id);
+  if (i < 0) return;
+  if (state.inventory.length >= state.garageLimit) return showToast('В гараже нет места');
+  const [l] = state.listings.splice(i, 1);
+  state.inventory.push(l.car);
+  closeDetailModal();
+  saveState(); renderGarage(); refreshSalon();
+  showToast(`${l.car.name} снята с продажи`);
+}
+
+function completeListingSale(id, price) {
+  const i = state.listings.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const [l] = state.listings.splice(i, 1);
+  const profit = price - l.car.price;
+  state.balance += price; state.earned += price;
+  state.totalDeals += 1;
+  if (profit > state.bestDeal) state.bestDeal = profit;
+  addXP(ECON.xpSell + Math.min(100, Math.floor(Math.max(0, profit) / 100000)));
+  unlockAchievement('first_sell');
+  if (state.totalDeals >= 10) unlockAchievement('dealer');
+  if (state.balance >= 1000000) unlockAchievement('rich');
+  saveState(); updateBankUI(); refreshSalon();
+  addLog(MY_ID, `Продана ${l.car.name} за ${fmtRub(price)} (${profit >= 0 ? '+' : ''}${fmtRub(profit)})`);
+  playBeep(true);
+  showToast(`Продана ${l.car.name} · ${profit >= 0 ? '+' : ''}${fmtRub(profit)}`);
+}
+
+function parseOffer(text) {
+  const t = text.toLowerCase().replace(/\s+/g, '');
+  const m = t.match(/(\d+(?:[.,]\d+)?)(кк|м|m|к|k)?/);
+  if (!m) return null;
+  let n = parseFloat(m[1].replace(',', '.'));
+  if (m[2] === 'к' || m[2] === 'k') n *= 1000;
+  else if (m[2] === 'кк' || m[2] === 'м' || m[2] === 'm') n *= 1000000;
+  return Math.round(n);
+}
+
+const typing = new Set();
+function setTyping(id, on) {
+  if (on) typing.add(id); else typing.delete(id);
+  if (currentDialogId === id && document.getElementById('screen-thread').classList.contains('active')) renderThread();
+}
+
+// Ключ диалога покупателя: меняется, когда покупатель ушёл и пришёл следующий
+function dk(l) { return 'lst_' + l.id + (l.round ? '_' + l.round : ''); }
+
+const MAT_REFUSE = [
+  (b, o) => `Да вы охренели?! ${fmtRub(o)} за это? Блин.`,
+  () => `Нахрен мне такая цена.`,
+  () => `Хрен я это возьму, это же грабёж!`,
+  () => `Сука, дорого!`,
+  () => `Иди ты нахрен с такой ценой.`,
+];
+const MAT_OPEN = [
+  p => `Вы охренели с ценой ${p}?! Блин, это грабёж.`,
+  p => `${p}? Да вы хрен знает что просите.`,
+];
+const MAT_BYE = ['Да пошли вы нахрен!', 'Охренеть, с вами разговаривать. Пока.', 'Блин, ну и цены у вас. Всё, я ушёл.'];
+
+function refuseLine(l, offer) {
+  const hard = offer > l.budget * 2;
+  if (state.matMode && Math.random() < (hard ? 0.8 : 0.5)) return `${pickRandom(MAT_REFUSE)(l.budget, offer)} У меня максимум ${fmtRub(l.budget)}.`;
+  return `Не потяну ${fmtRub(offer)}. У меня максимум ${fmtRub(l.budget)}.`;
+}
+
+// Покупатель отвечает на ваше сообщение: соглашается, только если цена не выше его бюджета
+function handleBuyerReply(text, dialogId) {
+  const d = findDialog(dialogId);
+  const l = state.listings.find(x => dk(x) === dialogId);
+  if (!d || !l) return;
+  const reply = (t) => {
+    setTyping(dialogId, true);
+    setTimeout(() => { setTyping(dialogId, false); addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: t }, true); }, 900 + Math.random() * 800);
+  };
+  let offer = parseOffer(text);
+  if (offer === null) {
+    if (/нет|нельзя/i.test(text)) return reply('Тогда какая цена вас устроит?');
+    if (!/беру|давайте|соглас|договор|^ок|^да/i.test(text)) return reply('Какая цена вас устроит?');
+    offer = l.price;
   }
-})();
+  if (offer < 1000) return reply('Слишком низкая цена.');
+  if (offer > l.budget) return reply(refuseLine(l, offer));
+  setTimeout(() => {
+    addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: `Договорились за ${fmtRub(offer)}. Сделка завершена.` });
+    completeListingSale(l.id, offer);
+  }, 900);
+}
+
+// Кнопка «Отказать»: покупатель уходит, на объявление приходит следующий через 10 сек
+function declineBuyer() {
+  const d = findDialog(currentDialogId);
+  const l = d && state.listings.find(x => dk(x) === d.id);
+  if (!l) return;
+  addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text: 'Отказать' });
+  addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: state.matMode ? pickRandom(MAT_BYE) : 'Ладно, до свидания.' });
+  l.round = (l.round || 0) + 1;
+  const [name, avatar] = pickRandom(BUYER_NAMES);
+  l.buyerName = name; l.buyerAvatar = avatar;
+  l.budget = rollBudget();
+  l.contacted = false;
+  l.contactAt = Date.now() + ECON.buyerMsgMinMs;
+  saveState(); renderThread();
+  showToast('Покупатель ушёл. Следующий напишет через 10 сек');
+}
+
+function updateDeclineBar() {
+  const d = findDialog(currentDialogId);
+  const show = !!(d && d.id.startsWith('lst_') && state.listings.some(l => dk(l) === d.id));
+  document.getElementById('threadDecline').style.display = show ? 'block' : 'none';
+  const ln = d && state.listings.find(x => dk(x) === d.id);
+  document.getElementById('threadSub').textContent = ln ? `${ln.car.name} · ${fmtRub(ln.price)}` : '';
+}
+
+function updateMatUI() { document.getElementById('matToggle').classList.toggle('on', !!state.matMode); }
+function toggleMat() {
+  state.matMode = !state.matMode; saveState(); updateMatUI();
+  showToast(state.matMode ? 'Мат от покупателей включён' : 'Мат от покупателей выключен');
+}
+
+function neededHtml() {
+  const cars = [...state.inventory, ...state.listings.map(l => l.car)];
+  const need = {};
+  cars.forEach(c => brokenParts(c).forEach(k => { need[k] = (need[k] || 0) + 1; }));
+  const keys = Object.keys(need);
+  if (!keys.length) return '<div class="section-card muted">Сейчас ничего не нужно: все машины на ходу.</div>';
+  return '<div class="section-card"><div class="section-title">Сейчас нужно</div>' +
+    keys.map(k => `<span class="tag" style="margin:2px">${PART_INFO[k].n} ×${need[k]}</span>`).join('') + '</div>';
+}
+
+// ================= СОХРАНЕНИЕ КОДОМ (без системных окон) =================
+function openCodeBox(title, hint, text, readonly, okLabel, onOk) {
+  document.getElementById('codeTitle').textContent = title;
+  document.getElementById('codeHint').textContent = hint;
+  const f = document.getElementById('codeField');
+  f.value = text; f.readOnly = readonly;
+  const ok = document.getElementById('codeOk');
+  ok.textContent = okLabel;
+  ok.onclick = () => { if (onOk) onOk(f.value); };
+  document.getElementById('codeOverlay').classList.add('show');
+  setTimeout(() => { f.focus(); f.select(); }, 50);
+}
+function closeCode() { document.getElementById('codeOverlay').classList.remove('show'); }
+
+function exportSave() {
+  saveState();
+  const json = JSON.stringify({ game: 'perekup', v: 20, player: state, dialogs, log: gameLog.slice(0, 200) });
+  const code = 'PKS1:' + btoa(unescape(encodeURIComponent(json)));
+  openCodeBox('Сохранение', 'Выделите код и скопируйте его (Ctrl+C). Потом вставьте в «Загрузить сохранение».', code, true, 'Выделить всё', () => {
+    const f = document.getElementById('codeField');
+    f.focus(); f.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    showToast(ok ? 'Код скопирован' : 'Код выделен, скопируйте его вручную');
+  });
+}
+
+function openImport() {
+  openCodeBox('Загрузить сохранение', 'Вставьте код сохранения и нажмите «Загрузить». Текущий прогресс будет заменён.', '', false, 'Загрузить', code => importSaveCode(code.trim()));
+}
+
+function importSaveCode(code) {
+  try {
+    if (!code.startsWith('PKS1:')) throw new Error('bad prefix');
+    const data = JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
+    if (data.game !== 'perekup' || !data.player) throw new Error('bad file');
+    data.player.id = MY_ID;
+    allPlayers[MY_ID] = data.player;
+    state = ensurePlayer(MY_ID);
+    dialogs = Array.isArray(data.dialogs) ? data.dialogs : [];
+    if (Array.isArray(data.log)) { gameLog = data.log.concat(gameLog).slice(0, 500); safeSet('carFlipperLog', JSON.stringify(gameLog)); }
+    saveDialogs(); saveState();
+    updateBankUI(); updateSoundUI(); updateMatUI(); updateBadge(); refreshSalon(); renderGarage();
+    closeCode();
+    showToast('Сохранение загружено');
+  } catch (e) {
+    showToast('Неверный код сохранения');
+  }
+}
+
+// ================= СКАЧИВАНИЕ ИГРЫ =================
+function downloadGame() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'perekup-igra.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('Файл игры скачан');
+}
+
+// ================= ТЕКСТОВЫЙ ВВОД В ИГРЕ (вместо prompt) =================
+function askText(title, initial, cb) {
+  document.getElementById('inputTitle').textContent = title;
+  const f = document.getElementById('inputField');
+  f.value = initial || '';
+  document.getElementById('inputOverlay').classList.add('show');
+  setTimeout(() => f.focus(), 50);
+  const ok = () => { const v = f.value; closeInput(); cb(v); };
+  document.getElementById('inputOk').onclick = ok;
+  f.onkeydown = e => { if (e.key === 'Enter') ok(); };
+}
+function closeInput() { document.getElementById('inputOverlay').classList.remove('show'); }
+
+// ================= АККАУНТ, ИКОНКИ ДЕТАЛЕЙ, ПОЛОСКИ =================
+function renderAccount() {
+  document.getElementById('accId').textContent = 'ID ' + MY_ID;
+  document.getElementById('accLevel').textContent = `Уровень ${state.level} · XP ${state.xp}/${state.level * ECON.levelXpStep}`;
+  document.getElementById('accDeals').textContent = state.totalDeals;
+  document.getElementById('accBest').textContent = fmtRub(state.bestDeal);
+  document.getElementById('accRep').textContent = state.reputation;
+  document.getElementById('accGarage').textContent = state.inventory.length + '/' + state.garageLimit;
+  document.getElementById('accListings').innerHTML = state.listings.length
+    ? state.listings.map(l => `<div class="car-item" onclick="openListingDetails('${l.id}')">
+        <img src="${carImg(l.car)}" class="car-img" loading="lazy">
+        <div class="car-info"><h3>${escHtml(l.car.name)}</h3><p>${l.car.year} г. · ${l.car.hp} л.с.</p>
+        <div class="car-price">${fmtRub(l.price)}</div></div></div>`).join('')
+    : '<div class="muted">Нет активных объявлений. Выставите машину из гаража кнопкой «Продать».</div>';
+  document.getElementById('accAch').textContent = state.achievements.length ? `Получено: ${state.achievements.length}` : 'Пока ни одного';
+}
+
+function partIconSvg(k, c, size = 40) {
+  const shapes = {
+    engine: `<rect x="10" y="16" width="28" height="18" rx="3" fill="${c}"/><rect x="16" y="8" width="6" height="8" fill="${c}"/><rect x="26" y="8" width="6" height="8" fill="${c}"/><rect x="6" y="22" width="4" height="6" fill="${c}"/><rect x="38" y="22" width="4" height="6" fill="${c}"/>`,
+    transmission: `<circle cx="16" cy="24" r="9" fill="none" stroke="${c}" stroke-width="5"/><circle cx="32" cy="24" r="9" fill="none" stroke="${c}" stroke-width="5"/>`,
+    brakes: `<circle cx="24" cy="24" r="16" fill="none" stroke="${c}" stroke-width="5"/><circle cx="24" cy="24" r="5" fill="${c}"/>`,
+    suspension: `<path d="M8 36 L14 12 L22 36 L30 12 L38 36" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`,
+    electrics: `<path d="M28 4 L12 28 H23 L19 44 L36 18 H25 Z" fill="${c}"/>`,
+    body: `<path d="M6 30 L10 20 Q12 16 18 16 L30 16 Q36 16 38 20 L42 30 Z" fill="${c}"/><circle cx="14" cy="32" r="5" fill="#111" stroke="${c}" stroke-width="3"/><circle cx="34" cy="32" r="5" fill="#111" stroke="${c}" stroke-width="3"/>`,
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" style="flex-shrink:0">${shapes[k]}</svg>`;
+}
+
+function miniBars(car) {
+  return '<div class="mini">' + PART_KEYS.map(k => `<i title="${PART_INFO[k].n}" style="height:${Math.max(6, car.parts[k])}%;background:${healthColor(car.parts[k])}"></i>`).join('') + '</div>';
+}
+
+// ================= СТАРТ =================
+function initGame() {
+  carsData = Array.from({ length: CAR_COUNT }, () => makeCar());
+  loadState();
+  updateBankUI();
+  updateSoundUI();
+  updateMatUI();
+  initMessenger();
+  showMyId();
+  updateTime();
+  setInterval(updateTime, 30000);
+  setInterval(tick, 1000);
+  setInterval(breakdownTick, ECON.breakdownEveryMs);
+  saveState();
+}
+initGame();
 </script>
 </body>
 </html>
