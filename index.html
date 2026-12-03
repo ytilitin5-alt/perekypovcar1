@@ -145,6 +145,17 @@
   .tier-eco { border: 1px solid #636366; }
   .tier-std { border: 1px solid var(--blue); }
   .tier-prem { border: 1px solid #ffd60a; }
+  #threadAva svg { width: 34px; height: 34px; }
+  .icon-box.plates { background: linear-gradient(145deg, #2ec4b6, #0b6e66); }
+  .reel { position: relative; overflow: hidden; height: 120px; background: #0c0c10; border-radius: 18px; }
+  .reel-track { display: flex; align-items: center; height: 100%; will-change: transform; }
+  .reel-item { width: 150px; margin-right: 12px; flex-shrink: 0; }
+  .reel-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: var(--orange); transform: translateX(-50%); z-index: 2; box-shadow: 0 0 10px var(--orange); }
+  .plate { display: inline-block; min-width: 150px; box-sizing: border-box; background: #fff; color: #111; border: 3px solid #111; border-radius: 6px; padding: 5px 8px; text-align: center; font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
+  .plate.r-rare { border-color: #0a84ff; }
+  .plate.r-pretty { border-color: #bf5af2; }
+  .plate.r-fullblatt { border-color: #ffd60a; box-shadow: 0 0 14px rgba(255,214,10,.7); }
+  .plate.win { transform: scale(1.08); transition: transform .3s; }
 </style>
 <script>
   const manifestData = {
@@ -173,6 +184,7 @@
   <div class="app-icon" onclick="openScreen('cars')"><div class="icon-box cars">🚗</div><div class="icon-label">Автосалон</div></div>
   <div class="app-icon" onclick="openScreen('garage')"><div class="icon-box garage">🏠</div><div class="icon-label">Гараж</div></div>
   <div class="app-icon" onclick="openScreen('parts')"><div class="icon-box parts">🔧</div><div class="icon-label">Запчасти</div></div>
+  <div class="app-icon" onclick="openScreen('plates')"><div class="icon-box plates">🔢</div><div class="icon-label">Номера</div></div>
   <div class="app-icon" onclick="openScreen('account')"><div class="icon-box account">👤</div><div class="icon-label">Аккаунт</div></div>
   <div class="app-icon" onclick="openScreen('messages')"><div class="icon-box messages">💬</div><span class="badge" id="msgBadge">0</span><div class="icon-label">Сообщения</div></div>
   <div class="app-icon" onclick="openScreen('settings')"><div class="icon-box settings">⚙️</div><div class="icon-label">Настройки</div></div>
@@ -215,6 +227,19 @@
   <div class="content" id="partsShop"></div>
 </div>
 
+<div class="screen" id="screen-plates">
+  <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Номера</div><div style="width:50px"></div></div>
+  <div class="content">
+    <div class="reel"><div class="reel-track" id="reelTrack"></div><div class="reel-mark"></div></div>
+    <div id="plateResult" class="center-muted" style="margin-top:0; min-height:22px;"></div>
+    <button class="btn" id="plateBtn" style="width:100%;" onclick="spinPlate()">🎰 Крутить</button>
+    <div class="section-card"><h3 class="section-title">Шансы</h3>
+      <div class="muted" style="font-size:13px; line-height:1.6;">Обычный 70% · Редкий 20% (×1.1) · Красивый 8% (×1.3) · Фуллблатт 2% (×3)</div></div>
+    <div class="section-card"><h3 class="section-title">Мои номера</h3><div id="plateList"></div></div>
+    <div class="muted" style="font-size:12px;">Номер ставится на машину в гараже: машина → 🔢 Номер. Машина с номером стоит дороже на его коэффициент.</div>
+  </div>
+</div>
+
 <div class="screen" id="screen-account">
   <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Аккаунт</div><div style="width:50px"></div></div>
   <div class="content">
@@ -243,7 +268,7 @@
 </div>
 
 <div class="screen" id="screen-thread">
-  <div class="nav-bar"><button class="nav-btn" onclick="openScreen('messages')">Назад</button><div style="text-align:center;"><div class="nav-title" id="threadTitle">Чат</div><div class="muted" id="threadSub" style="font-size:12px;"></div></div><div style="width:50px"></div></div>
+  <div class="nav-bar"><button class="nav-btn" onclick="openScreen('messages')">Назад</button><div style="display:flex;align-items:center;gap:8px;"><span id="threadAva" style="display:flex;"></span><div style="text-align:left;"><div class="nav-title" id="threadTitle">Чат</div><div class="muted" id="threadSub" style="font-size:12px;"></div></div></div><div style="width:50px"></div></div>
   <div id="threadMessages" class="chat-messages" style="flex:1;"></div>
   <div id="threadDecline" style="display:none; padding:10px 12px 0; background:var(--card);"><button class="btn danger" style="width:100%;" onclick="declineBuyer()">Отказать</button></div>
   <div style="padding:12px; border-top:1px solid rgba(255,255,255,.08); background:var(--card); display:flex; gap:8px; align-items:center;">
@@ -375,7 +400,9 @@ const ECON = {
   xpBuy: 20, xpSell: 30, levelXpStep: 200,
   garageExpandPerSlot: 80000,
   insureRate: 0.05,
-  minDiscount: 7000,
+  plateCost: 5000,
+  minDiscount: 7000, // максимальная скидка покупателя в рублях
+  minBuyRatio: 0.6, // дилер не отдаёт машину дешевле 60% от цены
 };
 
 const PART_KEYS = ['engine', 'transmission', 'brakes', 'suspension', 'electrics', 'body'];
@@ -444,8 +471,11 @@ const MODELS = [
 function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
 function fmtPriceInput(el) { const d = el.value.replace(/\D/g, ''); el.value = d ? fmtNum(d) : ''; }
 function fmtPriceInputIfNumber(el) { if (/^[\d\s]+$/.test(el.value)) fmtPriceInput(el); }
-function rollBudget(ask) {
-  return Math.max(1000, Math.round(ask * (0.6 + Math.random() * 0.5) / 10) * 10);
+function rollBudget(ask, lo = 0.6, hi = 1.1) {
+  return Math.max(1000, Math.round(ask * (lo + Math.random() * (hi - lo)) / 10) * 10);
+}
+function avatarHtml(name, color) {
+  return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${color}"/><text x="24" y="31" text-anchor="middle" font-size="20" font-family="sans-serif" font-weight="700" fill="#fff">${escHtml(name[0])}</text></svg>`;
 }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rnd(n) { return Math.floor(Math.random() * n); }
@@ -475,32 +505,40 @@ const colors = [
 
 const imgCache = new Map();
 function carImg(car) {
-  const key = car.id + '|' + car.brand + '|' + car.model;
-  if (!imgCache.has(key)) imgCache.set(key, generateCarSVG(car.id, car.brand, car.body, car.color));
+  const plateText = car.plate ? car.plate.text : '';
+  const key = car.id + '|' + car.brand + '|' + car.model + '|' + plateText;
+  if (!imgCache.has(key)) imgCache.set(key, generateCarSVG(car.id, car.brand, car.body, car.color, plateText));
   return imgCache.get(key);
 }
 
-function generateCarSVG(id, brand, body, colorIdx) {
+function generateCarSVG(id, brand, body, colorIdx, plateText) {
   const c = colors[(colorIdx ?? id) % colors.length];
-  const type = body === 'suv' ? 'suv' : body === 'coupe' ? 'coupe' : 'sedan';
   const shapes = {
-    sedan: { body: "M 14 92 L 22 74 C 30 62, 48 58, 62 54 C 76 40, 96 38, 120 38 C 140 40, 150 52, 160 58 C 176 62, 184 68, 186 80 L 188 92 C 190 100, 186 106, 178 106 L 22 106 C 14 106, 10 100, 14 92 Z", cabin: "M 62 54 C 76 42, 96 40, 120 40 C 138 42, 148 52, 156 58 Z", pillar: 102 },
-    suv: { body: "M 16 94 L 18 60 C 20 46, 30 36, 48 34 L 142 34 C 160 36, 170 48, 176 60 L 184 92 C 186 100, 182 108, 174 108 L 26 108 C 18 108, 14 102, 16 94 Z", cabin: "M 44 58 C 48 42, 58 36, 76 36 L 136 36 C 150 37, 160 46, 166 58 Z", pillar: 104 },
-    coupe: { body: "M 12 92 L 24 78 C 36 64, 56 58, 76 56 C 92 42, 110 36, 130 38 C 146 42, 156 54, 168 62 C 180 68, 186 76, 188 84 L 190 92 C 192 100, 188 106, 180 106 L 20 106 C 12 106, 10 100, 12 92 Z", cabin: "M 66 56 C 80 42, 100 38, 124 38 C 140 40, 150 50, 160 60 Z", pillar: 110 },
+    sedan: { body: 'M 10 82 Q 10 72 22 70 L 46 66 Q 62 42 86 38 L 132 38 Q 152 40 164 64 L 180 68 Q 190 72 190 84 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 60 64 Q 74 44 92 42 L 128 42 Q 144 44 156 64 Z', door: 'M 98 66 L 98 92', head: [186, 76], tail: [12, 76] },
+    hatch: { body: 'M 10 82 Q 10 72 22 70 L 40 68 Q 50 40 72 36 L 150 34 Q 170 38 178 64 L 186 68 Q 190 72 190 84 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 48 66 Q 58 42 76 40 L 146 38 Q 162 42 170 64 Z', door: 'M 104 66 L 104 92', head: [186, 76], tail: [12, 76] },
+    suv: { body: 'M 10 86 L 10 50 Q 10 32 28 30 L 152 28 Q 172 32 180 50 L 188 58 Q 190 64 190 74 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 26 46 Q 30 36 44 36 L 148 34 Q 166 38 172 56 L 26 58 Z', door: 'M 110 60 L 110 92', head: [186, 72], tail: [12, 72] },
+    coupe: { body: 'M 10 84 Q 10 74 22 72 L 60 64 Q 84 46 112 44 Q 140 44 158 62 L 178 70 Q 190 74 190 86 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 66 66 Q 84 50 112 50 Q 138 50 150 66 Z', door: 'M 118 68 L 118 92', head: [186, 80], tail: [12, 78] },
   };
-  const s = shapes[type];
-  const wheel = (cx) => `<circle cx="${cx}" cy="106" r="19" fill="#000" opacity="0.5"/><circle cx="${cx}" cy="106" r="16" fill="#151515"/><circle cx="${cx}" cy="106" r="11" fill="#9aa0a6"/><circle cx="${cx}" cy="106" r="3" fill="#333"/>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="100%" height="100%">
-      <rect width="200" height="140" fill="#1a1d23"/>
-      <ellipse cx="100" cy="118" rx="86" ry="9" fill="#000" opacity="0.7"/>
-      <path d="${s.body}" fill="${c.body}" stroke="${c.dark}" stroke-width="1.2"/>
-      <path d="${s.cabin}" fill="#4a5a68" stroke="#000" stroke-width="1"/>
-      <line x1="${s.pillar}" y1="40" x2="${s.pillar}" y2="58" stroke="${c.dark}" stroke-width="2"/>
-      <rect x="168" y="72" width="16" height="6" rx="2" fill="#fff8d6"/>
-      <rect x="16" y="74" width="12" height="6" rx="2" fill="#e74c3c"/>
-      ${wheel(50)}${wheel(150)}
-    </svg>`);
+  const s = shapes[body] || shapes.sedan;
+  const wheel = (cx) => `<g><circle cx="${cx}" cy="98" r="16" fill="#111"/><circle cx="${cx}" cy="98" r="10" fill="#c9ced6"/><circle cx="${cx}" cy="98" r="3.5" fill="#555"/><path d="M${cx} 90 V106 M${cx - 8} 94 L${cx + 8} 102 M${cx + 8} 94 L${cx - 8} 102" stroke="#8b929c" stroke-width="1.6"/></g>`;
+  const plate = plateText ? `<rect x="72" y="84" width="56" height="13" rx="2.5" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="100" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="8.5" fill="#111">${escHtml(plateText)}</text>` : '';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="100%" height="100%">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#101216"/></linearGradient>
+      <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.body}"/><stop offset="1" stop-color="${c.dark}"/></linearGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9e0ff"/><stop offset="1" stop-color="#2c4a66"/></linearGradient>
+    </defs>
+    <rect width="200" height="120" fill="url(#bg)"/>
+    <ellipse cx="100" cy="108" rx="84" ry="7" fill="#000" opacity="0.55"/>
+    <path d="${s.body}" fill="url(#bd)" stroke="${c.dark}" stroke-width="1"/>
+    <path d="${s.glass}" fill="url(#gl)" stroke="#0b0f14" stroke-width="1"/>
+    <path d="${s.door}" stroke="${c.dark}" stroke-width="1.5" fill="none"/>
+    <rect x="${s.head[0] - 6}" y="${s.head[1] - 3}" width="10" height="6" rx="2" fill="#fff8d6"/>
+    <rect x="${s.tail[0] - 2}" y="${s.tail[1] - 3}" width="9" height="6" rx="2" fill="#e74c3c"/>
+    <rect x="12" y="92" width="178" height="4" rx="2" fill="#000" opacity="0.25"/>
+    ${wheel(50)}${wheel(150)}
+    ${plate}
+  </svg>`);
 }
 
 function engineText(fuel, hp) {
@@ -560,7 +598,7 @@ function freshPlayer(id) {
     soundOn: true, customBg: null, level: 1, xp: 0, reputation: 50, garageLimit: 5,
     lastDaily: 0, lastPassive: 0, totalDeals: 0, bestDeal: 0, achievements: [],
     loan: 0, loanDue: 0, loanNext: 0, collectedFees: 0,
-    insured: {}, lastSpin: 0, promoUsed: [], notes: {}, hotSeed: Date.now(), bag: {}, listings: [], matMode: true,
+    insured: {}, lastSpin: 0, promoUsed: [], notes: {}, hotSeed: Date.now(), bag: {}, listings: [], matMode: true, plates: [],
   };
 }
 
@@ -621,7 +659,7 @@ function getCarCondition(car) {
 function brokenParts(car) { return PART_KEYS.filter(k => car.parts[k] < ECON.brokenBelow); }
 function isBroken(car) { return brokenParts(car).length > 0; }
 function askPrice(car) { return car.hot ? car.hotPrice : car.listPrice; }
-function marketValue(car) { return Math.floor(car.listPrice * car.marketK / 1000) * 1000; }
+function marketValue(car) { return Math.floor(car.listPrice * car.marketK * (car.plate ? car.plate.mult : 1) / 1000) * 1000; }
 function sellRef(car) {
   const v = marketValue(car) * (ECON.sellFloor + (1 - ECON.sellFloor) * getCarCondition(car) / 100);
   return Math.max(1000, Math.floor(v / 1000) * 1000);
@@ -744,6 +782,7 @@ function openScreen(id) {
   if (id === 'garage') renderGarage();
   if (id === 'parts') renderParts();
   if (id === 'account') renderAccount();
+  if (id === 'plates') renderPlates();
   if (id === 'messages') renderDialogs();
   if (id === 'thread') renderThread();
 }
@@ -844,6 +883,7 @@ function showCarDetails(car, mode, index = -1) {
   } else {
     actions.innerHTML = `
       <button class="btn" onclick="openSellPriceModal()">Продать</button>
+      <button class="btn secondary" onclick="openPlatePicker(${index})">🔢 Номер</button>
       <button class="btn secondary" onclick="openRepairMenu(${index})">🔧 Ремонт</button>
       <button class="btn secondary" onclick="quickSell(${index})">⚡ Быстрая продажа</button>
       <button class="btn secondary" onclick="insureCar(${index})">🛡 Страховка от коллекторов</button>
@@ -1312,6 +1352,8 @@ function makeOffer(price) {
   if (price > state.balance) return addMessage('У вас нет столько денег!', 'sys');
   if (price > chatState.sellerPrice) return addMessage('Вы предлагаете больше, чем просят?', 'sys');
   if (price < 1000) return addMessage('Слишком низкая цена', 'sys');
+  const floor = Math.floor(chatState.ref * ECON.minBuyRatio / 1000) * 1000;
+  if (price < floor) return addMessage('Ниже ' + fmtRub(floor) + ' не отдам.', 'them');
   const discPct = Math.round((1 - price / chatState.ref) * 100);
   addMessage(`Предлагаю ${fmtRub(price)}` + (discPct > 0 ? ` (−${discPct}%)` : ''), 'me');
   chatState.busy = true; setActions('');
@@ -1324,7 +1366,8 @@ function makeOffer(price) {
       setActions(`<button class="btn secondary" onclick="closeChat()">Закрыть</button>`);
     });
   } else if (percent > 0.15 - repBonus) {
-    const counterPrice = Math.floor((chatState.sellerPrice - (chatState.sellerPrice - price) * 0.5) / 1000) * 1000;
+    const floor = Math.floor(chatState.ref * ECON.minBuyRatio / 1000) * 1000;
+    const counterPrice = Math.max(floor, Math.floor((chatState.sellerPrice - (chatState.sellerPrice - price) * 0.5) / 1000) * 1000);
     const counterPct = Math.round((1 - counterPrice / chatState.ref) * 100);
     replyAfter(900, persona.counter(fmtRub(counterPrice)) + (counterPct > 0 ? ` (−${counterPct}%)` : ''), () => {
       chatState.sellerPrice = counterPrice;
@@ -1562,7 +1605,17 @@ function changeBg(input) {
 
 
 // ================= ОБЪЯВЛЕНИЯ: ПРОДАЖА ЧЕРЕЗ АВТОСАЛОН =================
-const BUYER_NAMES = [['Алексей', '🧑'], ['Марина', '👩'], ['Артём', '🧔'], ['Вика', '👩‍🦰'], ['Дмитрий', '👨'], ['Настя', '👩‍🦱'], ['Кирилл', '🧑‍🦱'], ['Олег', '👨‍🦳']];
+// Характер покупателей: свой бюджет (lo..hi от рыночной цены) и своя типичная скидка (disc)
+const BUYER_PROFILES = [
+  { name: 'Алексей', color: '#6c63ff', disc: 0.10, lo: 0.8, hi: 1.05 },
+  { name: 'Марина', color: '#ff6b9d', disc: 0.20, lo: 0.6, hi: 0.9 },
+  { name: 'Артём', color: '#2ec4b6', disc: 0.15, lo: 0.7, hi: 1.0 },
+  { name: 'Вика', color: '#ff9f1c', disc: 0.25, lo: 0.55, hi: 0.85 },
+  { name: 'Дмитрий', color: '#4361ee', disc: 0.08, lo: 0.9, hi: 1.1 },
+  { name: 'Настя', color: '#e63946', disc: 0.30, lo: 0.5, hi: 0.8 },
+  { name: 'Кирилл', color: '#06d6a0', disc: 0.12, lo: 0.75, hi: 1.0 },
+  { name: 'Олег', color: '#8338ec', disc: 0.18, lo: 0.65, hi: 0.95 },
+];
 
 function openerText(l) {
   const n = l.car.name, p = fmtRub(l.price), c = fmtRub(counterFor(l));
@@ -1592,14 +1645,16 @@ function listCar(price) {
   const index = currentDetailIndex;
   const car = state.inventory[index];
   if (!car) return showToast('Машина не найдена');
+  if (price > maxListPrice(car)) return showToast(`Выше ${fmtRub(maxListPrice(car))} выставить нельзя`);
   state.inventory.splice(index, 1);
-  const [buyerName, buyerAvatar] = pickRandom(BUYER_NAMES);
+  const pf = pickRandom(BUYER_PROFILES);
+  const buyerName = pf.name, buyerAvatar = avatarHtml(pf.name, pf.color), disc = pf.disc;
   const now = Date.now();
   state.listings.push({
     id: 'L' + now + rnd(1000), car, price, listedAt: now,
     contactAt: now + randInt(ECON.buyerMsgMinMs, ECON.buyerMsgMaxMs),
     contacted: false, status: 'active',
-    budget: rollBudget(price),
+    budget: rollBudget(marketValue(car), pf.lo, pf.hi), disc,
     buyerName, buyerAvatar,
   });
   saveState(); updateBankUI(); renderGarage(); refreshSalon();
@@ -1648,6 +1703,7 @@ function editListingPrice(id) {
   askText('Новая цена объявления', fmtNum(l.price), raw => {
     const v = parseOffer(raw);
     if (!v || v < 1000) return showToast('Некорректная цена');
+    if (v > maxListPrice(l.car)) return showToast(`Выше ${fmtRub(maxListPrice(l.car))} выставить нельзя`);
     l.price = v;
     saveState(); closeDetailModal(); refreshSalon();
     showToast(`Цена обновлена: ${fmtRub(v)}`);
@@ -1701,9 +1757,14 @@ function setTyping(id, on) {
 
 // Ключ диалога покупателя: меняется, когда покупатель ушёл и пришёл следующий
 function dk(l) { return 'lst_' + l.id + (l.round ? '_' + l.round : ''); }
-// Максимум, который покупатель готов заплатить: не выше бюджета и с скидкой не меньше minDiscount
+// Максимум, который покупатель готов заплатить: скидка по его проценту, но не больше minDiscount, и не выше бюджета
+// Максимальная цена объявления: не выше 1,5 рыночной стоимости
+function maxListPrice(car) {
+  return Math.floor(marketValue(car) * 1.5 / 1000) * 1000;
+}
 function counterFor(l) {
-  return Math.max(0, Math.min(l.budget, l.price - ECON.minDiscount));
+  const disc = Math.min(ECON.minDiscount, l.price * (l.disc ?? 0.15));
+  return Math.max(0, Math.min(l.budget, Math.round((l.price - disc) / 10) * 10));
 }
 
 const MAT_REFUSE = [
@@ -1757,9 +1818,9 @@ function declineBuyer() {
   addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text: 'Отказать' });
   addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: state.matMode ? pickRandom(MAT_BYE) : 'Ладно, до свидания.' });
   l.round = (l.round || 0) + 1;
-  const [name, avatar] = pickRandom(BUYER_NAMES);
-  l.buyerName = name; l.buyerAvatar = avatar;
-  l.budget = rollBudget(l.price);
+  const pf = pickRandom(BUYER_PROFILES);
+  l.buyerName = pf.name; l.buyerAvatar = avatarHtml(pf.name, pf.color); l.disc = pf.disc;
+  l.budget = rollBudget(marketValue(l.car), pf.lo, pf.hi);
   l.contacted = false;
   l.contactAt = Date.now() + ECON.buyerMsgMinMs;
   saveState(); renderThread();
@@ -1772,6 +1833,7 @@ function updateDeclineBar() {
   document.getElementById('threadDecline').style.display = show ? 'block' : 'none';
   const ln = d && state.listings.find(x => dk(x) === d.id);
   document.getElementById('threadSub').textContent = ln ? `${ln.car.name} · ${fmtRub(ln.price)}` : '';
+  document.getElementById('threadAva').innerHTML = ln ? ln.buyerAvatar : '';
 }
 
 function updateMatUI() { document.getElementById('matToggle').classList.toggle('on', !!state.matMode); }
@@ -1895,6 +1957,116 @@ function partIconSvg(k, c, size = 40) {
 
 function miniBars(car) {
   return '<div class="mini">' + PART_KEYS.map(k => `<i title="${PART_INFO[k].n}" style="height:${Math.max(6, car.parts[k])}%;background:${healthColor(car.parts[k])}"></i>`).join('') + '</div>';
+}
+
+// ================= НОМЕРА: РУЛЕТКА И УСТАНОВКА НА МАШИНУ =================
+const PLATE_LETTERS = 'АВЕКМНОРСТУХ';
+const PLATE_REGIONS = [77, 50, 99, 177, 199, 777, 97, 150, 190, 799];
+const RARITY = {
+  common:    { n: 'Обычный',   mult: 1,   color: '#8e8e93' },
+  rare:      { n: 'Редкий',    mult: 1.1, color: '#0a84ff' },
+  pretty:    { n: 'Красивый',  mult: 1.3, color: '#bf5af2' },
+  fullblatt: { n: 'Фуллблатт', mult: 3,   color: '#ffd60a' },
+};
+const plateLetter = () => pickRandom(PLATE_LETTERS.split(''));
+function rollPlate() {
+  const r = Math.random();
+  const region = pickRandom(PLATE_REGIONS);
+  let text, rarity;
+  if (r < 0.02) {
+    const a = plateLetter();
+    text = `${a}777${a}${a} ${region}`; rarity = 'fullblatt';
+  } else if (r < 0.10) {
+    const a = plateLetter(), b = plateLetter(), d = String(randInt(1, 9)).repeat(3);
+    text = `${a}${d}${b}${b} ${region}`; rarity = 'pretty';
+  } else if (r < 0.30) {
+    const a = plateLetter(), x = randInt(0, 9), y = randInt(0, 9);
+    text = `${a}${x}${y}${x}${plateLetter()}${plateLetter()} ${region}`; rarity = 'rare';
+  } else {
+    text = `${plateLetter()}${randInt(100, 999)}${plateLetter()}${plateLetter()} ${region}`; rarity = 'common';
+  }
+  return { id: 'P' + Date.now() + rnd(1e6) + Math.random().toString(36).slice(2, 6), text, rarity, mult: RARITY[rarity].mult };
+}
+function plateHtml(p) { return `<span class="plate r-${p.rarity}">${escHtml(p.text)}</span>`; }
+
+const REEL_ITEMS = 30, WIN_INDEX = 22, REEL_STEP = 162;
+let plateSpinning = false;
+
+function renderPlates() {
+  document.getElementById('plateBtn').textContent = `🎰 Крутить (${fmtRub(ECON.plateCost)})`;
+  const track = document.getElementById('reelTrack');
+  if (!track.children.length) {
+    track.innerHTML = Array.from({ length: REEL_ITEMS }, () => `<div class="reel-item">${plateHtml(rollPlate())}</div>`).join('');
+    track.style.transform = 'translateX(0px)';
+  }
+  document.getElementById('plateList').innerHTML = state.plates.length
+    ? state.plates.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">${plateHtml(p)}<span class="muted">${RARITY[p.rarity].n} · ×${p.mult}</span></div>`).join('')
+    : '<div class="muted">Пока нет номеров. Крутите рулетку.</div>';
+}
+
+function spinPlate() {
+  if (plateSpinning) return;
+  if (state.balance < ECON.plateCost) return showToast('Не хватает ' + fmtRub(ECON.plateCost));
+  state.balance -= ECON.plateCost; state.spent += ECON.plateCost;
+  const result = rollPlate();
+  state.plates.push(result);
+  saveState(); updateBankUI();
+  plateSpinning = true;
+  document.getElementById('plateResult').innerHTML = '';
+  const track = document.getElementById('reelTrack');
+  const reel = track.parentElement;
+  track.innerHTML = Array.from({ length: REEL_ITEMS }, (_, i) =>
+    `<div class="reel-item">${plateHtml(i === WIN_INDEX ? result : rollPlate())}</div>`).join('');
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0px)';
+  void track.offsetWidth;
+  const target = reel.clientWidth / 2 - (WIN_INDEX * REEL_STEP + 75);
+  track.style.transition = 'transform 3.2s cubic-bezier(.12,.7,.1,1)';
+  track.style.transform = `translateX(${target}px)`;
+  setTimeout(() => {
+    plateSpinning = false;
+    track.children[WIN_INDEX].firstElementChild.classList.add('win');
+    const R = RARITY[result.rarity];
+    document.getElementById('plateResult').innerHTML = `Выпал: <b style="color:${R.color}">${R.n}</b> ${escHtml(result.text)}`;
+    if (result.rarity === 'fullblatt') showToast('🔥 ФУЛЛБЛАТТ! ' + result.text);
+    playBeep(result.rarity !== 'common');
+    renderPlates();
+  }, 3300);
+}
+
+function openPlatePicker(index) {
+  const car = state.inventory[index];
+  if (!car) return;
+  const rows = state.plates.length
+    ? state.plates.map(p => `<button class="btn secondary" style="width:100%; display:flex; justify-content:space-between; align-items:center;" onclick="equipPlate(${index},'${p.id}')">${plateHtml(p)}<span class="muted">×${p.mult}</span></button>`).join('')
+    : '<div class="muted">Номеров нет. Крутите рулетку в разделе «Номера».</div>';
+  document.getElementById('detailSpecs').innerHTML = '<div class="section-title">Выберите номер</div>' +
+    (car.plate ? `<div class="note-box" style="margin-bottom:8px;">Сейчас стоит: ${plateHtml(car.plate)}</div>` : '') + rows;
+  document.getElementById('detailActions').innerHTML =
+    (car.plate ? `<button class="btn danger" onclick="unequipPlate(${index})">Снять номер</button>` : '') +
+    `<button class="btn secondary" onclick="showCarDetails(state.inventory[${index}],'sell',${index})">Назад</button>`;
+}
+
+function equipPlate(index, pid) {
+  const car = state.inventory[index];
+  const i = state.plates.findIndex(p => p.id === pid);
+  if (!car || i < 0) return;
+  const plate = state.plates.splice(i, 1)[0];
+  if (car.plate) state.plates.push(car.plate);
+  car.plate = plate;
+  saveState(); renderGarage(); refreshSalon();
+  showToast(`Номер ${plate.text} установлен`);
+  showCarDetails(car, 'sell', index);
+}
+
+function unequipPlate(index) {
+  const car = state.inventory[index];
+  if (!car || !car.plate) return;
+  state.plates.push(car.plate);
+  car.plate = null;
+  saveState(); renderGarage(); refreshSalon();
+  showToast('Номер снят');
+  showCarDetails(car, 'sell', index);
 }
 
 // ================= СТАРТ =================
