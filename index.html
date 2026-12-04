@@ -156,6 +156,59 @@
   .plate.r-pretty { border-color: #bf5af2; }
   .plate.r-fullblatt { border-color: #ffd60a; box-shadow: 0 0 14px rgba(255,214,10,.7); }
   .plate.win { transform: scale(1.08); transition: transform .3s; }
+
+  /* ===== Визуальный проход v45: глубина, свет, акценты ===== */
+  body { background: radial-gradient(1200px 700px at 50% -10%, #2a2216 0%, #0b0b0d 55%, #000 100%) !important; }
+  .desktop { background: transparent !important; }
+  .app-icon { transition: transform .18s var(--ease), filter .18s; }
+  .app-icon:hover { transform: translateY(-3px); filter: brightness(1.08); }
+  .icon-box { width: 78px !important; height: 78px !important; border-radius: 24px !important; border: 1px solid rgba(255,255,255,.14) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18) !important; }
+  .icon-label { font-size: 12px !important; font-weight: 600; letter-spacing: .2px; color: #f2f2f7; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .nav-bar { background: rgba(14,14,16,.78) !important; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); position: sticky; top: 0; z-index: 5; }
+  .nav-title { font-weight: 800 !important; letter-spacing: .2px; }
+  .btn { border-radius: 16px !important; box-shadow: 0 6px 18px rgba(10,132,255,.28), inset 0 1px 0 rgba(255,255,255,.22) !important;
+    transition: transform .12s, box-shadow .2s, opacity .2s; }
+  .btn.secondary { background: linear-gradient(180deg, #3a3a3e, #2a2a2e) !important; box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+  .btn.danger { box-shadow: 0 6px 18px rgba(255,69,58,.3), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+  .btn:not(.secondary):not(.danger) { background: linear-gradient(180deg, #2b93ff, #0a6fe0) !important; }
+  .btn:disabled { opacity: .4 !important; box-shadow: none !important; cursor: not-allowed; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .controls > div { margin-bottom: 12px; }
+  .controls button.btn.small { padding: 9px 13px !important; }
+  .dv-box, .rg-box { background: linear-gradient(180deg, #232327, #161618) !important; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .card, .car-card, .dealer-item { border-radius: 18px !important; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  .muted { color: #9a9aa2 !important; }
+  .badge { box-shadow: 0 2px 8px rgba(255,69,58,.5); }
+  input[type=range] { accent-color: #ffd60a; height: 6px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ===== Визуальный проход v46: карточки машин ===== */
+  .car-item { border: 1px solid rgba(255,255,255,.06) !important; transition: transform .15s, border-color .2s, box-shadow .2s !important; }
+  .car-item:hover { border-color: rgba(255,214,10,.35) !important; box-shadow: 0 10px 26px rgba(0,0,0,.45), 0 0 0 1px rgba(255,214,10,.08) !important; transform: translateY(-1px); }
+  .car-img { width: 118px !important; height: 80px !important; border-radius: 16px !important;
+    background: radial-gradient(120px 60px at 50% 40%, #2d2a22 0%, #0d0d10 80%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+  .car-info h3 { font-size: 16px !important; font-weight: 800 !important; letter-spacing: .1px; }
+  .car-info p { font-size: 12.5px !important; }
+  .car-price { display: inline-block; background: rgba(48,209,88,.12); border: 1px solid rgba(48,209,88,.25); padding: 3px 9px; border-radius: 10px; font-size: 15px !important; font-weight: 800 !important; }
+  .tag { background: rgba(255,69,58,.15) !important; color: #ff8a80 !important; border: 1px solid rgba(255,69,58,.3); border-radius: 8px; padding: 1px 6px; font-size: 11px; }
+  #carList { gap: 10px; }
+
+  /* ===== Визуальный проход v47: живой фон и акценты ===== */
+  @keyframes bgDrift { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+  body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: .55;
+    background: radial-gradient(40% 30% at 20% 30%, rgba(255,214,10,.10), transparent 70%),
+                radial-gradient(35% 28% at 80% 70%, rgba(10,132,255,.12), transparent 70%),
+                radial-gradient(30% 25% at 60% 20%, rgba(191,90,242,.08), transparent 70%);
+    animation: bgDrift 26s ease-in-out infinite; }
+  .nav-title { background: linear-gradient(90deg, #fff 0%, #ffd60a 120%); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  .screen { background: transparent !important; }
+  .screen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,20,24,.92), rgba(8,8,10,.97)); }
+  .screen { position: fixed; }
+  .content { position: relative; }
+  .icon-box:hover { box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 22px rgba(255,214,10,.18), inset 0 1px 0 rgba(255,255,255,.2) !important; }
 </style>
 <script>
   const manifestData = {
@@ -188,6 +241,9 @@
   <div class="app-icon" onclick="openScreen('account')"><div class="icon-box account">👤</div><div class="icon-label">Аккаунт</div></div>
   <div class="app-icon" onclick="openScreen('messages')"><div class="icon-box messages">💬</div><span class="badge" id="msgBadge">0</span><div class="icon-label">Сообщения</div></div>
   <div class="app-icon" onclick="openScreen('settings')"><div class="icon-box settings">⚙️</div><div class="icon-label">Настройки</div></div>
+  <div class="app-icon" onclick="openUpgrader()"><div class="icon-box" style="background:linear-gradient(135deg,#30d158,#0a84ff)">⬆️</div><div class="icon-label">Апгрейд</div></div>
+  <div class="app-icon" onclick="startAuction()"><div class="icon-box" style="background:linear-gradient(135deg,#ff9f0a,#ff375f)">🔨</div><div class="icon-label">Аукцион</div></div>
+  <div class="app-icon" onclick="showQuests()"><div class="icon-box" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6)">🎯</div><div class="icon-label">Задания</div></div>
 </div>
 
 <div class="screen" id="screen-bank">
@@ -234,7 +290,7 @@
     <div id="plateResult" class="center-muted" style="margin-top:0; min-height:22px;"></div>
     <button class="btn" id="plateBtn" style="width:100%;" onclick="spinPlate()">🎰 Крутить</button>
     <div class="section-card"><h3 class="section-title">Шансы</h3>
-      <div class="muted" style="font-size:13px; line-height:1.6;">Обычный 70% · Редкий 20% (×1.1) · Красивый 8% (×1.3) · Фуллблатт 2% (×3)</div></div>
+      <div class="muted" style="font-size:13px; line-height:1.6;">Обычный 55% · Редкий 28% (×1.1) · Красивый 12% (×1.3) · Фуллблатт 5% (×3)</div></div>
     <div class="section-card"><h3 class="section-title">Мои номера</h3><div id="plateList"></div></div>
     <div class="muted" style="font-size:12px;">Номер ставится на машину в гараже: машина → 🔢 Номер. Машина с номером стоит дороже на его коэффициент.</div>
   </div>
@@ -280,19 +336,32 @@
 <div class="screen" id="screen-cars">
   <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Автосалон</div><div style="width:50px"></div></div>
   <div class="content">
-    <div class="controls">
-      <button class="btn secondary small" onclick="setSort('asc')">По цене ↑</button>
-      <button class="btn secondary small" onclick="setSort('desc')">По цене ↓</button>
-      <button class="btn secondary small" onclick="setDealerFilter('cheap')">До 500к</button>
-      <button class="btn secondary small" onclick="setDealerFilter('mid')">500к–3м</button>
-      <button class="btn secondary small" onclick="setDealerFilter('luxury')">Люкс</button>
-      <button class="btn secondary small" onclick="setDealerFilter('all')">Все</button>
-      <button class="btn secondary small" onclick="openScreen('account')">👤 Мои объявления</button>
-      <button class="btn secondary small" onclick="searchCars()">🔍 Поиск</button>
-      <button class="btn secondary small" onclick="setDealerFilter('ok')">Без поломок</button>
-      <button class="btn secondary small" onclick="setSort('year')">По году</button>
-      <button class="btn small" onclick="showHotDeals()">🔥 Горячие</button>
-      <button class="btn secondary small" onclick="marketEvent()">📈 Рынок</button>
+    <div class="controls" style="display:block;">
+      <div class="muted" style="font-size:12px;margin:0 0 6px;">ЦЕНА</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+        <button class="btn secondary small" id="pr-0" onclick="setPriceRange(10000,50000)">10к–50к</button>
+        <button class="btn secondary small" id="pr-1" onclick="setPriceRange(50000,500000)">50к–500к</button>
+        <button class="btn secondary small" id="pr-2" onclick="setPriceRange(500000,3000000)">500к–3м</button>
+        <button class="btn secondary small" id="pr-3" onclick="setPriceRange(3000000,Infinity)">3м+</button>
+        <button class="btn secondary small" onclick="setDealerFilter('all')">Все</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin:0 0 6px;">СОРТИРОВКА</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+        <button class="btn secondary small" onclick="setSort('asc')">Дешевле</button>
+        <button class="btn secondary small" onclick="setSort('desc')">Дороже</button>
+        <button class="btn secondary small" onclick="setSort('year')">Новее</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin:0 0 6px;">ЕЩЁ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn secondary small" onclick="setDealerFilter('ok')">Без поломок</button>
+        <button class="btn secondary small" onclick="searchCars()">🔍 Поиск</button>
+        <button class="btn small" onclick="showHotDeals()">🔥 Горячие</button>
+        <button class="btn secondary small" onclick="marketEvent()">📈 Рынок</button>
+        <button class="btn small" onclick="openUpgrader()">⬆️ Апгрейд</button>
+        <button class="btn small" onclick="startAuction()">🔨 Аукцион</button>
+        <button class="btn secondary small" onclick="showQuests()">🎯 Задания</button>
+        <button class="btn secondary small" onclick="openScreen('account')">👤 Мои объявления</button>
+      </div>
     </div>
     <div class="car-list" id="carList"></div>
   </div>
@@ -318,9 +387,11 @@
     <button class="btn" style="width:100%;" onclick="exportSave()">💾 Скачать сохранение</button>
     <button class="btn secondary" style="width:100%;" onclick="openImport()">📥 Загрузить сохранение</button>
     <button class="btn secondary" style="width:100%;" onclick="downloadGame()">⬇️ Скачать игру на устройство</button>
+    <button class="btn secondary" style="width:100%;margin-top:8px;" onclick="installApp()">📲 Установить как приложение</button>
+    <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5;">Установка работает, когда игра открыта по https-ссылке (Chrome на Android, Safari на iPhone: «Поделиться → На экран «Домой»»). Настоящий APK в браузере не собрать.</div>
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v19</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v50</div>
   </div>
 </div>
 
@@ -684,6 +755,7 @@ function applyDealer() {
   if (dealerMode === 'hot') { dealerView = getHotDeals(); }
   else {
     let arr = carsData;
+    if (dealerRange) arr = arr.filter(c => c.listPrice >= dealerRange[0] && c.listPrice < dealerRange[1]);
     if (dealerFilter === 'cheap') arr = arr.filter(c => c.listPrice < 500000);
     else if (dealerFilter === 'mid') arr = arr.filter(c => c.listPrice >= 500000 && c.listPrice < 3000000);
     else if (dealerFilter === 'luxury') arr = arr.filter(c => c.listPrice >= 3000000);
@@ -695,9 +767,20 @@ function applyDealer() {
     else if (dealerSort === 'year') arr.sort((a, b) => b.year - a.year);
     dealerView = arr;
   }
+  markPriceChips();
   renderDealer();
 }
-function setDealerFilter(f) { dealerMode = 'list'; dealerFilter = f; applyDealer(); }
+let dealerRange = null;
+const PRICE_RANGES = [[10000, 50000], [50000, 500000], [500000, 3000000], [3000000, Infinity]];
+function setDealerFilter(f) { dealerMode = 'list'; dealerFilter = f; dealerRange = null; applyDealer(); }
+function setPriceRange(lo, hi) { dealerMode = 'list'; dealerFilter = 'all'; dealerRange = [lo, hi]; applyDealer(); }
+function markPriceChips() {
+  PRICE_RANGES.forEach((r, i) => {
+    const b = document.getElementById('pr-' + i); if (!b) return;
+    const on = !!dealerRange && dealerRange[0] === r[0] && dealerRange[1] === r[1];
+    b.className = on ? 'btn small' : 'btn secondary small';
+  });
+}
 function setSort(order) { dealerMode = 'list'; dealerSort = order; applyDealer(); }
 function showHotDeals() { dealerMode = 'hot'; applyDealer(); }
 function searchCars() {
@@ -883,7 +966,7 @@ function showCarDetails(car, mode, index = -1) {
   } else {
     actions.innerHTML = `
       <button class="btn" onclick="openSellPriceModal()">Продать</button>
-      <button class="btn secondary" onclick="openPlatePicker(${index})">🔢 Номер</button>
+      ${index >= 0 ? `<button class="btn secondary" onclick="startTestDrive(${index})">🏁 Пробная</button>` : ''}<button class="btn secondary" onclick="openPlatePicker(${index})">🔢 Номер</button>
       <button class="btn secondary" onclick="openRepairMenu(${index})">🔧 Ремонт</button>
       <button class="btn secondary" onclick="quickSell(${index})">⚡ Быстрая продажа</button>
       <button class="btn secondary" onclick="insureCar(${index})">🛡 Страховка от коллекторов</button>
@@ -901,7 +984,7 @@ function openRepairMenu(index) {
     const h = car.parts[k];
     const btns = TIER_KEYS
       .filter(t => TIER[t].health > h && (state.bag[k + '_' + t] || 0) > 0)
-      .map(t => `<button class="btn secondary small" onclick="repairPart(${index},'${k}','${t}')">${TIER[t].n} ×${state.bag[k + '_' + t]}</button>`)
+      .map(t => `<button class="btn secondary small" onclick="startRepairGame(${index},'${k}','${t}')">${TIER[t].n} ×${state.bag[k + '_' + t]}</button>`)
       .join('');
     return `<div class="repair-row"><b style="width:90px">${PART_INFO[k].n}</b><span style="color:${healthColor(h)}">${h}%</span>${btns || '<span class="muted">нет подходящих запчастей</span>'}</div>`;
   }).join('');
@@ -911,9 +994,27 @@ function openRepairMenu(index) {
   document.getElementById('detailActions').innerHTML = `<button class="btn secondary" onclick="showCarDetails(state.inventory[${index}],'sell',${index})">Назад</button>`;
 }
 
-function repairPart(index, k, t) {
+const RG_CSS = `.rg-wrap,.dv-wrap{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:500;padding:16px}
+.rg-box,.dv-box{background:#1c1c1e;border-radius:16px;padding:18px;width:100%;max-width:340px;text-align:center;color:#fff}
+.rg-bar{position:relative;height:34px;border-radius:10px;background:#3a3a3c;margin:16px 0;overflow:hidden}
+.rg-zone{position:absolute;top:0;bottom:0}
+.rg-marker{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff}
+.dv-road{position:relative;height:300px;border-radius:12px;background:#2c2c2e;overflow:hidden;margin:10px 0;background-image:repeating-linear-gradient(to right,transparent 0 33%,#ffd60a 33% 34%,transparent 34% 66%,#ffd60a 66% 67%,transparent 67%)}
+.dv-ob{position:absolute;width:26%;height:34px;border-radius:8px;background:#ff453a;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dv-car{position:absolute;bottom:10px;width:26%;height:44px;border-radius:10px;background:#30d158;display:flex;align-items:center;justify-content:center;font-size:20px}`;
+const DRIVE = { fuel: 1500, perDodge: 200, hitWear: 3, time: 20000 };
+const DV_HIT = ['Ай, яма!', 'Блин, подвеска!', 'Ё-моё, куда смотришь!', 'Чуть не убился!'];
+let repairGame = null, repairStreak = 0, driveGame = null;
+
+function ensureGameStyle() {
+  if (document.getElementById('gameStyle')) return;
+  const st = document.createElement('style'); st.id = 'gameStyle'; st.textContent = RG_CSS; document.head.appendChild(st);
+}
+
+// ---------- Ремонт: мини-игра со стоп-маркером ----------
+function startRepairGame(index, k, t) {
   const car = state.inventory[index];
-  if (!car) return;
+  if (!car || repairGame || driveGame) return;
   const key = k + '_' + t;
   if (!(state.bag[key] > 0)) return showToast('Нет такой запчасти');
   if (TIER[t].health <= car.parts[k]) return showToast('Эта запчасть не улучшит деталь');
@@ -921,11 +1022,310 @@ function repairPart(index, k, t) {
   if (state.balance < lab) return showToast('Не хватает на работу: ' + fmtRub(lab));
   state.balance -= lab; state.spent += lab;
   state.bag[key]--; if (state.bag[key] <= 0) delete state.bag[key];
-  car.parts[k] = TIER[t].health;
+  saveState(); updateBankUI();
+  ensureGameStyle();
+  // Чем лучше запчасть, тем быстрее маркер и меньше зелёный центр
+  const tier = TIER[t].health;
+  const perfHalf = Math.max(0.02, 0.05 - tier / 100 * 0.02);
+  const speed = (3.5 + Math.random() * 1.5) * (0.8 + tier / 100 * 0.6);
+  const zone = (h, bg) => `<div class="rg-zone" style="left:${(0.5 - h) * 100}%;width:${h * 200}%;background:${bg}"></div>`;
+  const wrap = document.createElement('div');
+  wrap.className = 'rg-wrap'; wrap.id = 'rgWrap';
+  wrap.innerHTML = `<div class="rg-box">
+    <div style="font-weight:700;font-size:17px">Установка: ${PART_INFO[k].n} → ${TIER[t].n}</div>
+    <div class="muted" style="font-size:13px;margin-top:6px">Остановите маркер в зелёном центре. Чем дороже запчасть, тем он быстрее.</div>
+    <div style="margin-top:8px;font-size:14px">🔥 Серия: ${repairStreak} <span class="muted">(каждые 3 точных — бонус 3 000 ₽)</span></div>
+    <div class="rg-bar">
+      ${zone(0.30, 'rgba(255,159,10,.35)')}${zone(0.15, 'rgba(10,132,255,.5)')}${zone(perfHalf, 'rgba(48,209,88,.85)')}
+      <div class="rg-marker" id="repairMarker" style="left:50%"></div>
+    </div>
+    <div id="rgInfo" style="min-height:24px;font-size:14px"></div>
+    <button class="btn" id="rgStop" style="width:100%">Стоп</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  repairGame = { index, k, t, p: 0.5, done: false, start: performance.now(), speed, perfHalf, raf: 0 };
+  document.getElementById('rgStop').onclick = () => finishRepairGame(false);
+  const frame = (now) => {
+    if (!repairGame || repairGame.done) return;
+    const el = (now - repairGame.start) / 1000;
+    if (el > 12) return finishRepairGame(true);
+    repairGame.p = 0.5 + 0.5 * Math.sin(el * repairGame.speed);
+    const m = document.getElementById('repairMarker');
+    if (m) m.style.left = (repairGame.p * 100) + '%';
+    repairGame.raf = requestAnimationFrame(frame);
+  };
+  repairGame.raf = requestAnimationFrame(frame);
+}
+function finishRepairGame(timeout) {
+  if (!repairGame || repairGame.done) return;
+  const g = repairGame;
+  g.done = true; cancelAnimationFrame(g.raf);
+  const car = state.inventory[g.index];
+  const d = Math.abs(g.p - 0.5);
+  const grade = timeout ? 'miss' : d <= g.perfHalf ? 'perfect' : d <= 0.15 ? 'good' : d <= 0.30 ? 'ok' : 'miss';
+  const cur = car.parts[g.k], target = TIER[g.t].health;
+  let health, text;
+  if (grade === 'perfect') { health = Math.min(100, target + 5); text = 'Идеально! Деталь +5% сверху'; }
+  else if (grade === 'good') { health = target; text = 'Хорошая работа, стоит ' + TIER[g.t].n; }
+  else if (grade === 'ok') { health = Math.max(cur + 1, target - 15); text = 'Криво, часть ресурса потеряна'; }
+  else { health = Math.max(0, cur - 5); text = timeout ? 'Время вышло, деталь села криво' : 'Промах! Деталь села хуже'; }
+  car.parts[g.k] = health;
+  let bonusTxt = '';
+  if (grade === 'perfect' || grade === 'good') {
+    progressQuest('repair');
+    repairStreak++;
+    if (repairStreak % 3 === 0) { state.balance += 3000; bonusTxt = '<br><b style="color:#ffd60a">Серия ×3: +3 000 ₽</b>'; }
+  } else repairStreak = 0;
+  const col = { perfect: '#30d158', good: '#0a84ff', ok: '#ff9f0a', miss: '#ff453a' }[grade];
+  document.getElementById('rgInfo').innerHTML = `<b style="color:${col}">${text}</b><br>${PART_INFO[g.k].n}: ${health}%${bonusTxt}`;
+  document.getElementById('rgStop').style.display = 'none';
+  playBeep(grade === 'perfect' || grade === 'good');
+  addLog(MY_ID, `Ремонт ${car.name}: ${PART_INFO[g.k].n} → ${health}% (${text})`);
   saveState(); updateBankUI(); renderGarage();
-  addLog(MY_ID, `Ремонт ${car.name}: ${PART_INFO[k].n} → ${TIER[t].n} (−${fmtRub(lab)})`);
-  showToast(`${PART_INFO[k].n}: установлен ${TIER[t].n}`);
-  openRepairMenu(index);
+  setTimeout(() => {
+    document.getElementById('rgWrap')?.remove();
+    repairGame = null;
+    showToast(`${PART_INFO[g.k].n}: ${health}%`);
+    openRepairMenu(g.index);
+  }, 2200);
+}
+
+// ---------- Пробная поездка v2: скорость от мощности, тормоз, дождь, монетки, комбо, оценка ----------
+const DV_W = 320, DV_H = 400, DV_HZ = 150;
+const DV_HIT_LINES = ['Ай, яма!', 'Блин, подвеска!', 'Ё-моё, куда смотришь!', 'Чуть не убился!'];
+const DV_GRADES = [[0, 'C', 0], [12, 'B', 800], [25, 'A', 2500], [40, 'S', 5000]];
+function dvMultOf(combo) { return Math.min(5, 1 + Math.floor(combo / 5)); }
+function startTestDrive(index) {
+  const car = state.inventory[index];
+  if (!car || driveGame || repairGame || auc) return;
+  if (car.lastDrive && Date.now() - car.lastDrive < 3 * 60000) return showToast('Машину недавно гоняли, подождите пару минут');
+  if (state.balance < DRIVE.fuel) return showToast('Не хватает на бензин: ' + fmtRub(DRIVE.fuel));
+  state.balance -= DRIVE.fuel; state.spent += DRIVE.fuel;
+  car.lastDrive = Date.now();
+  saveState(); updateBankUI();
+  ensureGameStyle();
+  const rain = Math.random() < 0.4;
+  const wrap = document.createElement('div');
+  wrap.id = 'dvWrap';
+  wrap.style.cssText = 'position:fixed;inset:0;background:#0b0b0d;z-index:480;overflow:auto;color:#fff;padding:12px 12px 24px;box-sizing:border-box;';
+  wrap.innerHTML = `<div style="max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="min-width:0;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700">ПРОБНАЯ ПОЕЗДКА</div>
+        <div style="font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(car.name)}</div></div>
+      <button class="btn secondary small" onclick="endTestDrive()">Финиш</button>
+    </div>
+    <div style="height:6px;background:#2a2a2e;border-radius:4px;overflow:hidden;"><div id="dvTime" style="height:100%;width:0%;background:linear-gradient(90deg,#ffd60a,#ff9f0a);"></div></div>
+    <div class="muted" style="font-size:12px;">${car.hp} л.с. · тормоза ${car.parts.brakes}% · подвеска ${car.parts.suspension}%${rain ? ' · 🌧 дождь' : ''}</div>
+    <canvas id="dvCanvas" width="${DV_W}" height="${DV_H}" style="width:100%;border-radius:18px;display:block;touch-action:none;box-shadow:0 14px 34px rgba(0,0,0,.6);"></canvas>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <div style="background:#16161a;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px 6px;text-align:center;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700">СКОРОСТЬ</div><div id="dvSpeed" style="font-size:26px;font-weight:800;">0</div><div style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700">КМ/Ч</div></div>
+      <div style="background:#16161a;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px 6px;text-align:center;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700">КОМБО</div><div id="dvCombo" style="font-size:26px;font-weight:800;color:#ffd60a;">×1</div><div id="dvComboSub" style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700"></div></div>
+      <div style="background:#16161a;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px 6px;text-align:center;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700">ЗАРАБОТАНО</div><div id="dvEarn" style="font-size:20px;font-weight:800;color:#30d158;margin-top:4px;">0 ₽</div><div id="dvLeft" style="font-size:11px;color:#8e8e93;letter-spacing:.6px;font-weight:700"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;">
+      <button class="btn secondary" style="height:72px;font-size:28px;" onclick="dvMove(-1)">◀</button>
+      <button class="btn danger" id="dvBrake" style="height:72px;font-size:16px;">🛑 Тормоз</button>
+      <button class="btn secondary" style="height:72px;font-size:28px;" onclick="dvMove(1)">▶</button>
+    </div>
+    <div id="dvChips" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:13px;min-height:28px;"></div>
+    <div id="dvMsg" style="min-height:22px;text-align:center;font-weight:700;"></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const cv = document.getElementById('dvCanvas');
+  cv.onpointerdown = e => { const r = cv.getBoundingClientRect(); dvMove(e.clientX - r.left < r.width / 2 ? -1 : 1); };
+  const br = document.getElementById('dvBrake');
+  br.onpointerdown = () => dvSetBrake(true);
+  br.onpointerup = br.onpointerleave = br.onpointercancel = () => dvSetBrake(false);
+  window.addEventListener('keydown', dvKey);
+  window.addEventListener('keyup', dvKey);
+  const hpSpeed = 14 + car.hp / 22;   // 100 л.с. ≈ 18.5, 400 л.с. ≈ 32
+  driveGame = {
+    index, car, rain, maxSpeed: rain ? hpSpeed * 0.85 : hpSpeed, brakePower: 3 + car.parts.brakes / 25,
+    suspBad: car.parts.suspension < 50, lane: 0, visLane: 0, obs: [], drops: [],
+    dodged: 0, hits: 0, coins: 0, combo: 0, bestCombo: 0, reward: 0,
+    brake: false, speed: 8, elapsed: 0, spawnAcc: 0, pos: 0, flash: 0, shake: 0, msg: '',
+    last: performance.now(), raf: 0,
+  };
+  driveGame.raf = requestAnimationFrame(dvFrame);
+}
+function dvSetBrake(on) { if (driveGame) driveGame.brake = on; }
+function dvKey(e) {
+  if (!driveGame) return;
+  if (e.key === ' ') { e.preventDefault(); dvSetBrake(e.type === 'keydown'); return; }
+  if (e.type !== 'keydown') return;
+  if (e.key === 'ArrowLeft') dvMove(-1);
+  else if (e.key === 'ArrowRight') dvMove(1);
+}
+function dvRoadCx(g, z) {
+  const w = z + g.pos;
+  return DV_W / 2 + 75 * Math.sin(w * 0.03) * (1 - 1 / (z + 1));
+}
+function dvFrame(now) {
+  const g = driveGame; if (!g) return;
+  const dt = Math.min(0.05, (now - g.last) / 1000); g.last = now;
+  g.elapsed += dt * 1000;
+  // физика скорости: разгон к максимуму или торможение
+  const target = g.brake ? 0 : g.maxSpeed;
+  const rate = g.brake ? g.brakePower : 4;
+  g.speed += Math.max(-rate * dt, Math.min(rate * dt, target - g.speed));
+  g.pos += g.speed * dt;
+  g.spawnAcc += g.speed * dt;
+  const gap = Math.max(8, 16 - g.elapsed / 4000);
+  if (g.spawnAcc >= gap) {
+    g.spawnAcc = 0;
+    const r = Math.random();
+    g.obs.push({ lane: randInt(-1, 1), z: 60, kind: r < 0.2 ? 'coin' : r < 0.6 ? 'pit' : 'car' });
+  }
+  g.obs.forEach(o => o.z -= g.speed * dt);
+  g.obs = g.obs.filter(o => {
+    if (o.z < 0.35 && o.z > -0.2 && o.lane === g.lane) {
+      if (o.kind === 'coin') { g.coins++; g.reward += 300; g.msg = '+300 ₽ монетка'; playBeep(true); return false; }
+      g.hits++; g.combo = 0; g.msg = pickRandom(DV_HIT_LINES); g.flash = 0.35; g.shake = 0.3; playBeep(false);
+      return false;
+    }
+    if (o.z <= -0.2) {
+      if (o.kind !== 'coin') {
+        g.dodged++; g.combo++; g.bestCombo = Math.max(g.bestCombo, g.combo);
+        g.reward += DRIVE.perDodge * dvMultOf(g.combo);
+      }
+      return false;
+    }
+    return true;
+  });
+  if (g.rain) {
+    for (let i = 0; i < 3; i++) g.drops.push({ x: Math.random() * DV_W, y: -10 });
+    g.drops.forEach(d => d.y += 620 * dt);
+    g.drops = g.drops.filter(d => d.y < DV_H);
+  }
+  g.visLane += (g.lane - g.visLane) * Math.min(1, dt * (g.rain ? 6 : 12));
+  g.flash = Math.max(0, g.flash - dt);
+  g.shake = Math.max(g.suspBad ? 0.05 : 0, g.shake - dt);
+  if (g.elapsed >= DRIVE.time) return endTestDrive();
+  dvDraw(); dvHud();
+  g.raf = requestAnimationFrame(dvFrame);
+}
+function dvProj(z) { return { d: z + 1, y: DV_HZ + (DV_H - DV_HZ) / (z + 1) }; }
+function dvDraw() {
+  const g = driveGame, c = document.getElementById('dvCanvas'); if (!c) return;
+  const ctx = c.getContext('2d'), W = DV_W, H = DV_H, hz = DV_HZ;
+  ctx.save();
+  if (g.shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 6);
+  const sky = ctx.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, g.rain ? '#1a2430' : '#0a1f3d'); sky.addColorStop(1, g.rain ? '#4a5a6a' : '#8fc6ef');
+  ctx.fillStyle = sky; ctx.fillRect(-10, -10, W + 20, hz + 10);
+  if (!g.rain) { ctx.fillStyle = 'rgba(255,220,120,.85)'; ctx.beginPath(); ctx.arc(W * 0.78, hz - 58, 16, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = g.rain ? '#14271f' : '#1b3b2a';
+  for (let i = 0; i < 9; i++) { const x = (i * 47 + 20 - g.pos * 0.05 % 47 + 47) % W; ctx.beginPath(); ctx.moveTo(x - 50, hz); ctx.lineTo(x, hz - 26 - (i % 3) * 8); ctx.lineTo(x + 50, hz); ctx.fill(); }
+  for (let y = hz; y < H; y += 2) {
+    const d = (H - hz) / (y - hz), z = d - 1;
+    const half = W * 0.42 / d, cx = dvRoadCx(g, z);
+    const band = Math.floor((z + g.pos) / 4) % 2;
+    ctx.fillStyle = band ? (g.rain ? '#1c5f2c' : '#1f7a33') : (g.rain ? '#185224' : '#1a6b2b');
+    ctx.fillRect(0, y, W, 2);
+    ctx.fillStyle = g.rain ? (band ? '#3a3f47' : '#353a42') : (band ? '#4a4a52' : '#44444c');
+    ctx.fillRect(cx - half, y, half * 2, 2);
+    ctx.fillStyle = band ? '#ff3b30' : '#f2f2f2';
+    ctx.fillRect(cx - half, y, half * 0.08, 2);
+    ctx.fillRect(cx + half * 0.92, y, half * 0.08, 2);
+    if (band === 0) { ctx.fillStyle = '#e8e8e8'; ctx.fillRect(cx - half * 0.33, y, Math.max(1, half * 0.03), 2); ctx.fillRect(cx + half * 0.33, y, Math.max(1, half * 0.03), 2); }
+  }
+  const poles = [];
+  for (let k = 0; k < 14; k++) { const z = (((k * 6 - g.pos) % 84) + 84) % 84; if (z > 0.3) poles.push(z); }
+  poles.sort((a, b) => b - a).forEach(z => {
+    const { d, y } = dvProj(z), cx = dvRoadCx(g, z);
+    const off = (W * 0.42 / d) * 1.22, sz = W * 0.06 / d;
+    [-1, 1].forEach(side => {
+      const x = cx + side * off;
+      ctx.fillStyle = '#5b4a3a'; ctx.fillRect(x - sz * 0.15, y - sz * 3, sz * 0.3, sz * 3);
+      ctx.fillStyle = g.rain ? '#1f4d2a' : '#2f7d3a'; ctx.beginPath(); ctx.arc(x, y - sz * 3, sz * 0.8, 0, Math.PI * 2); ctx.fill();
+    });
+  });
+  g.obs.slice().sort((a, b) => b.z - a.z).forEach(o => {
+    const z = Math.max(o.z, -0.2), { d, y } = dvProj(z);
+    const half = W * 0.42 / d, x = dvRoadCx(g, z) + o.lane * half * 0.66, w = W * 0.2 / d;
+    if (o.kind === 'coin') {
+      const r = Math.max(3, W * 0.07 / d);
+      ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(x, y - r * 2.5, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b8860b'; ctx.lineWidth = Math.max(1, r * 0.2); ctx.stroke();
+    } else if (o.kind === 'pit') {
+      ctx.fillStyle = '#0c0c0e'; ctx.beginPath(); ctx.ellipse(x, y - w * 0.05, w * 0.5, w * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3a3a40'; ctx.lineWidth = Math.max(1, w * 0.05); ctx.stroke();
+    } else {
+      drawDvCar(ctx, x, y, w, '#c0392b', false);
+    }
+  });
+  g.dust = g.dust || [];
+  const px = W / 2 + g.visLane * (W * 0.42) * 0.66;
+  ctx.save(); ctx.translate(px, H - 14); ctx.rotate(-(g.lane - g.visLane) * 0.08); ctx.translate(-px, -(H - 14));
+  drawDvCar(ctx, px, H - 14, W * 0.2, '#30d158', true);
+  if (g.brake) {
+    const w = W * 0.2, x0 = px - w / 2, yb = H - 14 - w * 0.7 * 0.55;
+    ctx.fillStyle = 'rgba(255,40,40,.75)';
+    ctx.fillRect(x0 + w * 0.05, yb, w * 0.14, 4); ctx.fillRect(x0 + w * 0.81, yb, w * 0.14, 4);
+  }
+  ctx.restore();
+  if (g.rain) {
+    ctx.fillStyle = 'rgba(120,150,190,.08)'; ctx.fillRect(-10, -10, W + 20, H + 20);
+    ctx.strokeStyle = 'rgba(190,210,235,.55)'; ctx.lineWidth = 1;
+    g.drops.forEach(d => { ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + 9); ctx.stroke(); });
+  }
+  if (g.flash > 0) { ctx.fillStyle = `rgba(255,40,40,${g.flash * 0.6})`; ctx.fillRect(-10, -10, W + 20, H + 20); }
+  ctx.restore();
+}
+function drawDvCar(ctx, x, yb, w, color, player) {
+  const h = w * 0.7, x0 = x - w / 2, y0 = yb - h;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, yb, w * 0.55, w * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111'; [0.2, 0.8].forEach(p => { ctx.beginPath(); ctx.arc(x0 + w * p, yb - w * 0.02, w * 0.09, 0, Math.PI * 2); ctx.fill(); });
+  ctx.fillStyle = color; ctx.fillRect(x0, y0 + h * 0.35, w, h * 0.65);
+  ctx.fillStyle = color === '#30d158' ? '#1e8f3a' : '#8e2a20'; ctx.fillRect(x0 + w * 0.18, y0, w * 0.64, h * 0.45);
+  ctx.fillStyle = 'rgba(160,210,255,.75)'; ctx.fillRect(x0 + w * 0.24, y0 + h * 0.07, w * 0.52, h * 0.3);
+  ctx.fillStyle = player ? '#ffd60a' : '#ff6b5e';
+  ctx.fillRect(x0 + w * 0.05, y0 + h * 0.55, w * 0.14, h * 0.1); ctx.fillRect(x0 + w * 0.81, y0 + h * 0.55, w * 0.14, h * 0.1);
+  if (player) { ctx.fillStyle = 'rgba(255,240,180,.25)'; ctx.beginPath(); ctx.moveTo(x0 + w * 0.2, y0 + h * 0.4); ctx.lineTo(x0 - w * 0.2, y0 - h * 0.6); ctx.lineTo(x0 + w * 1.2, y0 - h * 0.6); ctx.lineTo(x0 + w * 0.8, y0 + h * 0.4); ctx.fill(); }
+}
+function dvHud() {
+  const g = driveGame; if (!g) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+  const m = dvMultOf(g.combo);
+  set('dvSpeed', String(Math.round(g.speed * 4.5)));
+  set('dvCombo', '×' + m);
+  set('dvComboSub', m >= 5 ? 'максимум' : `до ×${m + 1}: ${5 * m - g.combo}`);
+  set('dvEarn', fmtRub(Math.max(0, g.reward)));
+  set('dvLeft', Math.max(0, Math.ceil((DRIVE.time - g.elapsed) / 1000)) + 'с');
+  const tb = document.getElementById('dvTime');
+  if (tb) tb.style.width = Math.min(100, g.elapsed / DRIVE.time * 100) + '%';
+  const chip = t => `<span style="padding:4px 10px;border-radius:10px;background:#2a2a2e;">${t}</span>`;
+  set('dvChips', chip('Объехали ' + g.dodged) + chip('Монетки ' + g.coins) + chip('Удары ' + g.hits));
+  set('dvMsg', g.msg && (g.hits || g.coins) ? `<span style="color:${g.hits ? '#ff453a' : '#30d158'}">${g.msg}</span>` : '');
+}
+function dvMove(d) {
+  const g = driveGame; if (!g) return;
+  g.lane = Math.min(1, Math.max(-1, g.lane + d));
+}
+function endTestDrive() {
+  const g = driveGame; if (!g) return;
+  cancelAnimationFrame(g.raf);
+  window.removeEventListener('keydown', dvKey);
+  window.removeEventListener('keyup', dvKey);
+  driveGame = null;
+  const score = g.dodged + g.coins * 2 - g.hits * 3;
+  let grade = 'C', bonus = 0;
+  DV_GRADES.forEach(([min, gr, b]) => { if (score >= min) { grade = gr; bonus = b; } });
+  const total = Math.max(0, g.reward) + bonus;
+  const wear = Math.round(g.hits * DRIVE.hitWear * (g.suspBad ? 1.5 : 1));
+  state.balance += total;
+  const car = state.inventory[g.index];
+  if (car) {
+    car.parts.suspension = Math.max(0, car.parts.suspension - wear);
+    addLog(MY_ID, `Пробная ${car.name}: оценка ${grade}, объехали ${g.dodged}, монетки ${g.coins}, удары ${g.hits}, +${fmtRub(total)}`);
+  }
+  const clean = g.hits === 0 && g.dodged >= 10;
+  if (clean) unlockAchievement('racer');
+  progressQuest('drive', clean ? 1 : 0);
+  saveState(); updateBankUI(); renderGarage();
+  document.getElementById('dvWrap')?.remove();
+  showSheet(`Оценка ${grade}`, `Объехали: ${g.dodged}\nМонетки: ${g.coins}\nУдары: ${g.hits}\nЛучшее комбо: ×${dvMultOf(g.bestCombo)}\n\nНаграда: ${fmtRub(total)}${bonus ? ` (премия ${fmtRub(bonus)})` : ''}\nПодвеска: −${wear}%`, () => {});
+  playBeep(grade === 'S' || grade === 'A');
 }
 
 // ----- Продажа цены -----
@@ -1255,6 +1655,38 @@ function showLeaderboard() {
   showSheet('🏆 Локальный топ', rows.map((r, i) => `${i + 1}. ID ${r.id} — ${fmtRub(r.bal)} (ур. ${r.lvl})`).join('\n'), null);
 }
 
+// ================= ЕЖЕДНЕВНЫЕ ЗАДАНИЯ =================
+const QUEST_POOL = [
+  { key: 'sell', text: 'Продать 2 машины', need: 2, reward: 20000 },
+  { key: 'repair', text: 'Починить 3 детали (хорошо или идеально)', need: 3, reward: 15000 },
+  { key: 'drive', text: 'Пробная без ударов (10+ объездов)', need: 1, reward: 10000 },
+];
+function todayKey() { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
+function ensureQuests() {
+  if (!state.quests || state.quests.day !== todayKey()) {
+    state.quests = { day: todayKey(), items: QUEST_POOL.map(q => ({ ...q, have: 0, done: false })) };
+    saveState();
+  }
+  return state.quests.items;
+}
+function progressQuest(key, n = 1) {
+  if (!n) return;
+  ensureQuests().forEach(q => {
+    if (q.key !== key || q.done) return;
+    q.have = Math.min(q.need, q.have + n);
+    if (q.have >= q.need) {
+      q.done = true; state.balance += q.reward;
+      showToast(`🎯 Задание выполнено: +${fmtRub(q.reward)}`); playBeep(true);
+    }
+  });
+  saveState(); updateBankUI();
+}
+function showQuests() {
+  const items = ensureQuests();
+  const text = items.map(q => `${q.done ? '✅' : '▫️'} ${q.text}: ${q.have}/${q.need} · ${fmtRub(q.reward)}`).join('\n');
+  showSheet('Задания на сегодня', text, () => {});
+}
+
 function addXP(amount) {
   state.xp += amount;
   const need = state.level * ECON.levelXpStep;
@@ -1270,7 +1702,7 @@ function addXP(amount) {
 function unlockAchievement(id) {
   if (state.achievements.includes(id)) return;
   state.achievements.push(id);
-  const names = { first_buy: 'Первая покупка', first_sell: 'Первая продажа', level_5: 'Уровень 5', level_10: 'Уровень 10', rich: 'Миллионер', dealer: '10 сделок', garage_full: 'Полный гараж' };
+  const names = { first_buy: 'Первая покупка', first_sell: 'Первая продажа', level_5: 'Уровень 5', level_10: 'Уровень 10', rich: 'Миллионер', dealer: '10 сделок', garage_full: 'Полный гараж', racer: 'Гонщик' };
   if (names[id]) showToast('🏆 Достижение: ' + names[id]);
 }
 
@@ -1403,6 +1835,7 @@ function finishBuy(price) {
 }
 
 function finishSell(index, finalPrice) {
+  progressQuest('sell');
   const car = state.inventory[index];
   if (!car) return;
   const profit = finalPrice - car.price;
@@ -1662,6 +2095,8 @@ function listCar(price) {
   showToast(`Объявление в автосалоне: ${car.name} за ${fmtRub(price)}`);
 }
 
+const NUDGES = ['Вы там?', 'Ну что, цена окончательная?', 'Алло, ответьте.', 'Я ещё жду ответа.'];
+const MAT_NUDGE = ['Ты там вообще, или уснул?', 'Блин, долго думаешь, а?', 'Алё, цена есть или нет?'];
 function processListings() {
   const now = Date.now();
   let changed = false;
@@ -1669,6 +2104,16 @@ function processListings() {
     if (!l.contacted && now >= l.contactAt) {
       l.contacted = true; changed = true;
       addDialogMessage(dk(l), `${l.buyerName} · ${l.car.name}`, l.buyerAvatar, { from: 'them', text: openerText(l) }, true);
+      return;
+    }
+    // Покупатель напоминает, если продавец долго молчит (раз за круг)
+    if (l.contacted && l.nudgeRound !== (l.round || 0)) {
+      const d = findDialog(dk(l));
+      const last = d && d.messages[d.messages.length - 1];
+      if (last && last.from === 'them' && now - last.t >= 45000) {
+        l.nudgeRound = l.round || 0; changed = true;
+        addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: pickRandom(state.matMode ? MAT_NUDGE : NUDGES) }, true);
+      }
     }
   });
   if (changed) saveState();
@@ -1735,6 +2180,7 @@ function completeListingSale(id, price) {
   if (state.balance >= 1000000) unlockAchievement('rich');
   saveState(); updateBankUI(); refreshSalon();
   addLog(MY_ID, `Продана ${l.car.name} за ${fmtRub(price)} (${profit >= 0 ? '+' : ''}${fmtRub(profit)})`);
+  progressQuest('sell');
   playBeep(true);
   showToast(`Продана ${l.car.name} · ${profit >= 0 ? '+' : ''}${fmtRub(profit)}`);
 }
@@ -1910,7 +2356,333 @@ function downloadGame() {
   a.href = url; a.download = 'perekup-igra.html';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  showToast('Файл игры скачан');
+  showToast('Файл скачан. Откройте его по https-ссылке, чтобы установить');
+}
+
+// ================= АУКЦИОН =================
+let auc = null;
+const AUC_TAUNT_MAT = ['Мой, блять!', 'Ха, не жмись!', 'Слабо перебить?', 'Охренеть, дорого...'];
+const AUC_TAUNT = ['Мой!', 'Не жмись, добавь!', 'Слабо перебить?', 'Дорого, но ладно...'];
+function roundUp1k(v) { return Math.max(1000, Math.ceil(v / 1000) * 1000); }
+function startAuction() {
+  if (auc) return;
+  if (state.inventory.length >= state.garageLimit) return showToast('Гараж полон, аукцион недоступен');
+  ensureGameStyle();
+  const car = makeCar();
+  if (Math.random() < 0.3) car.plate = rollPlate();
+  const mv = marketValue(car);
+  const start = roundUp1k(mv * 0.45);
+  const pool = BUYER_PROFILES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+  auc = {
+    car, mv, price: start, leader: null, endAt: Date.now() + 40000, log: [], over: false, timer: null,
+    bots: pool.map(pf => ({ name: pf.name, avatar: avatarHtml(pf.name, pf.color), budget: rollBudget(mv, 0.7, 1.25), active: true, agg: Math.random() < 0.5 })),
+  };
+  const wrap = document.createElement('div');
+  wrap.className = 'dv-wrap'; wrap.id = 'aucWrap';
+  wrap.innerHTML = `<div class="dv-box" style="max-width:360px">
+    <div style="font-weight:700;font-size:17px">🔨 Аукцион</div>
+    <img src="${carImg(car)}" style="width:100%;max-width:300px;border-radius:12px;margin:8px auto;display:block">
+    <div style="font-weight:700">${escHtml(car.name)}</div>
+    <div class="muted" style="font-size:12px;margin-top:2px">${car.year} г. · ${car.hp} л.с.${car.plate ? ' · номер ' + escHtml(car.plate.text) : ''}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <div style="text-align:left"><div class="muted" style="font-size:12px">Текущая ставка</div><div id="aucPrice" style="font-size:22px;font-weight:800;color:#30d158"></div></div>
+      <div style="text-align:right"><div class="muted" style="font-size:12px">Осталось</div><div id="aucTime" style="font-size:22px;font-weight:800"></div></div>
+    </div>
+    <div id="aucLeader" style="font-size:13px;margin-top:4px;min-height:18px"></div>
+    <div id="aucBidders" style="display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap"></div>
+    <div id="aucLog" style="text-align:left;font-size:13px;height:110px;overflow:hidden;background:#2c2c2e;border-radius:10px;padding:8px;line-height:1.5"></div>
+    <div id="aucBtns" style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn secondary" style="flex:1" onclick="aucBid(0.05)">+5%</button>
+      <button class="btn secondary" style="flex:1" onclick="aucBid(0.10)">+10%</button>
+      <button class="btn secondary" style="flex:1" onclick="aucBid(0.25)">+25%</button>
+    </div>
+    <button class="btn danger" style="width:100%;margin-top:6px" onclick="aucLeave()">Выйти</button>
+    <div class="muted" style="font-size:12px;margin-top:6px">Побеждает последняя ставка. Ставка за 8 секунд до конца продлевает торги.</div>
+  </div>`;
+  document.body.appendChild(wrap);
+  aucLog('Аукцион открыт. Стартовая ставка ' + fmtRub(start));
+  auc.timer = setInterval(aucTick, 1000);
+  aucRender();
+}
+function aucLog(text) {
+  if (!auc) return;
+  auc.log.unshift(text);
+  auc.log = auc.log.slice(0, 6);
+}
+function aucTick() {
+  const a = auc; if (!a || a.over) return;
+  if (Date.now() >= a.endAt) return aucFinish();
+  const act = a.bots.map((b, i) => i).filter(i => a.bots[i].active && a.leader !== i);
+  if (act.length && Math.random() < 0.6) {
+    const idx = pickRandom(act), b = a.bots[idx];
+    const next = roundUp1k(a.price * (b.agg ? 1.08 : 1.03) + 1);
+    if (next > b.budget) { b.active = false; aucLog(`${b.name} выбыл`); }
+    else {
+      a.price = next; a.leader = idx;
+      const taunts = state.matMode ? AUC_TAUNT_MAT : AUC_TAUNT;
+      aucLog(`${b.name}: ${fmtRub(next)}` + (Math.random() < 0.4 ? ` · «${pickRandom(taunts)}»` : ''));
+    }
+  }
+  aucRender();
+}
+function aucBid(pct) {
+  const a = auc; if (!a || a.over) return;
+  if (state.inventory.length >= state.garageLimit) return showToast('Гараж полон');
+  const next = Math.max(a.price + 1000, roundUp1k(a.price * (1 + pct)));
+  if (next > state.balance) return showToast('Не хватает денег: ' + fmtRub(next));
+  a.price = next; a.leader = 'me';
+  aucLog(`Вы: ${fmtRub(next)}`);
+  if (a.endAt - Date.now() < 8000) a.endAt = Date.now() + 8000;
+  playBeep(true);
+  aucRender();
+}
+function aucRender() {
+  const a = auc; if (!a) return;
+  const el = id => document.getElementById(id);
+  if (!el('aucPrice')) return;
+  el('aucPrice').textContent = fmtRub(a.price);
+  const left = a.over ? 0 : Math.max(0, Math.ceil((a.endAt - Date.now()) / 1000));
+  el('aucTime').textContent = a.over ? '—' : left + 'с';
+  el('aucTime').style.color = left <= 8 ? '#ff453a' : '';
+  el('aucLeader').innerHTML = a.leader === 'me' ? '<b style="color:#30d158">Вы лидируете</b>'
+    : a.leader === null ? 'Ставок пока нет' : `Лидирует: <b>${escHtml(a.bots[a.leader].name)}</b>`;
+  el('aucBidders').innerHTML = a.bots.map((b, i) =>
+    `<div style="text-align:center;font-size:11px;width:56px;opacity:${b.active ? 1 : 0.35}">
+      <div style="${a.leader === i ? 'outline:2px solid #30d158;border-radius:50%;' : ''}">${b.avatar}</div>${escHtml(b.name)}${b.agg ? ' 🔥' : ''}</div>`).join('');
+  el('aucLog').innerHTML = a.log.map(x => `<div>${escHtml(x)}</div>`).join('');
+}
+function aucFinish() {
+  const a = auc; if (!a || a.over) return;
+  a.over = true; clearInterval(a.timer);
+  let msg;
+  if (a.leader === 'me') {
+    if (state.balance < a.price || state.inventory.length >= state.garageLimit) {
+      msg = 'Не хватило денег или места, лот ушёл';
+    } else {
+      const car = a.car;
+      car.price = a.price; car.boughtAt = Date.now(); car.hot = false; car.hotPrice = 0;
+      state.balance -= a.price; state.spent += a.price;
+      state.inventory.push(car); state.totalDeals += 1;
+      addXP(ECON.xpBuy);
+      unlockAchievement('first_buy');
+      if (state.inventory.length >= state.garageLimit) unlockAchievement('garage_full');
+      addLog(MY_ID, `Аукцион: куплена ${car.name} за ${fmtRub(a.price)}`);
+      msg = `🏆 Ваша! ${car.name} за ${fmtRub(a.price)}`;
+      playBeep(true);
+    }
+  } else if (a.leader === null) {
+    msg = 'Никто не ставил. Лот снят.';
+  } else {
+    msg = `Выиграл ${a.bots[a.leader].name} за ${fmtRub(a.price)}`;
+  }
+  aucLog(msg);
+  saveState(); updateBankUI(); renderGarage(); aucRender();
+  showToast(msg);
+  const btns = document.getElementById('aucBtns');
+  if (btns) btns.style.display = 'none';
+  setTimeout(() => {
+    if (auc === a) { auc = null; document.getElementById('aucWrap')?.remove(); }
+  }, 3500);
+}
+function aucLeave() {
+  if (!auc) return;
+  clearInterval(auc.timer);
+  auc = null;
+  document.getElementById('aucWrap')?.remove();
+  showToast('Вы вышли из аукциона');
+}
+
+// ================= АПГРЕЙД (экран с шансом, стрелкой и сеткой целей) =================
+let upg = null;
+function openUpgrader() {
+  if (upg) return;
+  ensureGameStyle();
+  const wrap = document.createElement('div');
+  wrap.id = 'upgWrap';
+  wrap.style.cssText = 'position:fixed;inset:0;background:#0b0b0d;z-index:480;overflow:auto;padding:14px 12px 28px;color:#fff;';
+  document.body.appendChild(wrap);
+  upg = { pick: null, topup: 0, target: null, targets: [], busy: false, history: [] };
+  upgRollTargets();
+  upgRender();
+}
+function closeUpgrader() {
+  if (upg && upg.busy) return showToast('Дождитесь результата');
+  document.getElementById('upgWrap')?.remove();
+  upg = null;
+}
+function upgRollTargets(extra = false) {
+  const list = extra ? upg.targets.slice() : [];
+  const need = extra ? 12 : 36;
+  for (let i = 0; i < need; i++) list.push(makeCar());
+  upg.targets = list.sort((x, y) => marketValue(x) - marketValue(y));
+  if (!extra) upg.target = null;
+}
+function upgPick(i) { if (!upg || upg.busy) return; upg.pick = i; upgRender(); }
+function upgTarget(i) {
+  if (!upg || upg.busy) return;
+  const t = upg.targets[i];
+  const car = (upg.pick !== null && state.inventory[upg.pick]) || null;
+  const stake = (car ? marketValue(car) : 0) + upg.topup;
+  if (marketValue(t) <= stake) return showToast('Цель должна стоить дороже ставки');
+  upg.target = t; upgRender();
+}
+function upgTop(v) { if (!upg || upg.busy) return; upg.topup = +v; upgRender(); }
+function upgChance() {
+  const car = (upg.pick !== null && state.inventory[upg.pick]) || null;
+  const stake = (car ? marketValue(car) : 0) + upg.topup;
+  if (!upg.target || stake <= 0 || marketValue(upg.target) <= stake) return 0;
+  return Math.max(0.01, Math.min(0.85, 0.9 * stake / marketValue(upg.target)));
+}
+function upgRender() {
+  if (!upg) return;
+  const wrap = document.getElementById('upgWrap'); if (!wrap) return;
+  const car = (upg.pick !== null && state.inventory[upg.pick]) || null;
+  const ch = upgChance(), pct = Math.round(ch * 100), C = 2 * Math.PI * 80;
+  const stakeNow = ((car ? marketValue(car) : 0) + upg.topup);
+  const maxTop = Math.floor(Math.min(state.balance, 1000000) / 1000) * 1000;
+  const card = (c, label) => c
+    ? `<img src="${carImg(c)}" style="width:100%;max-width:220px;display:block;margin:0 auto 8px;border-radius:10px;">
+       <div style="font-weight:700">${escHtml(c.name)}</div>
+       <div class="muted" style="font-size:12px">${c.year} г. · ${c.hp} л.с.${c.plate ? ' · ' + escHtml(c.plate.text) : ''}</div>
+       <div style="font-size:18px;font-weight:800;color:#ffd60a;margin-top:6px">${fmtRub(marketValue(c))}</div>`
+    : `<div class="muted" style="padding:18px 0">${label}</div>`;
+  wrap.innerHTML = `<div style="max-width:880px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-weight:800;font-size:20px">⬆️ Апгрейд</div>
+      <button class="btn secondary small" onclick="closeUpgrader()">✕ Закрыть</button>
+    </div>
+    <div class="muted" style="font-size:13px;margin-bottom:14px;">Ставьте машину (можно доплатить) и выберите цель. Чем дороже цель, тем ниже шанс.</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
+      <div style="background:#16161a;border-radius:16px;padding:14px;">
+        <div class="muted" style="font-size:12px;margin-bottom:8px">ВАША СТАВКА</div>
+        ${card(car, 'Выберите машину из гаража ниже')}
+        <div style="margin-top:12px;">
+          <div class="muted" style="font-size:12px;">Доплата: ${fmtRub(upg.topup)}</div>
+          <input type="range" min="0" max="${maxTop}" step="1000" value="${Math.min(upg.topup, maxTop)}" onchange="upgTop(this.value)" style="width:100%;" ${upg.busy ? 'disabled' : ''}>
+        </div>
+      </div>
+      <div style="position:relative;width:200px;height:200px;">
+        <svg width="200" height="200" viewBox="0 0 200 200" style="position:absolute;inset:0;">
+          <defs><linearGradient id="upgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2e" stroke-width="16"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="url(#upgG)" stroke-width="16" stroke-linecap="round"
+            stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - ch)}" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div id="upgNeedle" style="position:absolute;left:98px;top:0;width:4px;height:100px;transform-origin:2px 100px;transform:rotate(0deg);">
+          <div style="width:4px;height:100px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff;"></div>
+        </div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div style="font-size:30px;font-weight:800;">${pct}%</div><div class="muted" style="font-size:12px;">шанс</div>
+        </div>
+      </div>
+      <div style="background:#16161a;border-radius:16px;padding:14px;">
+        <div class="muted" style="font-size:12px;margin-bottom:8px">ЦЕЛЬ</div>
+        ${card(upg.target, 'Выберите цель ниже')}
+      </div>
+    </div>
+    <div style="text-align:center;margin:18px 0;">
+      <button class="btn" style="min-width:240px;padding:14px 20px;font-size:17px;" ${!car || !upg.target || upg.busy ? 'disabled' : ''} onclick="upgGo()">⬆️ Улучшить</button>
+    </div>
+    <div id="upgResultBox" style="text-align:center;min-height:24px;font-weight:700;"></div>
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:26px;margin:6px 0 14px;">${upg.history.map(h => `<span style="padding:3px 9px;border-radius:10px;font-size:12px;font-weight:700;background:${h.win ? 'rgba(48,209,88,.15)' : 'rgba(255,69,58,.15)'};color:${h.win ? '#30d158' : '#ff453a'};">${h.win ? '✓' : '✗'} x${h.x}</span>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;">
+      <div style="background:#16161a;border-radius:16px;padding:12px;">
+        <div class="muted" style="font-size:12px;margin-bottom:8px">ВАШИ МАШИНЫ (${state.inventory.length})</div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;">
+          ${state.inventory.length ? state.inventory.map((c, i) => `<button class="btn ${upg.pick === i ? '' : 'secondary'} small" style="text-align:left;display:flex;align-items:center;gap:8px;" onclick="upgPick(${i})" ${upg.busy ? 'disabled' : ''}><img src="${carImg(c)}" style="width:64px;height:auto;border-radius:6px;flex:none;"><span>${escHtml(c.name)} · ${fmtRub(marketValue(c))}</span></button>`).join('') : '<div class="muted">В гараже нет машин</div>'}
+        </div>
+      </div>
+      <div style="background:#16161a;border-radius:16px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="muted" style="font-size:12px">ЦЕЛИ</div>
+          <div style="display:flex;gap:6px;"><button class="btn secondary small" onclick="upgRollTargets(true);upgRender()" ${upg.busy ? 'disabled' : ''}>➕ Ещё</button><button class="btn secondary small" onclick="upgRollTargets();upgRender()" ${upg.busy ? 'disabled' : ''}>🔄 Обновить</button></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:340px;overflow:auto;">
+          ${upg.targets.map((c, i) => `<div onclick="upgTarget(${i})" style="cursor:pointer;opacity:${marketValue(c) <= stakeNow ? 0.35 : 1};background:#1f1f24;border-radius:12px;padding:8px;border:2px solid ${upg.target === c ? '#ffd60a' : 'transparent'};">
+            <img src="${carImg(c)}" style="width:100%;display:block;border-radius:8px;margin-bottom:4px;"><div style="font-size:12px;font-weight:700;min-height:30px;">${escHtml(c.name)}</div>
+            <div style="font-size:12px;color:#ffd60a;font-weight:700;">${fmtRub(marketValue(c))}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function upgGo() {
+  if (!upg || upg.busy) return;
+  const car = state.inventory[upg.pick], tgt = upg.target;
+  if (!car || !tgt) return;
+  if (upg.topup > state.balance) return showToast('Не хватает денег на доплату');
+  const stake = marketValue(car) + upg.topup;
+  if (marketValue(tgt) <= stake) return showToast('Цель должна стоить дороже ставки');
+  const ch = upgChance();
+  const win = Math.random() < ch;
+  const C = ch * 360;
+  const deg = win ? Math.random() * C : C + Math.random() * (360 - C);
+  upg.busy = true;
+  const needle = document.getElementById('upgNeedle');
+  upgRender(); // перерисовали кнопки в состоянии «занято» (стрелка ниже пересоздаётся — сбрасываем)
+  const n2 = document.getElementById('upgNeedle');
+  const box = document.getElementById('upgResultBox');
+  if (box) box.textContent = 'Крутим…';
+  requestAnimationFrame(() => {
+    if (!n2) return;
+    n2.style.transition = 'transform 2.2s cubic-bezier(.12,.7,.1,1)';
+    n2.style.transform = `rotate(${1440 + deg}deg)`;
+  });
+  setTimeout(() => {
+    state.balance -= upg.topup; state.spent += upg.topup;
+    state.inventory.splice(upg.pick, 1);
+    let resText;
+    if (win) {
+      tgt.price = stake; tgt.boughtAt = Date.now(); tgt.hot = false; tgt.hotPrice = 0;
+      state.inventory.push(tgt);
+      upg.targets = upg.targets.filter(c => c !== tgt);
+      resText = `<span style="color:#30d158">Успех! ${escHtml(car.name)} → ${escHtml(tgt.name)}</span>`;
+      addLog(MY_ID, `Апгрейд: ${car.name} → ${tgt.name}`);
+      playBeep(true);
+    } else {
+      resText = `<span style="color:#ff453a">Не повезло: ${escHtml(car.name)} ушла</span>`;
+      addLog(MY_ID, `Апгрейд провален: ${car.name}`);
+      playBeep(false);
+    }
+    upg.history = [{ win, x: (marketValue(tgt) / stake).toFixed(1) }, ...upg.history].slice(0, 8);
+    upg.busy = false; upg.pick = null; upg.topup = 0; upg.target = null;
+    saveState(); updateBankUI(); renderGarage();
+    upgRender();
+    const rb = document.getElementById('upgResultBox');
+    if (rb) rb.innerHTML = resText;
+  }, 2300);
+}
+
+// ================= УСТАНОВКА КАК ПРИЛОЖЕНИЯ (PWA) =================
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+function setupPWA() {
+  const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#121212"/><text x="256" y="330" font-size="260" text-anchor="middle">🚗</text></svg>';
+  const icon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+  if (!document.querySelector('link[rel="icon"]')) {
+    const l = document.createElement('link'); l.rel = 'icon'; l.href = icon; document.head.appendChild(l);
+  }
+  if (document.querySelector('link[rel="manifest"]')) return;
+  const manifest = {
+    name: 'Перекуп Машин', short_name: 'Перекуп', lang: 'ru', display: 'standalone',
+    orientation: 'portrait', background_color: '#121212', theme_color: '#121212',
+    icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+  };
+  try {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = url; document.head.appendChild(l);
+  } catch (e) { /* без манифеста игра работает как обычная страница */ }
+}
+function installApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(c => {
+      if (c.outcome === 'accepted') showToast('Перекуп установлен на экран');
+      deferredInstall = null;
+    });
+    return;
+  }
+  showToast('Кнопка появится, когда игра открыта по https-ссылке в Chrome. В Safari: «Поделиться → На экран «Домой»»');
 }
 
 // ================= ТЕКСТОВЫЙ ВВОД В ИГРЕ (вместо prompt) =================
@@ -1973,13 +2745,13 @@ function rollPlate() {
   const r = Math.random();
   const region = pickRandom(PLATE_REGIONS);
   let text, rarity;
-  if (r < 0.02) {
+  if (r < 0.05) {
     const a = plateLetter();
     text = `${a}777${a}${a} ${region}`; rarity = 'fullblatt';
-  } else if (r < 0.10) {
+  } else if (r < 0.17) {
     const a = plateLetter(), b = plateLetter(), d = String(randInt(1, 9)).repeat(3);
     text = `${a}${d}${b}${b} ${region}`; rarity = 'pretty';
-  } else if (r < 0.30) {
+  } else if (r < 0.45) {
     const a = plateLetter(), x = randInt(0, 9), y = randInt(0, 9);
     text = `${a}${x}${y}${x}${plateLetter()}${plateLetter()} ${region}`; rarity = 'rare';
   } else {
@@ -2000,7 +2772,7 @@ function renderPlates() {
     track.style.transform = 'translateX(0px)';
   }
   document.getElementById('plateList').innerHTML = state.plates.length
-    ? state.plates.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">${plateHtml(p)}<span class="muted">${RARITY[p.rarity].n} · ×${p.mult}</span></div>`).join('')
+    ? state.plates.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">${plateHtml(p)}<span class="muted">${RARITY[p.rarity].n} · ×${p.mult}</span><button class="btn secondary small" onclick="sellPlate('${p.id}')">${plateSellArm === p.id ? 'Точно?' : 'Продать ' + fmtRub(plateSellPrice(p))}</button></div>`).join('')
     : '<div class="muted">Пока нет номеров. Крутите рулетку.</div>';
 }
 
@@ -2032,6 +2804,22 @@ function spinPlate() {
     playBeep(result.rarity !== 'common');
     renderPlates();
   }, 3300);
+}
+
+function plateSellPrice(p) { return Math.round(ECON.plateCost * ({ common: 0.6, rare: 2, pretty: 6, fullblatt: 30 }[p.rarity] || 1) / 100) * 100; }
+let plateSellArm = null;
+function sellPlate(pid) {
+  const i = state.plates.findIndex(p => p.id === pid);
+  if (i < 0) return;
+  if (plateSellArm !== pid) { plateSellArm = pid; renderPlates(); return showToast('Нажмите ещё раз, чтобы продать номер'); }
+  plateSellArm = null;
+  const p = state.plates.splice(i, 1)[0];
+  const price = plateSellPrice(p);
+  state.balance += price;
+  addLog(MY_ID, `Продан номер ${p.text} за ${fmtRub(price)}`);
+  saveState(); updateBankUI(); renderPlates();
+  showToast(`Номер ${p.text} продан за ${fmtRub(price)}`);
+  playBeep(true);
 }
 
 function openPlatePicker(index) {
@@ -2071,6 +2859,7 @@ function unequipPlate(index) {
 
 // ================= СТАРТ =================
 function initGame() {
+  setupPWA();
   carsData = Array.from({ length: CAR_COUNT }, () => makeCar());
   loadState();
   updateBankUI();
