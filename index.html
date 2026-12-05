@@ -275,6 +275,7 @@
   <div class="app-icon" onclick="openScreen('settings')"><div class="icon-box settings">⚙️</div><div class="icon-label">Настройки</div></div>
   <div class="app-icon" onclick="openUpgrader()"><div class="icon-box" style="background:linear-gradient(135deg,#30d158,#0a84ff)">⬆️</div><div class="icon-label">Апгрейд</div></div>
   <div class="app-icon" onclick="startAuction()"><div class="icon-box" style="background:linear-gradient(135deg,#ff9f0a,#ff375f)">🔨</div><div class="icon-label">Аукцион</div></div>
+  <div class="app-icon" onclick="openPotions()"><div class="icon-box" style="background:linear-gradient(135deg,#30d158,#64d2ff)">🧪</div><div class="icon-label">Зелья</div></div>
   <div class="app-icon" onclick="showQuests()"><div class="icon-box" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6)">🎯</div><div class="icon-label">Задания</div></div>
 </div>
 
@@ -422,7 +423,8 @@
     <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5;">Установка работает, когда игра открыта по https-ссылке (Chrome на Android, Safari на iPhone: «Поделиться → На экран «Домой»»). Настоящий APK в браузере не собрать.</div>
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v57</div>
+    <button class="btn danger" style="width:100%;margin-top:8px;" onclick="resetAllAccounts()">🗑 Обнулить все аккаунты</button>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v60</div>
   </div>
 </div>
 
@@ -1054,10 +1056,19 @@ function ensureGameStyle() {
   const st = document.createElement('style'); st.id = 'gameStyle'; st.textContent = RG_CSS; document.head.appendChild(st);
 }
 
-// ---------- Ремонт: мини-игра со стоп-маркером ----------
+// ---------- Ремонт: игрок сам перетаскивает детали на машину ----------
+// x/y — точка на картинке машины в процентах; tol — радиус в пикселях, в который надо бросить
+const REPAIR_STEPS = {
+  engine:       [{ x: 50, y: 46, icon: '🔩', text: 'Перетащите двигатель в моторный отсек' }],
+  transmission: [{ x: 50, y: 80, icon: '⚙️', text: 'Подведите коробку снизу и поставьте на крепление' }],
+  brakes:       [{ x: 24, y: 80, icon: '🛞', text: 'Наденьте тормозной диск на переднее колесо' }, { x: 76, y: 80, icon: '🛞', text: 'Наденьте диск на заднее колесо' }],
+  suspension:   [{ x: 26, y: 62, icon: '🌀', text: 'Вставьте пружину над передним колесом' }, { x: 74, y: 62, icon: '🌀', text: 'Вставьте пружину над задним колесом' }],
+  electrics:    [{ x: 50, y: 40, icon: '⚡', text: 'Подключите провод к разъёму под капотом' }, { x: 60, y: 52, icon: '⚡', text: 'Подключите второй провод' }],
+  body:         [{ x: 36, y: 42, icon: '🧽', text: 'Протрите левый бок кузова' }, { x: 66, y: 42, icon: '🧽', text: 'Протрите правый бок кузова' }, { x: 50, y: 26, icon: '🧽', text: 'Протрите крышу' }],
+};
 function startRepairGame(index, k, t) {
   const car = state.inventory[index];
-  if (!car || repairGame || driveGame) return;
+  if (!car || repairGame) return;
   const key = k + '_' + t;
   if (!(state.bag[key] > 0)) return showToast('Нет такой запчасти');
   if (TIER[t].health <= car.parts[k]) return showToast('Эта запчасть не улучшит деталь');
@@ -1066,71 +1077,97 @@ function startRepairGame(index, k, t) {
   state.balance -= lab; state.spent += lab;
   state.bag[key]--; if (state.bag[key] <= 0) delete state.bag[key];
   saveState(); updateBankUI();
-  ensureGameStyle();
-  // Чем лучше запчасть, тем быстрее маркер и меньше зелёный центр
-  const tier = TIER[t].health;
-  const perfHalf = Math.max(0.02, 0.05 - tier / 100 * 0.02);
-  const speed = (3.5 + Math.random() * 1.5) * (0.8 + tier / 100 * 0.6);
-  const zone = (h, bg) => `<div class="rg-zone" style="left:${(0.5 - h) * 100}%;width:${h * 200}%;background:${bg}"></div>`;
+  repairGame = { index, k, t, steps: REPAIR_STEPS[k] || [{ x: 50, y: 50, icon: '🔧', text: 'Установите деталь' }], i: 0, done: [], msg: '' };
   const wrap = document.createElement('div');
-  wrap.className = 'rg-wrap'; wrap.id = 'rgWrap';
-  wrap.innerHTML = `<div class="rg-box">
-    <div style="font-weight:700;font-size:17px">Установка: ${PART_INFO[k].n} → ${TIER[t].n}</div>
-    <div class="muted" style="font-size:13px;margin-top:6px">Остановите маркер в зелёном центре. Чем дороже запчасть, тем он быстрее.</div>
-    <div style="margin-top:8px;font-size:14px">🔥 Серия: ${repairStreak} <span class="muted">(каждые 3 точных — бонус 3 000 ₽)</span></div>
-    <div class="rg-bar">
-      ${zone(0.30, 'rgba(255,159,10,.35)')}${zone(0.15, 'rgba(10,132,255,.5)')}${zone(perfHalf, 'rgba(48,209,88,.85)')}
-      <div class="rg-marker" id="repairMarker" style="left:50%"></div>
-    </div>
-    <div id="rgInfo" style="min-height:24px;font-size:14px"></div>
-    <button class="btn" id="rgStop" style="width:100%">Стоп</button>
-  </div>`;
+  wrap.id = 'rgWrap';
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
   document.body.appendChild(wrap);
-  repairGame = { index, k, t, p: 0.5, done: false, start: performance.now(), speed, perfHalf, raf: 0 };
-  document.getElementById('rgStop').onclick = () => finishRepairGame(false);
-  const frame = (now) => {
-    if (!repairGame || repairGame.done) return;
-    const el = (now - repairGame.start) / 1000;
-    if (el > 12) return finishRepairGame(true);
-    repairGame.p = 0.5 + 0.5 * Math.sin(el * repairGame.speed);
-    const m = document.getElementById('repairMarker');
-    if (m) m.style.left = (repairGame.p * 100) + '%';
-    repairGame.raf = requestAnimationFrame(frame);
-  };
-  repairGame.raf = requestAnimationFrame(frame);
+  drawRepairStage(car);
 }
-function finishRepairGame(timeout) {
-  if (!repairGame || repairGame.done) return;
-  const g = repairGame;
-  g.done = true; cancelAnimationFrame(g.raf);
+function drawRepairStage(car) {
+  const g = repairGame, wrap = document.getElementById('rgWrap');
+  if (!g || !wrap) return;
+  const step = g.steps[g.i];
+  const total = g.steps.length;
+  const marks = g.done.map(p => `<div style="position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#30d158;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;">✓</div>`).join('');
+  const target = step ? `<div style="position:absolute;left:${step.x}%;top:${step.y}%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;border:2px dashed #ffd60a;box-shadow:0 0 14px rgba(255,214,10,.45);pointer-events:none;"></div>` : '';
+  wrap.innerHTML = `<div style="background:#16161a;border-radius:20px;padding:16px;width:100%;max-width:380px;color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+    <div style="font-weight:800;font-size:17px;">Установка: ${PART_INFO[g.k].n} → ${TIER[g.t].n}</div>
+    <div class="muted" style="font-size:12px;margin-top:2px;">Шаг ${Math.min(g.i + 1, total)} из ${total}</div>
+    <div id="rgStage" style="position:relative;height:230px;margin:12px 0;border-radius:14px;overflow:hidden;background:#0d0d10 url(&quot;${carImg(car)}&quot;) center/contain no-repeat;touch-action:none;user-select:none;">
+      ${target}${marks}
+      ${step ? `<div id="rgItem" style="position:absolute;left:12%;top:90%;transform:translate(-50%,-50%);font-size:34px;cursor:grab;touch-action:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));">${step.icon}</div>` : ''}
+    </div>
+    <div id="rgCaption" style="min-height:44px;font-weight:700;">${g.msg || (step ? step.text : '')}</div>
+    <div style="height:6px;background:#2a2a2e;border-radius:4px;overflow:hidden;margin:10px 0 12px;"><div style="height:100%;width:${(g.i / total) * 100}%;background:linear-gradient(90deg,#0a84ff,#30d158);transition:width .3s;"></div></div>
+    <button class="btn secondary small" onclick="cancelRepairGame()">Отмена (деталь вернётся в запас)</button>
+  </div>`;
+  const item = document.getElementById('rgItem');
+  if (item) item.addEventListener('pointerdown', repairDragStart);
+  if (g.i >= total) finishRepairGame();
+}
+function repairDragStart(e) {
+  const g = repairGame; if (!g) return;
+  const item = e.currentTarget, stage = document.getElementById('rgStage');
+  if (!stage) return;
+  e.preventDefault();
+  item.setPointerCapture(e.pointerId);
+  item.style.transition = 'none';
+  const pos = ev => {
+    const r = stage.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) / r.width * 100, y: (ev.clientY - r.top) / r.height * 100, r };
+  };
+  const move = ev => { const p = pos(ev); item.style.left = p.x + '%'; item.style.top = p.y + '%'; };
+  const up = ev => {
+    item.removeEventListener('pointermove', move);
+    item.removeEventListener('pointerup', up);
+    item.removeEventListener('pointercancel', up);
+    const p = pos(ev), st = g.steps[g.i];
+    const dx = (p.x - st.x) / 100 * p.r.width, dy = (p.y - st.y) / 100 * p.r.height;
+    if (Math.hypot(dx, dy) <= 36) {
+      g.done.push({ x: st.x, y: st.y });
+      g.i++; g.msg = '✅ Готово!';
+      playBeep(true);
+      drawRepairStage(state.inventory[g.index]);
+    } else {
+      g.msg = '❌ Мимо! ' + st.text;
+      playBeep(false);
+      item.style.transition = 'left .35s, top .35s';
+      item.style.left = '12%'; item.style.top = '90%';
+      const cap = document.getElementById('rgCaption'); if (cap) cap.textContent = g.msg;
+    }
+  };
+  item.addEventListener('pointermove', move);
+  item.addEventListener('pointerup', up);
+  item.addEventListener('pointercancel', up);
+}
+function cancelRepairGame() {
+  const g = repairGame; if (!g) return;
   const car = state.inventory[g.index];
-  const d = Math.abs(g.p - 0.5);
-  const grade = timeout ? 'miss' : d <= g.perfHalf ? 'perfect' : d <= 0.15 ? 'good' : d <= 0.30 ? 'ok' : 'miss';
-  const cur = car.parts[g.k], target = TIER[g.t].health;
-  let health, text;
-  if (grade === 'perfect') { health = Math.min(100, target + 5); text = 'Идеально! Деталь +5% сверху'; }
-  else if (grade === 'good') { health = target; text = 'Хорошая работа, стоит ' + TIER[g.t].n; }
-  else if (grade === 'ok') { health = Math.max(cur + 1, target - 15); text = 'Криво, часть ресурса потеряна'; }
-  else { health = Math.max(0, cur - 5); text = timeout ? 'Время вышло, деталь села криво' : 'Промах! Деталь села хуже'; }
-  car.parts[g.k] = health;
-  let bonusTxt = '';
-  if (grade === 'perfect' || grade === 'good') {
-    progressQuest('repair');
-    repairStreak++;
-    if (repairStreak % 3 === 0) { state.balance += 3000; bonusTxt = '<br><b style="color:#ffd60a">Серия ×3: +3 000 ₽</b>'; }
-  } else repairStreak = 0;
-  const col = { perfect: '#30d158', good: '#0a84ff', ok: '#ff9f0a', miss: '#ff453a' }[grade];
-  document.getElementById('rgInfo').innerHTML = `<b style="color:${col}">${text}</b><br>${PART_INFO[g.k].n}: ${health}%${bonusTxt}`;
-  document.getElementById('rgStop').style.display = 'none';
-  playBeep(grade === 'perfect' || grade === 'good');
-  addLog(MY_ID, `Ремонт ${car.name}: ${PART_INFO[g.k].n} → ${health}% (${text})`);
+  const key = g.k + '_' + g.t;
+  state.bag[key] = (state.bag[key] || 0) + 1;
+  state.balance += laborCost(car || { listPrice: 0 }); state.spent -= laborCost(car || { listPrice: 0 });
+  saveState(); updateBankUI();
+  repairGame = null;
+  document.getElementById('rgWrap')?.remove();
+  showToast('Ремонт отменён, деталь вернулась в запас');
+}
+function finishRepairGame() {
+  const g = repairGame; if (!g) return;
+  const car = state.inventory[g.index];
+  if (car) {
+    car.parts[g.k] = Math.min(100, TIER[g.t].health + 3);   // починка с небольшим запасом
+    addLog(MY_ID, `Ремонт ${car.name}: ${PART_INFO[g.k].n} → ${car.parts[g.k]}%`);
+  }
   saveState(); updateBankUI(); renderGarage();
+  const cap = document.getElementById('rgCaption');
+  if (cap && car) cap.innerHTML = `<span style="color:#30d158">✅ Установлено: ${TIER[g.t].n}, ${PART_INFO[g.k].n} ${car.parts[g.k]}%</span>`;
+  playBeep(true);
+  repairGame = null;
   setTimeout(() => {
     document.getElementById('rgWrap')?.remove();
-    repairGame = null;
-    showToast(`${PART_INFO[g.k].n}: ${health}%`);
-    openRepairMenu(g.index);
-  }, 2200);
+    if (car) openRepairMenu(g.index);
+  }, 1600);
 }
 
 // ---------- Пробная поездка v2: скорость от мощности, тормоз, дождь, монетки, комбо, оценка ----------
@@ -1362,7 +1399,7 @@ function endTestDrive() {
   DV_GRADES.forEach(([min, gr, b]) => { if (score >= min) { grade = gr; bonus = b; } });
   const total = Math.max(0, g.reward) + bonus;
   const wear = Math.round(g.hits * DRIVE.hitWear * (g.suspBad ? 1.5 : 1));
-  state.balance += total;
+  state.balance += Math.round(total * potionMult());
   const car = state.inventory[g.index];
   if (car) {
     car.parts.suspension = Math.max(0, car.parts.suspension - wear);
@@ -1446,7 +1483,7 @@ function quickSell(index) {
   const car = state.inventory[index];
   if (!car) return;
   const price = Math.floor(sellRef(car) * 0.95 * (0.9 + state.reputation / 500) / 1000) * 1000;
-  showSheet('Быстрая продажа', `Продать ${car.name} за ${fmtRub(price)}?`, () => finishSell(index, price));
+  finishSell(index, price);
 }
 
 function sellAllJunk() {
@@ -1645,6 +1682,53 @@ function tick() {
   updateLoanInfo();
 }
 
+// ================= ЗЕЛЬЯ УДАЧИ =================
+const POTIONS = [
+  { id: 'p1', n: 'Удача 0,5x', bonus: 0.5, price: 10000, min: 5, c: '#30d158' },
+  { id: 'p2', n: 'Удача 1,5x', bonus: 1.5, price: 25000, min: 5, c: '#0a84ff' },
+  { id: 'p3', n: 'Удача 2x', bonus: 2, price: 35000, min: 3, c: '#bf5af2' },
+  { id: 'p4', n: 'Удача 4x', bonus: 4, price: 65000, min: 1.5, c: '#ff9f0a' },
+];
+let potTimer = null;
+function potionMult() { return state.potion && Date.now() < state.potion.until ? state.potion.mult : 1; }
+function openPotions() {
+  if (document.getElementById('potWrap')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'potWrap';
+  wrap.style.cssText = 'position:fixed;inset:0;background:#0b0b0d;z-index:480;overflow:auto;color:#fff;padding:14px 12px 24px;box-sizing:border-box;';
+  wrap.innerHTML = `<div style="max-width:440px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="font-weight:800;font-size:20px;">🧪 Зелья удачи</div><button class="btn secondary small" onclick="closePotions()">✕ Закрыть</button></div>
+    <div class="muted" style="font-size:13px;margin-bottom:14px;">Множитель действует на доход от поездок, заданий и колеса. «0,5x» добавляет к множителю 0,5, то есть даёт ×1,5.</div>
+    <div id="potActive" style="margin-bottom:12px;"></div>
+    <div id="potList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  renderPotions();
+  potTimer = setInterval(renderPotions, 1000);
+}
+function renderPotions() {
+  const act = document.getElementById('potActive'), list = document.getElementById('potList');
+  if (!act || !list) return;
+  const m = potionMult();
+  act.innerHTML = m > 1
+    ? `<div style="background:rgba(48,209,88,.12);border:1px solid rgba(48,209,88,.3);border-radius:14px;padding:12px;font-weight:700;color:#30d158;">Активно: ×${m.toFixed(1)} · осталось ${Math.ceil((state.potion.until - Date.now()) / 1000)} с</div>` : '';
+  list.innerHTML = POTIONS.map(p => `<div style="background:linear-gradient(135deg,#1c1c20,#141417);border-radius:16px;padding:14px;border-left:6px solid ${p.c};display:flex;align-items:center;gap:12px;">
+    <div style="width:44px;height:58px;border-radius:12px 12px 16px 16px;background:linear-gradient(180deg,${p.c}bb,${p.c});box-shadow:0 0 14px ${p.c}66;position:relative;flex:none;"><div style="position:absolute;top:-8px;left:12px;width:20px;height:8px;background:#777;border-radius:3px;"></div></div>
+    <div style="flex:1;min-width:0;"><div style="font-weight:800;">${p.n}</div><div class="muted" style="font-size:12px;">Множитель ×${(1 + p.bonus).toFixed(1)} · ${p.min} мин</div></div>
+    <button class="btn small" onclick="buyPotion('${p.id}')">${fmtRub(p.price)}</button></div>`).join('');
+}
+function buyPotion(id) {
+  const p = POTIONS.find(x => x.id === id); if (!p) return;
+  if (state.balance < p.price) return showToast('Не хватает денег');
+  state.balance -= p.price; state.spent += p.price;
+  state.potion = { mult: 1 + p.bonus, until: Date.now() + p.min * 60000, name: p.n };
+  addLog(MY_ID, `Зелье: ${p.n}`);
+  saveState(); updateBankUI(); renderPotions();
+  showToast(`Активно: ${p.n}`);
+  playBeep(true);
+}
+function closePotions() { clearInterval(potTimer); potTimer = null; document.getElementById('potWrap')?.remove(); }
+
 // ================= КОЛЕСО УДАЧИ =================
 const WHEEL_COOLDOWN = 60 * 60 * 1000;   // одна бесплатная попытка в час
 const WHEEL_PRIZES = [
@@ -1730,7 +1814,7 @@ function spinWheel() {
   }, 4600);
 }
 function applyWheelPrize(p) {
-  if (p.v) { state.balance += p.v; state.earned += p.v; }
+  if (p.v) { state.balance += Math.round(p.v * potionMult()); state.earned += p.v; }
   if (p.xp) addXP(p.xp);
   if (p.rep) state.reputation = Math.min(100, state.reputation + p.rep);
   if (p.plate) state.plates.push(rollPlate());
@@ -1816,7 +1900,7 @@ function progressQuest(key, n = 1) {
     if (q.key !== key || q.done) return;
     q.have = Math.min(q.need, q.have + n);
     if (q.have >= q.need) {
-      q.done = true; state.balance += q.reward;
+      q.done = true; state.balance += Math.round(q.reward * potionMult());
       showToast(`🎯 Задание выполнено: +${fmtRub(q.reward)}`); playBeep(true);
     }
   });
@@ -2152,6 +2236,14 @@ function playMsgSound() {
 function updateSoundUI() { document.getElementById('soundToggle').classList.toggle('on', state.soundOn); }
 function toggleSound() { state.soundOn = !state.soundOn; saveState(); updateSoundUI(); }
 
+// Удаляет все аккаунты, журнал и сообщения на этом устройстве, потом перезапускает игру с новым ID
+function resetAllAccounts() {
+  showSheet('Обнулить все аккаунты', 'Удалить все аккаунты, журнал и сообщения на этом устройстве? Это нельзя отменить.', () => {
+    ['carFlipperPlayers', 'carFlipperLog', 'carFlipperDialogs', 'carFlipperMyId'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    showToast('Все аккаунты удалены. Перезапуск…');
+    setTimeout(() => location.reload(), 600);
+  });
+}
 function resetGame() {
   showSheet('Сброс игры', 'Начать игру с нуля? Весь прогресс удалится.', () => {
     const fresh = freshPlayer(MY_ID);
@@ -2192,7 +2284,7 @@ const BUYER_PROFILES = [
 ];
 
 function openerText(l) {
-  const n = l.car.name, p = fmtRub(l.price), c = fmtRub(counterFor(l));
+  const n = l.car.name, p = fmtRub(l.price), c = fmtRub(buyerOffer(l));
   if (state.matMode && l.price > l.budget * 2 && Math.random() < 0.5) return pickRandom(MAT_OPEN)(p);
   return pickRandom([
     `Добрый день, интересует ${n}. Ваша цена ${p} — давайте за ${c}?`,
@@ -2236,6 +2328,7 @@ function listCar(price) {
     contacted: false, status: 'active',
     budget: rollBudget(marketValue(car), pf.lo, pf.hi), disc,
     buyerName, buyerAvatar,
+    style: Math.random() < 0.3 ? 'instant' : 'haggle',
   });
   saveState(); updateBankUI(); renderGarage(); refreshSalon();
   addLog(MY_ID, `Выставлена ${car.name} за ${fmtRub(price)}`);
@@ -2377,7 +2470,14 @@ function refuseLine(l, offer) {
   const hard = offer > l.budget * 2;
   const polite = ['Дороговато.', 'Многовато за такую машину.', 'Я бы взял дешевле.', 'Не потяну такую цену.', 'Слишком, давайте ближе к рынку.'];
   const base = state.matMode && Math.random() < (hard ? 0.8 : 0.5) ? pickRandom(MAT_REFUSE)(l.budget, offer) : pickRandom(polite);
-  return `${base} Давайте за ${fmtRub(counterFor(l))}?`;
+  return `${base} Давайте за ${fmtRub(buyerOffer(l))}?`;
+}
+
+// Цену покупатель называет со своим разбросом: не всегда одну и ту же
+function buyerOffer(l) {
+  const base = counterFor(l);
+  if (base < 1000) return base;
+  return Math.max(1000, Math.round(base * (0.8 + Math.random() * 0.2) / 1000) * 1000);
 }
 
 // Покупатель отвечает на ваше сообщение: торгуется, но не платит больше своего бюджета и скидки меньше minDiscount
@@ -2390,6 +2490,14 @@ function handleBuyerReply(text, dialogId) {
     setTimeout(() => { setTyping(dialogId, false); addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: t }, true); }, 900 + Math.random() * 800);
   };
   const maxPay = counterFor(l);
+  // Часть покупателей берёт по вашей цене сразу, без торга
+  if (l.style === 'instant' && l.price <= l.budget) {
+    setTimeout(() => {
+      addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: pickRandom(['Беру за вашу цену, без торга.', 'Ок, ваша цена меня устраивает. Беру.', 'Без торга, по вашей цене беру.']) });
+      completeListingSale(l.id, l.price);
+    }, 900);
+    return;
+  }
   if (maxPay < 1000) return reply('Извините, не потяну такую машину. Слишком дорого.');
   let offer = parseOffer(text);
   if (offer === null) {
@@ -2414,6 +2522,7 @@ function declineBuyer() {
   l.round = (l.round || 0) + 1;
   const pf = pickRandom(BUYER_PROFILES);
   l.buyerName = pf.name; l.buyerAvatar = avatarHtml(pf.name, pf.color); l.disc = pf.disc;
+  l.style = Math.random() < 0.3 ? 'instant' : 'haggle';
   l.budget = rollBudget(marketValue(l.car), pf.lo, pf.hi);
   l.contacted = false;
   l.contactAt = Date.now() + ECON.buyerMsgMinMs;
@@ -2936,6 +3045,7 @@ function renderPlates() {
     track.style.transform = 'translateX(0px)';
   }
   document.getElementById('plateOdds').textContent = PLATE_ODDS.map(([k, w]) => `${RARITY[k].n} ${w}%`).join(' · ');
+  const plBox = document.getElementById('plateList'); plBox.style.maxHeight = '360px'; plBox.style.overflowY = 'auto';
   const rows = state.plates.map(p => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
       <input type="checkbox" ${plateSel.has(p.id) ? 'checked' : ''} onchange="togglePlateSel('${p.id}')" style="width:20px;height:20px;accent-color:#ffd60a;flex:none;">
       ${plateHtml(p)}<span class="muted" style="flex:1;font-size:12px;">${RARITY[p.rarity].n} ×${p.mult}</span>
