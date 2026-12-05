@@ -154,7 +154,6 @@
   .plate { display: inline-block; min-width: 150px; box-sizing: border-box; background: #fff; color: #111; border: 3px solid #111; border-radius: 6px; padding: 5px 8px; text-align: center; font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
   .plate.r-rare { border-color: #0a84ff; }
   .plate.r-pretty { border-color: #bf5af2; }
-  .plate.r-fullblatt { border-color: #ffd60a; box-shadow: 0 0 14px rgba(255,214,10,.7); }
   .plate.win { transform: scale(1.08); transition: transform .3s; }
 
   /* ===== Визуальный проход v45: глубина, свет, акценты ===== */
@@ -319,9 +318,11 @@
 <div class="screen" id="screen-plates">
   <div class="nav-bar"><button class="nav-btn" onclick="closeScreen()">Назад</button><div class="nav-title">Номера</div><div style="width:50px"></div></div>
   <div class="content">
-    <div class="reel"><div class="reel-track" id="reelTrack"></div><div class="reel-mark"></div></div>
-    <div id="plateResult" class="center-muted" style="margin-top:0; min-height:22px;"></div>
-    <button class="btn" id="plateBtn" style="width:100%;" onclick="spinPlate()">🎰 Крутить</button>
+    <div id="plateStick" style="position:sticky; top:0; z-index:5; background:var(--bg, #111); padding-bottom:6px; display:flex; flex-direction:column; gap:8px;">
+      <div class="reel"><div class="reel-track" id="reelTrack"></div><div class="reel-mark"></div></div>
+      <div id="plateResult" class="center-muted" style="margin-top:0; min-height:22px;"></div>
+      <button class="btn" id="plateBtn" style="width:100%;" onclick="spinPlate()">🎰 Крутить</button>
+    </div>
     <div class="section-card"><h3 class="section-title">Шансы</h3>
       <div class="muted" style="font-size:13px; line-height:1.6;"><span id="plateOdds"></span></div></div>
     <div class="section-card"><h3 class="section-title">Мои номера</h3><div id="plateList"></div></div>
@@ -424,7 +425,7 @@
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
     <button class="btn danger" style="width:100%;margin-top:8px;" onclick="resetAllAccounts()">🗑 Обнулить все аккаунты</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v60</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v63</div>
   </div>
 </div>
 
@@ -2499,16 +2500,45 @@ function handleBuyerReply(text, dialogId) {
     return;
   }
   if (maxPay < 1000) return reply('Извините, не потяну такую машину. Слишком дорого.');
+  // Каждый торг (отказ или встречный вопрос про цену) считается; на третьем покупатель блокирует
+  const haggleStep = (t) => {
+    l.haggles = (l.haggles || 0) + 1;
+    if (l.haggles >= HAGGLE_LIMIT) return blockBuyer(l, d);
+    return reply(t);
+  };
   let offer = parseOffer(text);
   if (offer === null) {
-    if (/нет|нельзя/i.test(text)) return reply('Тогда какая цена вас устроит?');
-    if (!/беру|давайте|соглас|договор|^ок|^да/i.test(text)) return reply('Какая цена вас устроит?');
+    if (/нет|нельзя/i.test(text)) return haggleStep('Тогда какая цена вас устроит?');
+    if (!/беру|давайте|соглас|договор|^ок|^да/i.test(text)) return haggleStep('Какая цена вас устроит?');
     offer = maxPay;
   }
-  if (offer > maxPay) return reply(refuseLine(l, offer));
+  if (offer > maxPay) return haggleStep(refuseLine(l, offer));
   setTimeout(() => {
     addDialogMessage(dialogId, d.name, d.avatar, { from: 'them', text: `Договорились за ${fmtRub(offer)}. Сделка завершена.` });
     completeListingSale(l.id, offer);
+  }, 900);
+}
+
+const HAGGLE_LIMIT = 3;
+
+// Следующий покупатель на то же объявление
+function nextBuyer(l) {
+  l.round = (l.round || 0) + 1;
+  const pf = pickRandom(BUYER_PROFILES);
+  l.buyerName = pf.name; l.buyerAvatar = avatarHtml(pf.name, pf.color); l.disc = pf.disc;
+  l.style = Math.random() < 0.3 ? 'instant' : 'haggle';
+  l.budget = rollBudget(marketValue(l.car), pf.lo, pf.hi);
+  l.contacted = false; l.haggles = 0;
+  l.contactAt = Date.now() + ECON.buyerMsgMinMs;
+  saveState(); renderThread();
+}
+
+// Покупатель заблокировал продавца после 3 торгов: диалог закрывается, на объявление приходит другой
+function blockBuyer(l, d) {
+  setTimeout(() => {
+    addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: state.matMode ? 'Всё, достали вы с торгом. Я вас заблокировал.' : 'Мы так и не договорились. Я вас заблокировал.' }, true);
+    nextBuyer(l);
+    showToast('🚫 Покупатель заблокировал вас после 3 торгов');
   }, 900);
 }
 
@@ -2519,14 +2549,7 @@ function declineBuyer() {
   if (!l) return;
   addDialogMessage(d.id, d.name, d.avatar, { from: 'me', text: 'Отказать' });
   addDialogMessage(d.id, d.name, d.avatar, { from: 'them', text: state.matMode ? pickRandom(MAT_BYE) : 'Ладно, до свидания.' });
-  l.round = (l.round || 0) + 1;
-  const pf = pickRandom(BUYER_PROFILES);
-  l.buyerName = pf.name; l.buyerAvatar = avatarHtml(pf.name, pf.color); l.disc = pf.disc;
-  l.style = Math.random() < 0.3 ? 'instant' : 'haggle';
-  l.budget = rollBudget(marketValue(l.car), pf.lo, pf.hi);
-  l.contacted = false;
-  l.contactAt = Date.now() + ECON.buyerMsgMinMs;
-  saveState(); renderThread();
+  nextBuyer(l);
   showToast('Покупатель ушёл. Следующий напишет через 10 сек');
 }
 
@@ -3002,7 +3025,7 @@ const RARITY = {
   secret:    { n: 'Секретный',    mult: 12,   color: '#64d2ff' },
   divine:    { n: 'Божественный', mult: 20,   color: '#ffffff' },
 };
-const PLATE_ODDS = [['common', 40], ['rare', 25], ['pretty', 14], ['fullblatt', 8], ['epic', 6], ['mythic', 3.5], ['legendary', 2], ['secret', 1], ['divine', 0.5]];
+const PLATE_ODDS = [['common', 56], ['rare', 30], ['epic', 6], ['mythic', 3.5], ['legendary', 3], ['secret', 1], ['divine', 0.5]];
 const plateLetter = () => pickRandom(PLATE_LETTERS.split(''));
 function luckActive() { return !!state.luckUntil && Date.now() < state.luckUntil; }
 function rollRarityOnce() {
@@ -3021,8 +3044,6 @@ function rollPlate() {
   let text;
   switch (rarity) {
     case 'rare': { const x = randInt(0, 9), y = randInt(0, 9); text = `${a}${x}${y}${x}${plateLetter()}${plateLetter()} ${region}`; break; }
-    case 'pretty': text = `${a}${d}${b}${b} ${region}`; break;
-    case 'fullblatt': text = `${a}777${a}${a} ${region}`; break;
     case 'epic': text = `${a}000${a}${a} ${region}`; break;
     case 'mythic': text = `${a}${d}${b}${b} 777`; break;
     case 'legendary': text = `${a}${d}${d}${d}${a}${a} 777`; break;
@@ -3046,9 +3067,9 @@ function renderPlates() {
   }
   document.getElementById('plateOdds').textContent = PLATE_ODDS.map(([k, w]) => `${RARITY[k].n} ${w}%`).join(' · ');
   const plBox = document.getElementById('plateList'); plBox.style.maxHeight = '360px'; plBox.style.overflowY = 'auto';
-  const rows = state.plates.map(p => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+  const rows = state.plates.map(p => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
       <input type="checkbox" ${plateSel.has(p.id) ? 'checked' : ''} onchange="togglePlateSel('${p.id}')" style="width:20px;height:20px;accent-color:#ffd60a;flex:none;">
-      ${plateHtml(p)}<span class="muted" style="flex:1;font-size:12px;">${RARITY[p.rarity].n} ×${p.mult}</span>
+      ${plateHtml(p)}<span class="muted" style="flex:1 1 60px;font-size:12px;">${RARITY[p.rarity].n} ×${p.mult}</span>
       <button class="btn secondary small" onclick="sellPlate('${p.id}')">${plateSellArm === p.id ? 'Точно?' : 'Продать ' + fmtRub(plateSellPrice(p))}</button></div>`).join('');
   const bulk = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
       <button class="btn small" onclick="sellSelectedPlates()">Продать выбранные (${plateSel.size})</button>
@@ -3098,7 +3119,6 @@ function spinPlate() {
     track.children[WIN_INDEX].firstElementChild.classList.add('win');
     const R = RARITY[result.rarity];
     document.getElementById('plateResult').innerHTML = `Выпал: <b style="color:${R.color}">${R.n}</b> ${escHtml(result.text)}`;
-    if (result.rarity === 'fullblatt') showToast('🔥 ФУЛЛБЛАТТ! ' + result.text);
     playBeep(result.rarity !== 'common');
     renderPlates();
   }, 3300);
@@ -3175,4 +3195,4 @@ function initGame() {
 initGame();
 </script>
 </body>
-  </html>
+      </html>
