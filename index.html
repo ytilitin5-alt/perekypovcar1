@@ -209,6 +209,39 @@
   .screen { position: fixed; }
   .content { position: relative; }
   .icon-box:hover { box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 22px rgba(255,214,10,.18), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+
+  /* ===== v51: компактный рабочий стол и цвета редкостей ===== */
+  .desktop { grid-template-columns: repeat(4, 1fr) !important; gap: 16px 8px !important; padding: calc(56px + env(safe-area-inset-top)) 14px 110px !important; }
+  .icon-box { width: 62px !important; height: 62px !important; border-radius: 18px !important; font-size: 28px !important; }
+  .icon-label { font-size: 11px !important; }
+  .plate.r-epic { border-color: #ff375f !important; color: #ff375f !important; }
+  .plate.r-mythic { border-color: #ff9f0a !important; color: #ff9f0a !important; }
+  .plate.r-legendary { border-color: #30d158 !important; color: #30d158 !important; box-shadow: 0 0 10px rgba(48,209,88,.4); }
+  .plate.r-secret { border-color: #64d2ff !important; color: #64d2ff !important; box-shadow: 0 0 12px rgba(100,210,255,.5); }
+  .plate.r-divine { border-color: #fff !important; color: #fff !important; box-shadow: 0 0 16px rgba(255,255,255,.7); }
+
+  /* ===== v53: компактные значки ===== */
+  .desktop { gap: 12px 6px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  .app-icon { gap: 5px !important; }
+  .icon-box { width: 52px !important; height: 52px !important; border-radius: 15px !important; font-size: 23px !important; }
+  .icon-label { font-size: 10.5px !important; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  .app-icon .badge { top: -4px !important; right: -4px !important; min-width: 18px !important; height: 18px !important; font-size: 10px !important; }
+
+  /* ===== v54: значки чуть крупнее ===== */
+  .icon-box { width: 58px !important; height: 58px !important; border-radius: 17px !important; font-size: 26px !important; }
+  .icon-label { font-size: 11px !important; max-width: 72px; }
+
+  /* ===== v55: значки крупнее ===== */
+  .desktop { gap: 16px 8px !important; }
+  .icon-box { width: 68px !important; height: 68px !important; border-radius: 20px !important; font-size: 31px !important; }
+  .icon-label { font-size: 12px !important; max-width: 84px; }
+
+  /* ===== v56: производительность на телефоне ===== */
+  body::before { animation: none !important; }
+  .nav-bar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0e0e10 !important; }
+  .screen { will-change: transform; contain: layout paint; }
+  .btn { transition: transform .12s, opacity .2s !important; }
+  .app-icon:hover { filter: none !important; }
 </style>
 <script>
   const manifestData = {
@@ -229,7 +262,6 @@
 
 <div class="desktop" id="desktopBg">
   <div class="widget">
-    <div class="widget-id" id="widgetId">ID: ----</div>
     <div class="widget-time" id="widgetTime">15:04</div>
     <div class="widget-date" id="widgetDate"></div>
   </div>
@@ -290,7 +322,7 @@
     <div id="plateResult" class="center-muted" style="margin-top:0; min-height:22px;"></div>
     <button class="btn" id="plateBtn" style="width:100%;" onclick="spinPlate()">🎰 Крутить</button>
     <div class="section-card"><h3 class="section-title">Шансы</h3>
-      <div class="muted" style="font-size:13px; line-height:1.6;">Обычный 55% · Редкий 28% (×1.1) · Красивый 12% (×1.3) · Фуллблатт 5% (×3)</div></div>
+      <div class="muted" style="font-size:13px; line-height:1.6;"><span id="plateOdds"></span></div></div>
     <div class="section-card"><h3 class="section-title">Мои номера</h3><div id="plateList"></div></div>
     <div class="muted" style="font-size:12px;">Номер ставится на машину в гараже: машина → 🔢 Номер. Машина с номером стоит дороже на его коэффициент.</div>
   </div>
@@ -383,7 +415,6 @@
     <div class="setting-row"><span>Звуки</span><div class="toggle" id="soundToggle" onclick="toggleSound()"></div></div>
     <div class="setting-row"><span>Мат от покупателей</span><div class="toggle" id="matToggle" onclick="toggleMat()"></div></div>
     <div class="section-title">Аккаунт и данные</div>
-    <div class="section-card"><div>ID: <b id="settingsMyId" style="color:var(--blue)">----</b></div><div class="muted" style="margin-top:4px;">ID присваивается при первом запуске и не меняется.</div></div>
     <button class="btn" style="width:100%;" onclick="exportSave()">💾 Скачать сохранение</button>
     <button class="btn secondary" style="width:100%;" onclick="openImport()">📥 Загрузить сохранение</button>
     <button class="btn secondary" style="width:100%;" onclick="downloadGame()">⬇️ Скачать игру на устройство</button>
@@ -391,7 +422,7 @@
     <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5;">Установка работает, когда игра открыта по https-ссылке (Chrome на Android, Safari на iPhone: «Поделиться → На экран «Домой»»). Настоящий APK в браузере не собрать.</div>
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v50</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v57</div>
   </div>
 </div>
 
@@ -463,11 +494,11 @@ const ECON = {
   passiveCooldownMs: 30 * 60 * 1000, passiveRate: 0.0004, passiveMin: 300, passiveMax: 40000,
   loanInterest: 0.12, loanBase: 100000, loanPerLevel: 100000, loanCap: 3000000,
   loanDueMs: 15 * 60 * 1000,
-  collectorFee: 15000, collectorEveryMs: 15 * 60 * 1000,
+  collectorFee: 20000, collectorEveryMs: 5 * 60 * 1000,
   laborRate: 0.03, laborMin: 500,
   breakdownEveryMs: 10 * 60 * 1000, breakdownChance: 0.05,
   brokenBelow: 40,
-  sellFloor: 0.35,           // машина с состоянием 0% стоит 35% рыночной цены
+  sellFloor: 0.5,           // машина с состоянием 0% стоит 35% рыночной цены
   xpBuy: 20, xpSell: 30, levelXpStep: 200,
   garageExpandPerSlot: 80000,
   insureRate: 0.05,
@@ -536,6 +567,20 @@ const MODELS = [
   ['Volvo', 'XC90', 'suv', 'Бензин', 'Полный', 4000000, 10000000, 250, 462],
   ['Lexus', 'RX', 'suv', 'Бензин', 'Полный', 4500000, 12000000, 238, 367],
   ['Subaru', 'Outback', 'suv', 'Бензин', 'Полный', 2000000, 5000000, 175, 260],
+  ['Toyota', 'Camry', 'sedan', 'Бензин', 'Передний', 1800000, 3000000, 181, 249],
+  ['Hyundai', 'Solaris', 'sedan', 'Бензин', 'Передний', 600000, 1100000, 100, 123],
+  ['Skoda', 'Octavia', 'hatch', 'Бензин', 'Передний', 1200000, 2200000, 110, 190],
+  ['Mazda', '6', 'sedan', 'Бензин', 'Передний', 1000000, 1900000, 150, 192],
+  ['Nissan', 'X-Trail', 'suv', 'Бензин', 'Полный', 1500000, 2800000, 144, 183],
+  ['Toyota', 'Land Cruiser', 'suv', 'Бензин', 'Полный', 5000000, 9000000, 249, 299],
+  ['Mercedes', 'S-Class', 'sedan', 'Бензин', 'Задний', 9000000, 25000000, 367, 612],
+  ['BMW', 'M5', 'sedan', 'Бензин', 'Полный', 8000000, 18000000, 600, 625],
+  ['Porsche', '911', 'coupe', 'Бензин', 'Задний', 12000000, 30000000, 385, 650],
+  ['Lamborghini', 'Huracan', 'coupe', 'Бензин', 'Полный', 25000000, 40000000, 610, 640],
+  ['Ferrari', 'F8 Tributo', 'coupe', 'Бензин', 'Задний', 30000000, 50000000, 720, 720],
+  ['Rolls-Royce', 'Ghost', 'sedan', 'Бензин', 'Задний', 40000000, 70000000, 571, 571],
+  ['Koenigsegg', 'Jesko', 'coupe', 'Бензин', 'Задний', 120000000, 200000000, 1600, 1600],
+  ['Bugatti', 'Chiron', 'coupe', 'Бензин', 'Полный', 180000000, 300000000, 1500, 1500],
 ];
 
 // ================= УТИЛИТЫ =================
@@ -918,8 +963,6 @@ function updateTime() {
 }
 
 function showMyId() {
-  document.getElementById('widgetId').textContent = 'ID: ' + MY_ID;
-  document.getElementById('settingsMyId').textContent = MY_ID;
 }
 
 // ----- Характеристики -----
@@ -966,7 +1009,7 @@ function showCarDetails(car, mode, index = -1) {
   } else {
     actions.innerHTML = `
       <button class="btn" onclick="openSellPriceModal()">Продать</button>
-      ${index >= 0 ? `<button class="btn secondary" onclick="startTestDrive(${index})">🏁 Пробная</button>` : ''}<button class="btn secondary" onclick="openPlatePicker(${index})">🔢 Номер</button>
+      ${index >= 0 ? `<button class="btn secondary" onclick="startTestDrive(${index})">🏁 Пробная</button>` : ''}${index >= 0 ? `<button class="btn secondary" onclick="startTestDrive(${index},true)">⏱ Замер</button>` : ''}<button class="btn secondary" onclick="openPlatePicker(${index})">🔢 Номер</button>
       <button class="btn secondary" onclick="openRepairMenu(${index})">🔧 Ремонт</button>
       <button class="btn secondary" onclick="quickSell(${index})">⚡ Быстрая продажа</button>
       <button class="btn secondary" onclick="insureCar(${index})">🛡 Страховка от коллекторов</button>
@@ -1095,7 +1138,7 @@ const DV_W = 320, DV_H = 400, DV_HZ = 150;
 const DV_HIT_LINES = ['Ай, яма!', 'Блин, подвеска!', 'Ё-моё, куда смотришь!', 'Чуть не убился!'];
 const DV_GRADES = [[0, 'C', 0], [12, 'B', 800], [25, 'A', 2500], [40, 'S', 5000]];
 function dvMultOf(combo) { return Math.min(5, 1 + Math.floor(combo / 5)); }
-function startTestDrive(index) {
+function startTestDrive(index, speedOnly = false) {
   const car = state.inventory[index];
   if (!car || driveGame || repairGame || auc) return;
   if (car.lastDrive && Date.now() - car.lastDrive < 3 * 60000) return showToast('Машину недавно гоняли, подождите пару минут');
@@ -1140,7 +1183,7 @@ function startTestDrive(index) {
   window.addEventListener('keyup', dvKey);
   const hpSpeed = 14 + car.hp / 22;   // 100 л.с. ≈ 18.5, 400 л.с. ≈ 32
   driveGame = {
-    index, car, rain, maxSpeed: rain ? hpSpeed * 0.85 : hpSpeed, brakePower: 3 + car.parts.brakes / 25,
+    index, car, speedOnly, topSpeed: 0, rain, maxSpeed: rain ? hpSpeed * 0.85 : hpSpeed, brakePower: 3 + car.parts.brakes / 25,
     suspBad: car.parts.suspension < 50, lane: 0, visLane: 0, obs: [], drops: [],
     dodged: 0, hits: 0, coins: 0, combo: 0, bestCombo: 0, reward: 0,
     brake: false, speed: 8, elapsed: 0, spawnAcc: 0, pos: 0, flash: 0, shake: 0, msg: '',
@@ -1169,9 +1212,10 @@ function dvFrame(now) {
   const rate = g.brake ? g.brakePower : 4;
   g.speed += Math.max(-rate * dt, Math.min(rate * dt, target - g.speed));
   g.pos += g.speed * dt;
+  g.topSpeed = Math.max(g.topSpeed || 0, g.speed);
   g.spawnAcc += g.speed * dt;
   const gap = Math.max(8, 16 - g.elapsed / 4000);
-  if (g.spawnAcc >= gap) {
+  if (!g.speedOnly && g.spawnAcc >= gap) {
     g.spawnAcc = 0;
     const r = Math.random();
     g.obs.push({ lane: randInt(-1, 1), z: 60, kind: r < 0.2 ? 'coin' : r < 0.6 ? 'pit' : 'car' });
@@ -1308,6 +1352,11 @@ function endTestDrive() {
   window.removeEventListener('keydown', dvKey);
   window.removeEventListener('keyup', dvKey);
   driveGame = null;
+  if (g.speedOnly) {
+    document.getElementById('dvWrap')?.remove();
+    showSheet('Замер скорости', `Максимальная скорость: ${Math.round(g.topSpeed * 4.5)} км/ч\nПо паспорту: ${g.car.hp} л.с.`, () => {});
+    return;
+  }
   const score = g.dodged + g.coins * 2 - g.hits * 3;
   let grade = 'C', bonus = 0;
   DV_GRADES.forEach(([min, gr, b]) => { if (score >= min) { grade = gr; bonus = b; } });
@@ -1396,7 +1445,7 @@ function expandGarage() {
 function quickSell(index) {
   const car = state.inventory[index];
   if (!car) return;
-  const price = Math.floor(sellRef(car) * (0.9 + state.reputation / 500) / 1000) * 1000;
+  const price = Math.floor(sellRef(car) * 0.95 * (0.9 + state.reputation / 500) / 1000) * 1000;
   showSheet('Быстрая продажа', `Продать ${car.name} за ${fmtRub(price)}?`, () => finishSell(index, price));
 }
 
@@ -1556,11 +1605,13 @@ function processCollectors() {
   if (!(state.loan > 0) || !state.loanDue) return;
   const now = Date.now();
   if (now < state.loanDue) return;
-  let guard = 0;
+  let guard = 0, fired = false;
   while (state.loan > 0 && now >= state.loanNext && guard++ < 500) {
     collectFee();
     state.loanNext += ECON.collectorEveryMs;
+    fired = true;
   }
+  if (!fired) return; // сохраняем только когда что-то реально изменилось
   saveState();
   if (document.getElementById('screen-garage').classList.contains('active')) renderGarage();
 }
@@ -1594,24 +1645,99 @@ function tick() {
   updateLoanInfo();
 }
 
-function spinLucky() {
+// ================= КОЛЕСО УДАЧИ =================
+const WHEEL_COOLDOWN = 60 * 60 * 1000;   // одна бесплатная попытка в час
+const WHEEL_PRIZES = [
+  { t: 'Пусто',        w: 20,  c: '#3a3a3e' },
+  { t: '+5 000 ₽',     w: 15,  c: '#2c6fbf', v: 5000 },
+  { t: '+15 000 ₽',    w: 12,  c: '#0a84ff', v: 15000 },
+  { t: 'XP +50',       w: 15,  c: '#5e5ce6', xp: 50 },
+  { t: 'Репутация +5', w: 12,  c: '#30d158', rep: 5 },
+  { t: 'Номер',        w: 10,  c: '#bf5af2', plate: true },
+  { t: 'Удача 5 мин',  w: 8,   c: '#ff9f0a', luck: 5 },
+  { t: '+40 000 ₽',    w: 6,   c: '#ff375f', v: 40000 },
+  { t: '+100 000 ₽',   w: 1.5, c: '#ffd60a', v: 100000 },
+];
+let wheelRot = 0, wheelBusy = false;
+function spinLucky() { openWheel(); }
+function openWheel() {
+  if (document.getElementById('wheelWrap')) return;
+  ensureGameStyle();
+  const n = WHEEL_PRIZES.length, seg = 360 / n;
+  const grad = 'conic-gradient(' + WHEEL_PRIZES.map((p, i) => `${p.c} ${i * seg}deg ${(i + 1) * seg}deg`).join(',') + ')';
+  const labels = WHEEL_PRIZES.map((p, i) => `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${(i + 0.5) * seg}deg);">
+      <div style="position:absolute;left:-42px;top:-116px;width:84px;text-align:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);">${p.t}</div></div>`).join('');
+  const wrap = document.createElement('div');
+  wrap.id = 'wheelWrap';
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:490;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  wrap.innerHTML = `<div style="background:#16161a;border-radius:20px;padding:18px;width:100%;max-width:360px;text-align:center;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+    <div style="font-weight:800;font-size:18px;">🎰 Колесо удачи</div>
+    <div id="wheelTimer" class="muted" style="font-size:12px;margin:4px 0 12px;"></div>
+    <div style="position:relative;width:280px;height:280px;margin:0 auto;">
+      <div style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #ffd60a;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));"></div>
+      <div id="wheelDisc" style="position:absolute;inset:0;border-radius:50%;background:${grad};box-shadow:0 0 0 6px #2a2a2e,0 12px 30px rgba(0,0,0,.6);transform:rotate(${wheelRot}deg);">${labels}</div>
+      <div style="position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#0b0b0d;border:3px solid #ffd60a;z-index:2;"></div>
+    </div>
+    <div id="wheelResult" style="min-height:44px;margin:14px 0 6px;font-weight:800;font-size:17px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="wheelGo" style="flex:1;" onclick="spinWheel()">Крутить</button>
+      <button class="btn secondary" onclick="closeWheel()">Закрыть</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  updateWheelUI();
+}
+function closeWheel() {
+  if (wheelBusy) return showToast('Колесо крутится');
+  document.getElementById('wheelWrap')?.remove();
+}
+function updateWheelUI() {
+  const el = document.getElementById('wheelTimer'), btn = document.getElementById('wheelGo');
+  if (!el || !btn || wheelBusy) return;
+  const left = WHEEL_COOLDOWN - (Date.now() - (state.lastSpin || 0));
+  if (left > 0) { el.textContent = 'Следующая попытка через ' + Math.ceil(left / 60000) + ' мин'; btn.disabled = true; }
+  else { el.textContent = 'Бесплатная попытка доступна'; btn.disabled = false; }
+}
+function spinWheel() {
+  if (wheelBusy) return;
   const now = Date.now();
-  if (now - state.lastSpin < 6 * 3600 * 1000) {
-    return showToast('Колесо через ~' + Math.ceil((6 * 3600 * 1000 - (now - state.lastSpin)) / 3600000) + ' ч.');
-  }
-  const prizes = [
-    { t: 'Джекпот!', v: 100000 }, { t: 'Крупный бонус', v: 40000 }, { t: 'Бонус', v: 15000 },
-    { t: 'Мелочь', v: 5000 }, { t: 'XP', xp: 50 }, { t: 'Репутация +5', rep: 5 }, { t: 'Пусто', v: 0 },
-  ];
-  const p = pickRandom(prizes);
-  state.lastSpin = now;
-  let msg = '🎰 ' + p.t;
-  if (p.v) { state.balance += p.v; state.earned += p.v; msg += ' +' + fmtRub(p.v); }
-  if (p.xp) { addXP(p.xp); msg += ' +' + p.xp + ' XP'; }
-  if (p.rep) { state.reputation = Math.min(100, state.reputation + p.rep); msg += ' репутация'; }
+  if (now - (state.lastSpin || 0) < WHEEL_COOLDOWN) return updateWheelUI();
+  wheelBusy = true;
+  state.lastSpin = now; saveState();
+  const n = WHEEL_PRIZES.length, seg = 360 / n;
+  const total = WHEEL_PRIZES.reduce((sum, p) => sum + p.w, 0);
+  let r = Math.random() * total, idx = 0;
+  for (let i = 0; i < n; i++) { r -= WHEEL_PRIZES[i].w; if (r < 0) { idx = i; break; } }
+  // Стрелка смотрит вверх: нужный сектор должен оказаться сверху, с небольшим разбросом
+  const jitter = (Math.random() - 0.5) * seg * 0.6;
+  const desired = ((360 - (idx + 0.5) * seg + jitter) % 360 + 360) % 360;
+  const cur = wheelRot % 360;
+  wheelRot += ((desired - cur) % 360 + 360) % 360 + 360 * 5;
+  const disc = document.getElementById('wheelDisc');
+  disc.style.transition = 'transform 4.5s cubic-bezier(.12,.8,.12,1)';
+  disc.style.transform = `rotate(${wheelRot}deg)`;
+  document.getElementById('wheelGo').disabled = true;
+  document.getElementById('wheelResult').textContent = '';
+  setTimeout(() => {
+    wheelBusy = false;
+    const p = WHEEL_PRIZES[idx];
+    applyWheelPrize(p);
+    const col = p.c === '#3a3a3e' ? '#8e8e93' : p.c;
+    const res = document.getElementById('wheelResult');
+    if (res) res.innerHTML = `<span style="color:${col}">${p.t}</span>`;
+    updateWheelUI();
+    playBeep(idx !== 0);
+  }, 4600);
+}
+function applyWheelPrize(p) {
+  if (p.v) { state.balance += p.v; state.earned += p.v; }
+  if (p.xp) addXP(p.xp);
+  if (p.rep) state.reputation = Math.min(100, state.reputation + p.rep);
+  if (p.plate) state.plates.push(rollPlate());
+  if (p.luck) state.luckUntil = Math.max(Date.now(), state.luckUntil || 0) + p.luck * 60000;
+  addLog(MY_ID, `Колесо: ${p.t}`);
   saveState(); updateBankUI();
-  showToast(msg);
-  playBeep(!!(p.v || p.xp || p.rep));
+  showToast('🎰 ' + p.t);
 }
 
 function usePromoCode() {
@@ -1619,6 +1745,21 @@ function usePromoCode() {
     const code = raw.trim().toUpperCase();
     if (!code) return;
     if (state.promoUsed.includes(code)) return showToast('Уже использован');
+    if (code === 'SEM7712') {
+      if (state.inventory.length >= state.garageLimit) return showToast('Гараж полон, освободите место');
+      state.promoUsed.push(code);
+      let car = null;
+      for (let k = 0; k < 4000 && !car; k++) { const c = makeCar(), v = marketValue(c); if (v >= 140000 && v <= 160000) car = c; }
+      if (!car) car = makeCar();
+      car.price = marketValue(car); car.boughtAt = Date.now(); car.hot = false; car.hotPrice = 0;
+      state.inventory.push(car);
+      state.balance += 100000; state.earned += 100000;
+      state.luckUntil = Date.now() + 15 * 60 * 1000;
+      saveState(); updateBankUI(); renderGarage();
+      showToast('Промокод: ' + car.name + ' + 100 000 ₽, удача +10% на 15 мин');
+      playBeep(true);
+      return;
+    }
     const codes = { 'ПЕРЕКУП': 25000, 'СТАРТ': 15000, 'АВТО': 10000, 'BYTE': 125000, 'FIRST': 25000, 'SHOOL': 15000, 'FIVEM': 100000000 };
     if (!codes[code]) return showToast('Неверный промокод');
     state.promoUsed.push(code);
@@ -2057,6 +2198,12 @@ function openerText(l) {
     `Добрый день, интересует ${n}. Ваша цена ${p} — давайте за ${c}?`,
     `Здравствуйте! Видел объявление: ${n}. Беру за ${c}, если устроит.`,
     `Привет, ${n} ещё продаётся? Могу за ${c}, пишите.`,
+    `Добрый вечер! Смотрю ${n}, могу дать ${c}. Сделка?`,
+    `Здравствуйте, а торг возможен? Предлагаю ${c}.`,
+    `Слушайте, ${n} нужна срочно. Дам ${c}, если подходит.`,
+    `Видел вашу машину. ${c} — и я приеду сегодня.`,
+    `Ну что, ${n} за ${c} — берём?`,
+    `Здорово! Мне подходит ${n}. Могу ${c}, без торга.`,
   ]);
 }
 
@@ -2070,7 +2217,7 @@ function myListingsHtml() {
     <div class="car-item" onclick="openListingDetails('${l.id}')">
       <img src="${carImg(l.car)}" class="car-img" loading="lazy">
       <div class="car-info"><h3>${escHtml(l.car.name)}</h3>
-      <p>${l.car.year} г. · ${l.car.hp} л.с. · Ваше объявление (ID ${MY_ID})</p>
+      <p>${l.car.year} г. · ${l.car.hp} л.с. · Ваше объявление</p>
       <div class="car-price">${fmtRub(l.price)}</div></div></div>`).join('');
 }
 
@@ -2228,7 +2375,8 @@ const MAT_BYE = ['Да пошли вы нахрен!', 'Охренеть, с в�
 
 function refuseLine(l, offer) {
   const hard = offer > l.budget * 2;
-  const base = state.matMode && Math.random() < (hard ? 0.8 : 0.5) ? pickRandom(MAT_REFUSE)(l.budget, offer) : 'Дороговато.';
+  const polite = ['Дороговато.', 'Многовато за такую машину.', 'Я бы взял дешевле.', 'Не потяну такую цену.', 'Слишком, давайте ближе к рынку.'];
+  const base = state.matMode && Math.random() < (hard ? 0.8 : 0.5) ? pickRandom(MAT_REFUSE)(l.budget, offer) : pickRandom(polite);
   return `${base} Давайте за ${fmtRub(counterFor(l))}?`;
 }
 
@@ -2531,7 +2679,7 @@ function upgChance() {
   const car = (upg.pick !== null && state.inventory[upg.pick]) || null;
   const stake = (car ? marketValue(car) : 0) + upg.topup;
   if (!upg.target || stake <= 0 || marketValue(upg.target) <= stake) return 0;
-  return Math.max(0.01, Math.min(0.85, 0.9 * stake / marketValue(upg.target)));
+  return Math.max(0.01, Math.min(0.85, 0.9 * stake / marketValue(upg.target) + (luckActive() ? 0.1 : 0)));
 }
 function upgRender() {
   if (!upg) return;
@@ -2552,7 +2700,7 @@ function upgRender() {
       <button class="btn secondary small" onclick="closeUpgrader()">✕ Закрыть</button>
     </div>
     <div class="muted" style="font-size:13px;margin-bottom:14px;">Ставьте машину (можно доплатить) и выберите цель. Чем дороже цель, тем ниже шанс.</div>
-    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;min-width:0;">
       <div style="background:#16161a;border-radius:16px;padding:14px;">
         <div class="muted" style="font-size:12px;margin-bottom:8px">ВАША СТАВКА</div>
         ${card(car, 'Выберите машину из гаража ниже')}
@@ -2561,7 +2709,7 @@ function upgRender() {
           <input type="range" min="0" max="${maxTop}" step="1000" value="${Math.min(upg.topup, maxTop)}" onchange="upgTop(this.value)" style="width:100%;" ${upg.busy ? 'disabled' : ''}>
         </div>
       </div>
-      <div style="position:relative;width:200px;height:200px;">
+      <div style="position:relative;width:200px;height:200px;grid-column:1 / -1;justify-self:center;">
         <svg width="200" height="200" viewBox="0 0 200 200" style="position:absolute;inset:0;">
           <defs><linearGradient id="upgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs>
           <circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2e" stroke-width="16"/>
@@ -2585,7 +2733,7 @@ function upgRender() {
     </div>
     <div id="upgResultBox" style="text-align:center;min-height:24px;font-weight:700;"></div>
     <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:26px;margin:6px 0 14px;">${upg.history.map(h => `<span style="padding:3px 9px;border-radius:10px;font-size:12px;font-weight:700;background:${h.win ? 'rgba(48,209,88,.15)' : 'rgba(255,69,58,.15)'};color:${h.win ? '#30d158' : '#ff453a'};">${h.win ? '✓' : '✗'} x${h.x}</span>`).join('')}</div>
-    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
       <div style="background:#16161a;border-radius:16px;padding:12px;">
         <div class="muted" style="font-size:12px;margin-bottom:8px">ВАШИ МАШИНЫ (${state.inventory.length})</div>
         <div style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;">
@@ -2735,27 +2883,43 @@ function miniBars(car) {
 const PLATE_LETTERS = 'АВЕКМНОРСТУХ';
 const PLATE_REGIONS = [77, 50, 99, 177, 199, 777, 97, 150, 190, 799];
 const RARITY = {
-  common:    { n: 'Обычный',   mult: 1,   color: '#8e8e93' },
-  rare:      { n: 'Редкий',    mult: 1.1, color: '#0a84ff' },
-  pretty:    { n: 'Красивый',  mult: 1.3, color: '#bf5af2' },
-  fullblatt: { n: 'Фуллблатт', mult: 3,   color: '#ffd60a' },
+  common:    { n: 'Обычный',      mult: 1,    color: '#8e8e93' },
+  rare:      { n: 'Редкий',       mult: 1.1,  color: '#0a84ff' },
+  pretty:    { n: 'Красивый',     mult: 1.3,  color: '#bf5af2' },
+  fullblatt: { n: 'Фуллблатт',    mult: 3,    color: '#ffd60a' },
+  epic:      { n: 'Эпический',    mult: 4,    color: '#ff375f' },
+  mythic:    { n: 'Мифический',   mult: 6,    color: '#ff9f0a' },
+  legendary: { n: 'Легендарный',  mult: 8,    color: '#30d158' },
+  secret:    { n: 'Секретный',    mult: 12,   color: '#64d2ff' },
+  divine:    { n: 'Божественный', mult: 20,   color: '#ffffff' },
 };
+const PLATE_ODDS = [['common', 40], ['rare', 25], ['pretty', 14], ['fullblatt', 8], ['epic', 6], ['mythic', 3.5], ['legendary', 2], ['secret', 1], ['divine', 0.5]];
 const plateLetter = () => pickRandom(PLATE_LETTERS.split(''));
+function luckActive() { return !!state.luckUntil && Date.now() < state.luckUntil; }
+function rollRarityOnce() {
+  const r = Math.random() * 100;
+  let acc = 0;
+  for (let i = 0; i < PLATE_ODDS.length; i++) { acc += PLATE_ODDS[i][1]; if (r < acc) return i; }
+  return 0;
+}
 function rollPlate() {
-  const r = Math.random();
+  let idx = rollRarityOnce();
+  // Удача: иногда берём более редкий из двух бросков (индекс больше = редше)
+  if (luckActive() && Math.random() < 0.10) idx = Math.max(idx, rollRarityOnce());
+  const rarity = PLATE_ODDS[idx][0];
   const region = pickRandom(PLATE_REGIONS);
-  let text, rarity;
-  if (r < 0.05) {
-    const a = plateLetter();
-    text = `${a}777${a}${a} ${region}`; rarity = 'fullblatt';
-  } else if (r < 0.17) {
-    const a = plateLetter(), b = plateLetter(), d = String(randInt(1, 9)).repeat(3);
-    text = `${a}${d}${b}${b} ${region}`; rarity = 'pretty';
-  } else if (r < 0.45) {
-    const a = plateLetter(), x = randInt(0, 9), y = randInt(0, 9);
-    text = `${a}${x}${y}${x}${plateLetter()}${plateLetter()} ${region}`; rarity = 'rare';
-  } else {
-    text = `${plateLetter()}${randInt(100, 999)}${plateLetter()}${plateLetter()} ${region}`; rarity = 'common';
+  const a = plateLetter(), b = plateLetter(), d = String(randInt(1, 9)).repeat(3);
+  let text;
+  switch (rarity) {
+    case 'rare': { const x = randInt(0, 9), y = randInt(0, 9); text = `${a}${x}${y}${x}${plateLetter()}${plateLetter()} ${region}`; break; }
+    case 'pretty': text = `${a}${d}${b}${b} ${region}`; break;
+    case 'fullblatt': text = `${a}777${a}${a} ${region}`; break;
+    case 'epic': text = `${a}000${a}${a} ${region}`; break;
+    case 'mythic': text = `${a}${d}${b}${b} 777`; break;
+    case 'legendary': text = `${a}${d}${d}${d}${a}${a} 777`; break;
+    case 'secret': text = `${a}111${a}${a} 999`; break;
+    case 'divine': text = `${a}777${a}${a} 777`; break;
+    default: text = `${a}${randInt(100, 999)}${b}${plateLetter()} ${region}`;
   }
   return { id: 'P' + Date.now() + rnd(1e6) + Math.random().toString(36).slice(2, 6), text, rarity, mult: RARITY[rarity].mult };
 }
@@ -2771,11 +2935,35 @@ function renderPlates() {
     track.innerHTML = Array.from({ length: REEL_ITEMS }, () => `<div class="reel-item">${plateHtml(rollPlate())}</div>`).join('');
     track.style.transform = 'translateX(0px)';
   }
-  document.getElementById('plateList').innerHTML = state.plates.length
-    ? state.plates.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">${plateHtml(p)}<span class="muted">${RARITY[p.rarity].n} · ×${p.mult}</span><button class="btn secondary small" onclick="sellPlate('${p.id}')">${plateSellArm === p.id ? 'Точно?' : 'Продать ' + fmtRub(plateSellPrice(p))}</button></div>`).join('')
-    : '<div class="muted">Пока нет номеров. Крутите рулетку.</div>';
+  document.getElementById('plateOdds').textContent = PLATE_ODDS.map(([k, w]) => `${RARITY[k].n} ${w}%`).join(' · ');
+  const rows = state.plates.map(p => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <input type="checkbox" ${plateSel.has(p.id) ? 'checked' : ''} onchange="togglePlateSel('${p.id}')" style="width:20px;height:20px;accent-color:#ffd60a;flex:none;">
+      ${plateHtml(p)}<span class="muted" style="flex:1;font-size:12px;">${RARITY[p.rarity].n} ×${p.mult}</span>
+      <button class="btn secondary small" onclick="sellPlate('${p.id}')">${plateSellArm === p.id ? 'Точно?' : 'Продать ' + fmtRub(plateSellPrice(p))}</button></div>`).join('');
+  const bulk = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button class="btn small" onclick="sellSelectedPlates()">Продать выбранные (${plateSel.size})</button>
+      <button class="btn secondary small" onclick="selectAllPlates()">Выбрать все</button>
+      <button class="btn secondary small" onclick="plateSel.clear();renderPlates()">Снять выбор</button></div>`;
+  document.getElementById('plateList').innerHTML = state.plates.length ? bulk + rows : '<div class="muted">Пока нет номеров. Крутите рулетку.</div>';
 }
-
+let plateSel = new Set();
+function togglePlateSel(pid) { if (plateSel.has(pid)) plateSel.delete(pid); else plateSel.add(pid); renderPlates(); }
+function selectAllPlates() { state.plates.forEach(p => plateSel.add(p.id)); renderPlates(); }
+function sellSelectedPlates() {
+  const ids = [...plateSel].filter(id => state.plates.some(p => p.id === id));
+  if (!ids.length) return showToast('Отметьте номера галочками');
+  let total = 0;
+  ids.forEach(id => {
+    const i = state.plates.findIndex(p => p.id === id);
+    const p = state.plates.splice(i, 1)[0];
+    total += plateSellPrice(p);
+  });
+  state.balance += total; plateSel.clear();
+  addLog(MY_ID, `Продано номеров: ${ids.length} на ${fmtRub(total)}`);
+  saveState(); updateBankUI(); renderPlates();
+  showToast(`Продано ${ids.length} номеров: +${fmtRub(total)}`);
+  playBeep(true);
+}
 function spinPlate() {
   if (plateSpinning) return;
   if (state.balance < ECON.plateCost) return showToast('Не хватает ' + fmtRub(ECON.plateCost));
@@ -2806,7 +2994,8 @@ function spinPlate() {
   }, 3300);
 }
 
-function plateSellPrice(p) { return Math.round(ECON.plateCost * ({ common: 0.6, rare: 2, pretty: 6, fullblatt: 30 }[p.rarity] || 1) / 100) * 100; }
+const PLATE_SELL_MULT = { common: 0.6, rare: 2, pretty: 6, fullblatt: 30, epic: 60, mythic: 120, legendary: 250, secret: 500, divine: 1500 };
+function plateSellPrice(p) { return Math.round(ECON.plateCost * (PLATE_SELL_MULT[p.rarity] || 1) / 100) * 100; }
 let plateSellArm = null;
 function sellPlate(pid) {
   const i = state.plates.findIndex(p => p.id === pid);
@@ -2876,4 +3065,4 @@ function initGame() {
 initGame();
 </script>
 </body>
-</html>
+  </html>
