@@ -425,7 +425,7 @@
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
     <button class="btn danger" style="width:100%;margin-top:8px;" onclick="resetAllAccounts()">🗑 Обнулить все аккаунты</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v64</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v65</div>
   </div>
 </div>
 
@@ -1845,7 +1845,7 @@ function usePromoCode() {
       playBeep(true);
       return;
     }
-    const codes = { 'ПЕРЕКУП': 25000, 'СТАРТ': 15000, 'АВТО': 10000, 'BYTE': 125000, 'FIRST': 25000, 'SHOOL': 15000, 'FIVEM': 100000000 };
+    const codes = { 'ПЕРЕКУП': 25000, 'СТАРТ': 15000, 'АВТО': 10000, 'BYTE': 125000, 'FIRST': 25000, 'SHOOL': 15000, 'FIVEM': 100000000, 'GOLD100': 100000000, 'SILVER120': 120000000, 'BIG150': 150000000, 'KRASH180': 180000000, 'ZOLOTO200': 200000000, 'MEGA250': 250000000, 'BANK280': 280000000, 'TOP300': 300000000, 'ELITE350': 350000000, 'KING450': 450000000 };
     if (!codes[code]) return showToast('Неверный промокод');
     state.promoUsed.push(code);
     state.balance += codes[code]; state.earned += codes[code];
@@ -3203,4 +3203,4 @@ function initGame() {
 initGame();
 </script>
 </body>
-    </html>
+  </html>
