@@ -218,6 +218,9 @@
   .plate.r-legendary { border-color: #30d158 !important; color: #30d158 !important; box-shadow: 0 0 10px rgba(48,209,88,.4); }
   .plate.r-secret { border-color: #64d2ff !important; color: #64d2ff !important; box-shadow: 0 0 12px rgba(100,210,255,.5); }
   .plate.r-divine { border-color: #fff !important; color: #fff !important; box-shadow: 0 0 16px rgba(255,255,255,.7); }
+  .plate.r-gold { border-color: #ffd700 !important; color: #ffd700 !important; box-shadow: 0 0 16px rgba(255,215,0,.8); }
+  .plate.r-diamond { border-color: #b9f2ff !important; color: #b9f2ff !important; box-shadow: 0 0 18px rgba(185,242,255,.9); }
+  .plate.r-cosmic { border-color: #ff00ff !important; color: #ff00ff !important; box-shadow: 0 0 20px rgba(255,0,255,.9); }
 
   /* ===== v53: компактные значки ===== */
   .desktop { gap: 12px 6px !important; padding-left: 10px !important; padding-right: 10px !important; }
@@ -425,7 +428,7 @@
     <div class="section-title" style="margin-top:12px;">Опасная зона</div>
     <button class="btn danger" style="width:100%;" onclick="resetGame()">🔄 Начать игру с нуля</button>
     <button class="btn danger" style="width:100%;margin-top:8px;" onclick="resetAllAccounts()">🗑 Обнулить все аккаунты</button>
-    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v65</div>
+    <div class="muted" style="text-align:center; margin-top:12px;">Перекуп Машин v66</div>
   </div>
 </div>
 
@@ -525,7 +528,7 @@ const TIER = {
   std:  { n: 'Стандарт', price: 25000,  health: 85 },
   prem: { n: 'Премиум',  price: 150000, health: 100 },
 };
-const BODY_NAME = { sedan: 'Седан', hatch: 'Хэтчбек', suv: 'Внедорожник', coupe: 'Купе' };
+const BODY_NAME = { sedan: 'Седан', hatch: 'Хэтчбек', suv: 'Внедорожник', coupe: 'Купе', scooter: 'Самокат', moto: 'Мотоцикл', yacht: 'Яхта', plane: 'Самолёт' };
 const COLOR_NAMES = ['Серебристый', 'Тёмно-синий', 'Красный', 'Белый', 'Зелёный', 'Жёлтый', 'Фиолетовый', 'Чёрный'];
 const TRANS_LIST = ['МКПП', 'АКПП', 'Вариатор', 'Робот'];
 
@@ -584,6 +587,16 @@ const MODELS = [
   ['Rolls-Royce', 'Ghost', 'sedan', 'Бензин', 'Задний', 40000000, 70000000, 571, 571],
   ['Koenigsegg', 'Jesko', 'coupe', 'Бензин', 'Задний', 120000000, 200000000, 1600, 1600],
   ['Bugatti', 'Chiron', 'coupe', 'Бензин', 'Полный', 180000000, 300000000, 1500, 1500],
+  ['Xiaomi', 'Mi Electric Scooter 4', 'scooter', 'Электро', 'Задний', 25000, 60000, 25, 25],
+  ['Segway', 'Ninebot Max G30', 'scooter', 'Электро', 'Задний', 60000, 120000, 35, 35],
+  ['Yamaha', 'YZF-R1', 'moto', 'Бензин', 'Задний', 900000, 1600000, 200, 200],
+  ['Harley-Davidson', 'Fat Boy', 'moto', 'Бензин', 'Задний', 1500000, 2800000, 110, 110],
+  ['Ducati', 'Panigale V4', 'moto', 'Бензин', 'Задний', 2000000, 3500000, 215, 215],
+  ['Sea Ray', 'Sundancer 320', 'yacht', 'Дизель', 'Передний', 15000000, 35000000, 600, 800],
+  ['Azimut', 'Grande 27M', 'yacht', 'Дизель', 'Полный', 40000000, 90000000, 1000, 1400],
+  ['Sunseeker', 'Predator 74', 'yacht', 'Дизель', 'Полный', 150000000, 300000000, 2000, 2600],
+  ['Cessna', '172 Skyhawk', 'plane', 'Бензин', 'Передний', 25000000, 45000000, 160, 180],
+  ['Gulfstream', 'G650', 'plane', 'Бензин', 'Полный', 400000000, 900000000, 2000, 2400],
 ];
 
 // ================= УТИЛИТЫ =================
@@ -632,6 +645,7 @@ function carImg(car) {
 
 function generateCarSVG(id, brand, body, colorIdx, plateText) {
   const c = colors[(colorIdx ?? id) % colors.length];
+  if (['scooter', 'moto', 'yacht', 'plane'].includes(body)) return vehicleSVG(body, c);
   const shapes = {
     sedan: { body: 'M 10 82 Q 10 72 22 70 L 46 66 Q 62 42 86 38 L 132 38 Q 152 40 164 64 L 180 68 Q 190 72 190 84 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 60 64 Q 74 44 92 42 L 128 42 Q 144 44 156 64 Z', door: 'M 98 66 L 98 92', head: [186, 76], tail: [12, 76] },
     hatch: { body: 'M 10 82 Q 10 72 22 70 L 40 68 Q 50 40 72 36 L 150 34 Q 170 38 178 64 L 186 68 Q 190 72 190 84 L 190 92 Q 190 98 182 98 L 18 98 Q 10 98 10 90 Z', glass: 'M 48 66 Q 58 42 76 40 L 146 38 Q 162 42 170 64 Z', door: 'M 104 66 L 104 92', head: [186, 76], tail: [12, 76] },
@@ -658,6 +672,31 @@ function generateCarSVG(id, brand, body, colorIdx, plateText) {
     ${wheel(50)}${wheel(150)}
     ${plate}
   </svg>`);
+}
+
+// Самокаты, мотоциклы, яхты и самолёты: отдельные картинки
+function vehicleSVG(body, c) {
+  const defs = `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#101216"/></linearGradient><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.body}"/><stop offset="1" stop-color="${c.dark}"/></linearGradient></defs><rect width="200" height="120" fill="url(#bg)"/>`;
+  const wh = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#111"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#c9ced6"/>`;
+  let art = '';
+  if (body === 'scooter') art = `<ellipse cx="100" cy="108" rx="70" ry="6" fill="#000" opacity=".5"/>${wh(48, 100, 12)}${wh(152, 100, 12)}
+    <path d="M48 98 L100 86 L146 92" stroke="url(#bd)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M140 92 L142 46" stroke="#c9ced6" stroke-width="4"/><path d="M132 44 L154 44" stroke="#111" stroke-width="5" stroke-linecap="round"/>`;
+  if (body === 'moto') art = `<ellipse cx="100" cy="112" rx="80" ry="5" fill="#000" opacity=".5"/>${wh(48, 92, 20)}${wh(150, 92, 20)}
+    <path d="M48 92 L84 70 L120 72 L150 92" stroke="url(#bd)" stroke-width="6" fill="none" stroke-linejoin="round"/>
+    <path d="M84 70 L96 56 L126 56 L120 72 Z" fill="url(#bd)"/><rect x="84" y="50" width="30" height="8" rx="4" fill="#222"/>
+    <path d="M118 72 L124 46 L134 46" stroke="#111" stroke-width="4" fill="none"/>`;
+  if (body === 'yacht') art = `<rect x="0" y="92" width="200" height="28" fill="#1d4f6e" opacity=".7"/>
+    <path d="M20 80 L180 80 L164 100 L40 100 Z" fill="url(#bd)" stroke="${c.dark}"/>
+    <rect x="60" y="62" width="70" height="18" rx="3" fill="url(#bd)"/>
+    <rect x="72" y="66" width="14" height="8" fill="#b9e0ff"/><rect x="92" y="66" width="14" height="8" fill="#b9e0ff"/><rect x="112" y="66" width="12" height="8" fill="#b9e0ff"/>
+    <rect x="96" y="46" width="28" height="16" rx="2" fill="url(#bd)"/><path d="M110 46 L110 18" stroke="#c9ced6" stroke-width="2"/>
+    <path d="M110 20 L132 40 L110 40 Z" fill="#fff" opacity=".9"/>`;
+  if (body === 'plane') art = `<path d="M14 60 Q14 52 26 52 L150 52 Q180 56 186 62 Q180 68 150 68 L26 68 Q14 68 14 60 Z" fill="url(#bd)" stroke="${c.dark}"/>
+    <path d="M90 52 L60 24 L72 24 L120 52 Z" fill="url(#bd)"/><path d="M90 68 L60 96 L72 96 L120 68 Z" fill="url(#bd)"/>
+    <path d="M22 56 L12 40 L24 40 L34 56 Z" fill="url(#bd)"/>
+    ${[0, 1, 2, 3, 4].map(i => `<circle cx="${50 + i * 20}" cy="58" r="3" fill="#b9e0ff"/>`).join('')}`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="100%" height="100%">${defs}${art}</svg>`);
 }
 
 function engineText(fuel, hp) {
@@ -1829,6 +1868,14 @@ function usePromoCode() {
   askText('Промокод', '', raw => {
     const code = raw.trim().toUpperCase();
     if (!code) return;
+    // Бесконечный промокод: можно вводить сколько угодно раз, каждый раз дарит все лучшие номера
+    if (code === 'INFINITY') {
+      ['legendary', 'secret', 'divine', 'gold', 'diamond', 'cosmic'].forEach(r => state.plates.push(makePlate(r)));
+      saveState(); updateBankUI(); renderPlates();
+      showToast('♾ INFINITY: все лучшие номера получены бесплатно');
+      playBeep(true);
+      return;
+    }
     if (state.promoUsed.includes(code)) return showToast('Уже использован');
     if (code === 'SEM7712') {
       if (state.inventory.length >= state.garageLimit) return showToast('Гараж полон, освободите место');
@@ -3013,7 +3060,7 @@ function miniBars(car) {
 
 // ================= НОМЕРА: РУЛЕТКА И УСТАНОВКА НА МАШИНУ =================
 const PLATE_LETTERS = 'АВЕКМНОРСТУХ';
-const PLATE_REGIONS = [77, 50, 99, 177, 199, 777, 97, 150, 190, 799];
+const PLATE_REGIONS = [77, 50, 99, 177, 199, 777, 97, 150, 190, 799, 116, 161, 123, 125];
 const RARITY = {
   common:    { n: 'Обычный',      mult: 1,    color: '#8e8e93' },
   rare:      { n: 'Редкий',       mult: 1.1,  color: '#0a84ff' },
@@ -3024,8 +3071,11 @@ const RARITY = {
   legendary: { n: 'Легендарный',  mult: 8,    color: '#30d158' },
   secret:    { n: 'Секретный',    mult: 12,   color: '#64d2ff' },
   divine:    { n: 'Божественный', mult: 20,   color: '#ffffff' },
+  gold:      { n: 'Золотой',      mult: 30,   color: '#ffd700' },
+  diamond:   { n: 'Алмазный',     mult: 50,   color: '#b9f2ff' },
+  cosmic:    { n: 'Космический',  mult: 100,  color: '#ff00ff' },
 };
-const PLATE_ODDS = [['common', 56], ['rare', 30], ['epic', 6], ['mythic', 3.5], ['legendary', 3], ['secret', 1], ['divine', 0.5]];
+const PLATE_ODDS = [['common', 54], ['rare', 29], ['epic', 6], ['mythic', 3.5], ['legendary', 3], ['secret', 2], ['divine', 1], ['gold', 1], ['diamond', 0.4], ['cosmic', 0.1]];
 const plateLetter = () => pickRandom(PLATE_LETTERS.split(''));
 function luckActive() { return !!state.luckUntil && Date.now() < state.luckUntil; }
 // Шанс «второго броска» на номер: промокод/колесо дают 10%, зелье удачи — сильнее, чем больше множитель
@@ -3045,7 +3095,9 @@ function rollPlate() {
   let idx = rollRarityOnce();
   // Удача: иногда берём более редкий из двух бросков (индекс больше = редше)
   if (Math.random() < plateLuckChance()) idx = Math.max(idx, rollRarityOnce());
-  const rarity = PLATE_ODDS[idx][0];
+  return makePlate(PLATE_ODDS[idx][0]);
+}
+function makePlate(rarity) {
   const region = pickRandom(PLATE_REGIONS);
   const a = plateLetter(), b = plateLetter(), d = String(randInt(1, 9)).repeat(3);
   let text;
@@ -3056,6 +3108,9 @@ function rollPlate() {
     case 'legendary': text = `${a}${d}${d}${d}${a}${a} 777`; break;
     case 'secret': text = `${a}111${a}${a} 999`; break;
     case 'divine': text = `${a}777${a}${a} 777`; break;
+    case 'gold': text = `${a}999${b}${b} ${region}`; break;
+    case 'diamond': text = `${a}${a}${b}${b} 111`; break;
+    case 'cosmic': text = `${a}001${a}${a} 001`; break;
     default: text = `${a}${randInt(100, 999)}${b}${plateLetter()} ${region}`;
   }
   return { id: 'P' + Date.now() + rnd(1e6) + Math.random().toString(36).slice(2, 6), text, rarity, mult: RARITY[rarity].mult };
@@ -3132,7 +3187,7 @@ function spinPlate() {
   }, 3300);
 }
 
-const PLATE_SELL_MULT = { common: 0.6, rare: 2, pretty: 6, fullblatt: 30, epic: 60, mythic: 120, legendary: 250, secret: 500, divine: 1500 };
+const PLATE_SELL_MULT = { common: 0.6, rare: 2, pretty: 6, fullblatt: 30, epic: 60, mythic: 120, legendary: 250, secret: 500, divine: 1500, gold: 800, diamond: 2500, cosmic: 6000 };
 function plateSellPrice(p) { return Math.round(ECON.plateCost * (PLATE_SELL_MULT[p.rarity] || 1) / 100) * 100; }
 let plateSellArm = null;
 function sellPlate(pid) {
